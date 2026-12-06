@@ -117,3 +117,10 @@ se abre el panel global de Sam si `SAM_ENABLED` y el actor tiene `sam.use`. Tras
 actualizar el código, ejecuta `php artisan navigation:sync` en instalaciones
 existentes para ocultar el ítem huérfano. El componente, el servicio y las
 conversaciones heredadas se conservan hasta la limpieza mayor.
+
+### 6. Techo editable de Sam (runtime `^0.3`, kit v2.1.0)
+
+- Sube `luinuxscl/lnx-sam` a `^0.3` y ejecuta `php artisan migrate`: `settings` gana `sam_max_mode`, `sam_max_proposals_per_turn` y `sam_max_writes_per_hour` (todas nulas = usa el `.env`).
+- `config/lnx_sam.php` es tuyo: una copia publicada gana sobre la del paquete. Cambia `max_mode` a `env('SAM_MAX_MODE', 'draft')` si quieres el nuevo valor por defecto y añade `'max_proposals_per_turn' => env('SAM_MAX_PROPOSALS_PER_TURN', 10)`. Añade `default_max_per_hour` y `max_per_hour` en `config/mcp_server.php` (`writes`).
+- Enlaza `Luinuxscl\LnxSam\SamSettings` a `App\Support\SettingsSamSettings` en tu `AppServiceProvider` (el kit ya lo hace) para que `/admin/sam` mande sobre el `.env`.
+- Los módulos que escuchan `SamKillSwitchEngaged` (por ejemplo `luinuxscl/crm` v0.30.0) rechazan sus borradores pendientes con `sam:panic`. `CRM_SAM_PROPOSE` desaparece: el módulo CRM expone sus propuestas cuando el techo es `draft` o más.

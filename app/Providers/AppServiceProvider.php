@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Actions\UpdateSamSettings;
 use App\Ai\AiApplicationRegistry;
 use App\Ai\OpenRouter\OpenRouterStreamCosts;
 use App\Ai\OpenRouter\StreamCostParser;
@@ -23,6 +24,7 @@ use App\Support\Packages\PackageRegistry;
 use App\Support\Permissions\PermissionRegistry;
 use App\Support\RecordAccess\RecordAccessRegistry;
 use App\Support\Settings\IdentitySeederRegistry;
+use App\Support\SettingsSamSettings;
 use Carbon\CarbonImmutable;
 use Database\Seeders\IdentitySeeder;
 use Illuminate\Support\Facades\Date;
@@ -34,6 +36,8 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use Laravel\Ai\Ai;
 use Laravel\Ai\Providers\OpenRouterProvider;
+use Luinuxscl\LnxSam\SamSettings;
+use Throwable;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -56,6 +60,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(IdentitySeederRegistry::class);
         $this->app->singleton(DashboardRegistry::class);
         $this->app->singleton(DashboardHomeRegistry::class);
+        $this->app->bind(SamSettings::class, SettingsSamSettings::class);
 
         $this->app->make(DashboardRegistry::class)->register('lnx', [
             AccountWidget::class,
@@ -80,6 +85,22 @@ class AppServiceProvider extends ServiceProvider
         $this->configureAuthorization();
         $this->configureAiStreamingCost();
         $this->guardAgainstDevRootCredentials();
+        $this->configureSamLimits();
+    }
+
+    /**
+     * Publish the hourly draft allowance kept in the settings.
+     *
+     * It is read where the modules propose, so it is applied once per request.
+     * Before the settings migration has run there is nothing to read.
+     */
+    protected function configureSamLimits(): void
+    {
+        try {
+            UpdateSamSettings::applyRuntimeLimits();
+        } catch (Throwable) {
+            // The settings table is not available yet.
+        }
     }
 
     /**
@@ -121,7 +142,7 @@ class AppServiceProvider extends ServiceProvider
                     .'Change it immediately.'
                 );
             }
-        } catch (\Throwable) {
+        } catch (Throwable) {
             // The database may not be migrated yet; the seeder guard remains the hard stop.
         }
     }

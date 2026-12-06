@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "568d0863c3d3d3956d1b61086a790819",
+    "content-hash": "47025b7a17feb1604d4c695b1dc29fbb",
     "packages": [
         {
             "name": "bacon/bacon-qr-code",
@@ -2731,16 +2731,16 @@
         },
         {
             "name": "luinuxscl/lnx-sam",
-            "version": "v0.2.1",
+            "version": "v0.3.0",
             "source": {
                 "type": "git",
-                "url": "git@github.com:luinuxscl/lnx-sam.git",
-                "reference": "7c9c28f0748d558844c61ad11cf69c72f6ca3ec3"
+                "url": "https://github.com/luinuxscl/lnx-sam.git",
+                "reference": "4a88a2665fa21fd7d55509ebb63c104999d97c5f"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/luinuxscl/lnx-sam/zipball/7c9c28f0748d558844c61ad11cf69c72f6ca3ec3",
-                "reference": "7c9c28f0748d558844c61ad11cf69c72f6ca3ec3",
+                "url": "https://api.github.com/repos/luinuxscl/lnx-sam/zipball/4a88a2665fa21fd7d55509ebb63c104999d97c5f",
+                "reference": "4a88a2665fa21fd7d55509ebb63c104999d97c5f",
                 "shasum": ""
             },
             "require": {
@@ -2799,7 +2799,11 @@
                 "laravel",
                 "mcp"
             ],
-            "time": "2026-11-08T18:29:55+00:00"
+            "support": {
+                "source": "https://github.com/luinuxscl/lnx-sam/tree/v0.3.0",
+                "issues": "https://github.com/luinuxscl/lnx-sam/issues"
+            },
+            "time": "2026-12-06T02:47:35+00:00"
         },
         {
             "name": "luinuxscl/lnx-ui",

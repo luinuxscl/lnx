@@ -1104,5 +1104,22 @@
     "Root tools": "Root tools",
     "View all": "View all",
     "No data yet.": "No data yet.",
-    "Your work, your agent and your data in one place.": "Your work, your agent and your data in one place."
+    "Your work, your agent and your data in one place.": "Your work, your agent and your data in one place.",
+    "Ceiling, limits and role ceilings for Sam.": "Ceiling, limits and role ceilings for Sam.",
+    "The highest mode any person can reach. It is kept in the database, so changing it does not need a restart; the .env only sets the starting value.": "The highest mode any person can reach. It is kept in the database, so changing it does not need a restart; the .env only sets the starting value.",
+    "Ceiling": "Ceiling",
+    "Proposals per turn": "Proposals per turn",
+    "Drafts per hour, per person": "Drafts per hour, per person",
+    "No limit": "No limit",
+    "You are raising what Sam can do.": "You are raising what Sam can do.",
+    "Sam will be able to put drafts in front of people. Nothing is written without a confirmation, and what can be undone stays undoable.": "Sam will be able to put drafts in front of people. Nothing is written without a confirmation, and what can be undone stays undoable.",
+    "I understand what raising the ceiling allows.": "I understand what raising the ceiling allows.",
+    "Confirm that you understand what raising the ceiling allows.": "Confirm that you understand what raising the ceiling allows.",
+    "Effective ceiling": "Effective ceiling",
+    "Emergency stop": "Emergency stop",
+    "Sam goes back to read only and every pending draft is rejected. Continue?": "Sam goes back to read only and every pending draft is rejected. Continue?",
+    "The Sam settings were saved.": "The Sam settings were saved.",
+    "Sam is read only and its pending drafts were rejected.": "Sam is read only and its pending drafts were rejected.",
+    "Sam Settings Updated": "Sam settings updated",
+    "Sam Kill Switch Engaged": "Sam emergency stop"
 }

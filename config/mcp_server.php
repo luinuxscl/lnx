@@ -71,6 +71,10 @@ return [
     'writes' => [
         'enabled' => (bool) env('MCP_SERVER_ALLOW_WRITES', false),
         'rate_limit_per_minute' => (int) env('MCP_SERVER_WRITE_RATE_LIMIT', 30),
+        // Starting point of the hourly draft allowance per identity; the Sam admin
+        // screen overrides it and 0 disables it. `max_per_hour` is what modules read.
+        'default_max_per_hour' => (int) env('MCP_SERVER_WRITE_MAX_PER_HOUR', 60),
+        'max_per_hour' => (int) env('MCP_SERVER_WRITE_MAX_PER_HOUR', 60),
     ],
 
     /*

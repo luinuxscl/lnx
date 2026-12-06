@@ -36,7 +36,20 @@ function samModeActor(Role $role = Role::Admin): User
     return $user;
 }
 
-it('stays read only while the deployment ceiling is the default', function (): void {
+it('defaults the deployment ceiling to draft and never reaches assisted without raising it', function (): void {
+    $user = samModeActor(Role::Root);
+
+    SamModeCeiling::factory()->create([
+        'role' => Role::Root->value,
+        'mode' => SamMode::Assisted,
+    ]);
+
+    expect(app(SamModeResolver::class)->for($user))->toBe(SamMode::Draft);
+});
+
+it('stays read only while the deployment ceiling is read only', function (): void {
+    config()->set('lnx_sam.max_mode', 'read_only');
+
     $user = samModeActor(Role::Root);
 
     SamModeCeiling::factory()->create([

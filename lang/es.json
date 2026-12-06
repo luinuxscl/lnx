@@ -1108,5 +1108,22 @@
     "Root tools": "Herramientas de root",
     "View all": "Ver todo",
     "No data yet.": "Aún no hay datos.",
-    "Your work, your agent and your data in one place.": "Tu trabajo, tu agente y tus datos en un solo lugar."
+    "Your work, your agent and your data in one place.": "Tu trabajo, tu agente y tus datos en un solo lugar.",
+    "Ceiling, limits and role ceilings for Sam.": "Techo, límites y techos por rol de Sam.",
+    "The highest mode any person can reach. It is kept in the database, so changing it does not need a restart; the .env only sets the starting value.": "El modo más alto que alguien puede alcanzar. Se guarda en la base de datos, así que cambiarlo no requiere reiniciar; el .env solo fija el valor inicial.",
+    "Ceiling": "Techo",
+    "Proposals per turn": "Propuestas por turno",
+    "Drafts per hour, per person": "Borradores por hora, por persona",
+    "No limit": "Sin límite",
+    "You are raising what Sam can do.": "Estás ampliando lo que Sam puede hacer.",
+    "Sam will be able to put drafts in front of people. Nothing is written without a confirmation, and what can be undone stays undoable.": "Sam podrá poner borradores frente a las personas. Nada se escribe sin confirmación y lo que se puede deshacer sigue pudiéndose deshacer.",
+    "I understand what raising the ceiling allows.": "Entiendo lo que permite subir el techo.",
+    "Confirm that you understand what raising the ceiling allows.": "Confirma que entiendes lo que permite subir el techo.",
+    "Effective ceiling": "Techo efectivo",
+    "Emergency stop": "Parada de emergencia",
+    "Sam goes back to read only and every pending draft is rejected. Continue?": "Sam vuelve a solo lectura y se rechaza cada borrador pendiente. ¿Continuar?",
+    "The Sam settings were saved.": "Los ajustes de Sam se guardaron.",
+    "Sam is read only and its pending drafts were rejected.": "Sam está en solo lectura y sus borradores pendientes se rechazaron.",
+    "Sam Settings Updated": "Ajustes de Sam actualizados",
+    "Sam Kill Switch Engaged": "Parada de emergencia de Sam"
 }
