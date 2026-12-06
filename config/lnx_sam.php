@@ -41,7 +41,19 @@ return [
     |
     */
 
-    'max_mode' => (string) env('SAM_MAX_MODE', 'read_only'),
+    'max_mode' => (string) env('SAM_MAX_MODE', 'draft'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Proposals per turn
+    |--------------------------------------------------------------------------
+    |
+    | Most drafts Sam may propose in a single turn. It bounds what a runaway
+    | turn can put in front of the person. The admin screen overrides it.
+    |
+    */
+
+    'max_proposals_per_turn' => env('SAM_MAX_PROPOSALS_PER_TURN', 10),
 
     /*
     |--------------------------------------------------------------------------

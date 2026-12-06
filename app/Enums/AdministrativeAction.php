@@ -29,4 +29,6 @@ enum AdministrativeAction: string
     case HelpEntryHidden = 'help_entry_hidden';
     case HelpGroupUpdated = 'help_group_updated';
     case SamModeCeilingUpdated = 'sam_mode_ceiling_updated';
+    case SamSettingsUpdated = 'sam_settings_updated';
+    case SamKillSwitchEngaged = 'sam_kill_switch_engaged';
 }

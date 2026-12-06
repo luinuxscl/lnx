@@ -29,6 +29,9 @@ use Illuminate\Support\Facades\Storage;
  * @property bool $maintenance_mode
  * @property string|null $maintenance_message
  * @property bool $home_enabled
+ * @property string|null $sam_max_mode
+ * @property int|null $sam_max_proposals_per_turn
+ * @property int|null $sam_max_writes_per_hour
  * @property Carbon|null $test_email_sent_at
  * @property string|null $test_email_sent_to
  * @property Carbon|null $test_email_failed_at
@@ -51,6 +54,9 @@ use Illuminate\Support\Facades\Storage;
     'maintenance_message',
     'registration_mode',
     'home_enabled',
+    'sam_max_mode',
+    'sam_max_proposals_per_turn',
+    'sam_max_writes_per_hour',
     'test_email_sent_at',
     'test_email_sent_to',
     'test_email_failed_at',
@@ -99,6 +105,8 @@ class Setting extends Model
         return [
             'maintenance_mode' => 'boolean',
             'home_enabled' => 'boolean',
+            'sam_max_proposals_per_turn' => 'integer',
+            'sam_max_writes_per_hour' => 'integer',
             'test_email_sent_at' => 'datetime',
             'test_email_failed_at' => 'datetime',
         ];

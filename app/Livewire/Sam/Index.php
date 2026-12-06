@@ -2,9 +2,12 @@
 
 namespace App\Livewire\Sam;
 
+use App\Actions\PanicSam;
 use App\Actions\UpdateSamModeCeiling;
+use App\Actions\UpdateSamSettings;
 use App\Enums\Role;
 use App\Models\SamModeCeiling;
+use App\Support\SettingsSamSettings;
 use Flux\Flux;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
@@ -26,10 +29,65 @@ class Index extends Component
      */
     public array $ceilings = [];
 
-    public function mount(): void
+    /**
+     * Global ceiling of the deployment, edited here instead of the `.env`.
+     */
+    public string $mode = '';
+
+    public ?int $proposalsPerTurn = null;
+
+    public ?int $writesPerHour = null;
+
+    /**
+     * Explicit acknowledgement required to raise the ceiling.
+     */
+    public bool $acknowledged = false;
+
+    public function mount(SettingsSamSettings $settings): void
     {
         $this->authorizeRoot();
         $this->loadCeilings();
+
+        $this->mode = $settings->maxMode()->value;
+        $this->proposalsPerTurn = $settings->maxProposalsPerTurn();
+        $this->writesPerHour = $settings->maxWritesPerHour();
+    }
+
+    public function saveGlobal(UpdateSamSettings $update): void
+    {
+        $this->authorizeRoot();
+
+        $this->validate([
+            'mode' => ['required', 'in:'.implode(',', array_map(fn (SamMode $mode): string => $mode->value, SamMode::cases()))],
+            'proposalsPerTurn' => ['nullable', 'integer', 'min:1', 'max:1000'],
+            'writesPerHour' => ['nullable', 'integer', 'min:1', 'max:1000'],
+        ]);
+
+        try {
+            $changed = $update->handle(auth()->user(), $this->mode, $this->proposalsPerTurn, $this->writesPerHour, $this->acknowledged);
+        } catch (InvalidArgumentException) {
+            $this->addError('acknowledged', __('Confirm that you understand what raising the ceiling allows.'));
+
+            return;
+        }
+
+        $this->acknowledged = false;
+
+        if ($changed) {
+            Flux::toast(variant: 'success', text: __('The Sam settings were saved.'));
+        }
+    }
+
+    public function panic(PanicSam $panic): void
+    {
+        $this->authorizeRoot();
+
+        $panic->handle(auth()->user());
+
+        $this->mode = SamMode::ReadOnly->value;
+        $this->acknowledged = false;
+
+        Flux::toast(variant: 'warning', text: __('Sam is read only and its pending drafts were rejected.'));
     }
 
     public function save(int $roleId, UpdateSamModeCeiling $update): void
@@ -68,6 +126,11 @@ class Index extends Component
         $global = $modes->global();
 
         return view('livewire.sam.index', [
+            'raising' => (SamMode::tryFrom($this->mode)?->rank() ?? 0) > $global->rank(),
+            'modeOptions' => array_map(
+                fn (SamMode $mode): array => ['value' => $mode->value, 'label' => __($mode->label())],
+                SamMode::cases(),
+            ),
             'rows' => $this->rows($global),
             'global' => $global,
             'options' => $this->options(),

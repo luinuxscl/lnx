@@ -848,6 +848,8 @@ app(SamRegistry::class)->registerSurface('sam', SamPanel::class);      // panel 
 
 El modo ordena qué puede hacer Sam, no qué puede ver. `read_only` lee y explica; `draft` propone borradores; `assisted` permite al módulo ejecutar acciones reversibles tras la confirmación. `SAM_MAX_MODE` fija el techo del despliegue y nace en `read_only`; una fila de `sam_mode_ceilings` (`role`, `mode`) puede bajarlo por rol, nunca subirlo. La persona puede bajarlo otra vez con `SamPreferences::$mode`, que el producto guarda sin recortar y el runtime recorta al resolver. El modo efectivo es el mínimo de los tres y se resuelve en `SamAccess::modeFor()` / `SamModeResolver`; `ceilingFor()` devuelve el mínimo del despliegue y del rol, sin la preferencia. Root tampoco se salta el techo. Un rol sin fila hereda el techo global, así que no hace falta sembrar la tabla. `/admin/sam` (solo root) muestra el techo del despliegue como dato y una fila por rol de Spatie: «heredar» borra la fila y cualquier otro valor la guarda tal cual, aunque el techo global lo ignore hasta que suba. Cada cambio queda en la actividad administrativa.
 
+**Techo editable y parada de emergencia (v2.1.0).** La base de datos manda: `/admin/sam` (solo `root`) edita el techo global, el tope de propuestas por turno y el de borradores por hora desde `settings` (`sam_max_mode`, `sam_max_proposals_per_turn`, `sam_max_writes_per_hour`); `null` usa el `.env`. Subir el techo exige confirmar explícitamente y cada cambio queda en el log de administración. `SettingsSamSettings` implementa el contrato `SamSettings` de `lnx-sam`. La **parada de emergencia** (botón en `/admin/sam` o `php artisan sam:panic`) baja el techo a `read_only`, lo audita y despacha `SamKillSwitchEngaged`: cada módulo rechaza sus borradores pendientes; lo ya confirmado se deshace con el undo. Sam no tiene herramientas para borrar.
+
 ### Persistencia, cuota y redacción
 
 - Varias conversaciones por actor (`profile = sam`); el historial se acota con `SAM_MAX_CONTEXT_MESSAGES`. Migraciones: `ai_conversations.profile`, `ai_messages.correlation_id` y `ai_messages.context`.
@@ -860,7 +862,9 @@ El modo ordena qué puede hacer Sam, no qué puede ver. `read_only` lee y explic
 | --- | --- | --- |
 | `SAM_ENABLED` | `false` | Enciende el runtime; sin esto no se publica la superficie |
 | `SAM_PERMISSION` | `sam.use` | Permiso de superficie; los módulos conservan los suyos |
-| `SAM_MAX_MODE` | `read_only` | Techo de modo del despliegue: `read_only`, `draft` o `assisted` |
+| `SAM_MAX_MODE` | `draft` | Valor inicial del techo de modo del despliegue (`read_only`, `draft` o `assisted`); `/admin/sam` lo sobrescribe desde la base de datos |
+| `SAM_MAX_PROPOSALS_PER_TURN` | `10` | Tope de propuestas de Sam por turno; `/admin/sam` lo sobrescribe |
+| `MCP_SERVER_WRITE_MAX_PER_HOUR` | `60` | Tope de borradores por hora y persona (valor inicial; `/admin/sam` lo sobrescribe) |
 | `SAM_APPLICATION` | `sam.turn` | Aplicación de IA para cuota y consumo |
 | `SAM_MAX_INPUT_CHARS` | `2000` | Tope de entrada por turno |
 | `SAM_MAX_CONTEXT_MESSAGES` | `20` | Turnos previos enviados como contexto |

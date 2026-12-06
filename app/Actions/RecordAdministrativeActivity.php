@@ -19,7 +19,7 @@ class RecordAdministrativeActivity
     private const FIELDS = [
         'user' => ['name', 'email', 'role', 'suspended_at', 'avatar_path'],
         'invitation' => ['email', 'role', 'locale', 'expires_at', 'sent_at', 'send_failed_at', 'accepted_at', 'revoked_at'],
-        'setting' => ['site_title', 'site_tagline', 'meta_description', 'admin_email', 'footer_text', 'analytics_id', 'maintenance_mode', 'registration_mode', 'home_enabled', 'maintenance_message', 'logo_path', 'logo_dark_path', 'favicon_path', 'apple_touch_icon_path'],
+        'setting' => ['site_title', 'site_tagline', 'meta_description', 'admin_email', 'footer_text', 'analytics_id', 'maintenance_mode', 'registration_mode', 'home_enabled', 'maintenance_message', 'logo_path', 'logo_dark_path', 'favicon_path', 'apple_touch_icon_path', 'sam_max_mode', 'sam_max_proposals_per_turn', 'sam_max_writes_per_hour'],
         'navigation_group' => ['audience', 'label_key', 'label_es', 'label_en', 'icon', 'position', 'enabled'],
         'navigation_item' => ['audience', 'type', 'route_name', 'url', 'label_key', 'label_es', 'label_en', 'icon', 'position'],
         'help_entry' => ['source', 'slug', 'type', 'title_key', 'summary_key', 'body_key', 'title_es', 'title_en', 'summary_es', 'summary_en', 'body_es', 'body_en', 'roles', 'position', 'route_name', 'enabled', 'overridden'],
@@ -56,7 +56,7 @@ class RecordAdministrativeActivity
             }
         }
 
-        if ($changes === [] && in_array($action, [AdministrativeAction::UserUpdated, AdministrativeAction::SettingsUpdated, AdministrativeAction::NavigationGroupUpdated, AdministrativeAction::NavigationItemUpdated, AdministrativeAction::HelpEntryUpdated, AdministrativeAction::HelpGroupUpdated], true)) {
+        if ($changes === [] && in_array($action, [AdministrativeAction::UserUpdated, AdministrativeAction::SettingsUpdated, AdministrativeAction::SamSettingsUpdated, AdministrativeAction::NavigationGroupUpdated, AdministrativeAction::NavigationItemUpdated, AdministrativeAction::HelpEntryUpdated, AdministrativeAction::HelpGroupUpdated], true)) {
             return null;
         }
 
