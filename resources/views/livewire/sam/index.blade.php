@@ -27,9 +27,6 @@
                 <flux:callout.text>{{ __('Sam will be able to put drafts in front of people. Nothing is written without a confirmation, and what can be undone stays undoable.') }}</flux:callout.text>
             </flux:callout>
             <flux:checkbox wire:model="acknowledged" :label="__('I understand what raising the ceiling allows.')" />
-            @error('acknowledged')
-                <flux:text class="text-sm text-red-600 dark:text-red-400">{{ $message }}</flux:text>
-            @enderror
         @endif
 
         <div class="flex flex-wrap items-center justify-between gap-3">
