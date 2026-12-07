@@ -25,6 +25,15 @@ class TextAssistant
      */
     public const ACTIONS = ['improve', 'summarize', 'translate', 'support'];
 
+    /**
+     * Email drafting actions. They are kept out
+     * of {@see self::ACTIONS} so the generic demo and form rules do not list
+     * them; {@see self::run()} accepts both sets.
+     *
+     * @var list<string>
+     */
+    public const EMAIL_ACTIONS = ['email_rewrite', 'email_shorten', 'email_formal', 'email_friendly', 'email_subjects', 'email_review'];
+
     public function __construct(
         private readonly AiGateway $gateway,
         private readonly AiErrorCategorizer $categorizer,
@@ -38,6 +47,16 @@ class TextAssistant
     public function actions(): array
     {
         return self::ACTIONS;
+    }
+
+    /**
+     * The email drafting actions.
+     *
+     * @return list<string>
+     */
+    public function emailActions(): array
+    {
+        return self::EMAIL_ACTIONS;
     }
 
     /**
@@ -111,7 +130,7 @@ class TextAssistant
      */
     public function run(string $text, string $action, ?string $language): array
     {
-        if (! in_array($action, $this->actions(), true)) {
+        if (! in_array($action, [...$this->actions(), ...$this->emailActions()], true)) {
             throw new \InvalidArgumentException("Unsupported text assistant action [{$action}].");
         }
 
@@ -147,6 +166,12 @@ class TextAssistant
     }
 
     /**
+     * Rules shared by the email rewriting actions. Template variables written as
+     * {{key}} or {{key|default}} are merge tags and must survive untouched.
+     */
+    private const EMAIL_RULES = 'Return only the resulting email body as plain text, no subject line unless the source has one. Keep every {{variable}} and {{variable|default}} placeholder exactly as written. Preserve the original language. Do not invent facts, prices, dates or commitments.';
+
+    /**
      * Build the delimited prompt sent to the model.
      */
     protected function prompt(string $text, string $action, ?string $language): string
@@ -155,6 +180,12 @@ class TextAssistant
             'summarize' => 'Summarize the text concisely, preserving its key ideas.',
             'translate' => 'Translate the text into '.$this->languageLabel((string) $language).'.',
             'support' => 'Improve this support request and suggest a short title. Return exactly two lines: Title: <title> and Description: <improved text>. Preserve the original language. Do not invent facts, steps, causes or outcomes.',
+            'email_rewrite' => 'Rewrite this email to be clearer, more correct and professional, preserving its meaning. '.self::EMAIL_RULES,
+            'email_shorten' => 'Shorten this email, keeping every key point and the call to action. '.self::EMAIL_RULES,
+            'email_formal' => 'Rewrite this email in a more formal and respectful tone, preserving its meaning. '.self::EMAIL_RULES,
+            'email_friendly' => 'Rewrite this email in a warmer, friendlier and closer tone, preserving its meaning. '.self::EMAIL_RULES,
+            'email_subjects' => 'Suggest exactly three alternative subject lines for this email, one per line, with no numbering, quotes or extra text. Each at most 70 characters. Preserve the original language and any {{variable}} placeholders only if they already appear in the text.',
+            'email_review' => 'Review this email before it is sent. List at most five concrete issues or improvements (unclear ask, tone, length, spam-like wording, missing greeting or sign-off), one per line starting with "- ". If it looks fine, answer exactly "- Sin observaciones" in Spanish or "- No issues" in English matching the email language. Do not rewrite the email.',
             default => 'Rewrite the text to be clearer and more correct, preserving its meaning.',
         };
 
