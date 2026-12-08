@@ -52,6 +52,7 @@ jobs:
       - name: Check agent context
         run: |
           python3 scripts/test_check_agent_context.py
+          python3 scripts/test_check_release_version.py
           python3 scripts/check-agent-context.py
 
       - name: Run CI Checks
