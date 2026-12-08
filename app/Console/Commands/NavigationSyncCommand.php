@@ -28,9 +28,10 @@ class NavigationSyncCommand extends Command
     public function handle(NavigationSync $sync): int
     {
         $audience = null;
+        $option = $this->option('audience');
 
-        if ($this->option('audience') !== null) {
-            $audience = NavigationAudience::tryFrom((string) $this->option('audience'));
+        if ($option !== null) {
+            $audience = is_string($option) ? NavigationAudience::tryFrom($option) : null;
 
             if ($audience === null) {
                 $this->error('Unknown audience. Use root, admin or user.');

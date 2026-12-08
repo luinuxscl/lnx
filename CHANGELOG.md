@@ -6,6 +6,10 @@ El kit sigue [SemVer](https://semver.org/lang/es/) y cada release se publica con
 
 ## [Sin publicar]
 
+### Seguridad
+
+- **Dependencias con avisos actualizadas.** `laravel/framework`, componentes de Symfony, `web-auth/webauthn-lib` y `spomky-labs/*` quedan sin avisos en `composer audit`. `vite-plus` sube de 0.3.0 a 1.9.0 y `npm audit` queda en cero. **Al actualizar un proyecto derivado:** `vite` pasa a ser un alias de `@voidzero-dev/vite-plus-core` con `overrides` en `package.json`. Tres comandos de consola se ajustan a los tipos de la nueva versión de Symfony.
+
 ### Corregido
 
 - **`php artisan migrate --seed` ya no falla cuando un módulo declara permisos nuevos.** El `DatabaseSeeder` corre bajo `WithoutModelEvents`, así que al materializarlos `SyncPermissions` creaba cada permiso sin disparar el evento `saved` que limpia la caché de Spatie: la colección que esa misma acción había leído antes de crearlos quedaba obsoleta y `givePermissionTo` terminaba en `PermissionDoesNotExist`. La acción ahora olvida la caché justo antes de resolver el rol admin. Con prueba de regresión que registra un permiso nuevo, deja la caché cargada y ejecuta la acción dentro de `Model::withoutEvents`.
