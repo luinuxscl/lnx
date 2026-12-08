@@ -12,6 +12,7 @@ El kit sigue [SemVer](https://semver.org/lang/es/) y cada release se publica con
 
 ### Corregido
 
+- **El pie de las apps desplegadas ya no muestra `0.0.0-dev`.** La imagen no lleva `.git`, así que `app:version` no podía resolver nada durante el build. El workflow de publicación calcula `git describe --tags --always` y lo pasa como `APP_VERSION`; el `Dockerfile` lo deja como variable de entorno.
 - **`php artisan migrate --seed` ya no falla cuando un módulo declara permisos nuevos.** El `DatabaseSeeder` corre bajo `WithoutModelEvents`, así que al materializarlos `SyncPermissions` creaba cada permiso sin disparar el evento `saved` que limpia la caché de Spatie: la colección que esa misma acción había leído antes de crearlos quedaba obsoleta y `givePermissionTo` terminaba en `PermissionDoesNotExist`. La acción ahora olvida la caché justo antes de resolver el rol admin. Con prueba de regresión que registra un permiso nuevo, deja la caché cargada y ejecuta la acción dentro de `Model::withoutEvents`.
 - **Los correos que renderizan las plantillas de Laravel salen en español.** `lang/es.json` incorporaba las cadenas de la interfaz pero faltaban las de las plantillas de correo del framework: «Hello!», «Whoops!», «Regards,», «All rights reserved.» y el texto del subcopy de «If you're having trouble clicking…» (clave exacta de `Illuminate/Notifications`, incluido su salto de línea). Con prueba que renderiza una `MailMessage` con botón en locale es y comprueba que greeting, salutation, subcopy y pie salen traducidos.
 

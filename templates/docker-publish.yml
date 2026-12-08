@@ -40,6 +40,12 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # Con historial y etiquetas, para que `git describe` dé la versión real.
+          fetch-depth: 0
+
+      - name: Resolve version
+        id: version
+        run: echo "value=$(git describe --tags --always)" >> "$GITHUB_OUTPUT"
 
       - name: Set up Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
@@ -62,6 +68,7 @@ jobs:
             ghcr.io/<OWNER>/<APP>:${{ github.sha }}
             ghcr.io/<OWNER>/<APP>:latest
           build-args: |
+            APP_VERSION=${{ steps.version.outputs.value }}
             COMPOSER_AUTH=${{ secrets.COMPOSER_AUTH }}
           cache-from: type=gha,scope=<scope>
           cache-to: type=gha,mode=max,scope=<scope>
