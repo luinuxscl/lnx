@@ -43,6 +43,11 @@ class SyncPermissions
             }
         }
 
+        // The seeder runs inside WithoutModelEvents, so creating the permissions
+        // above did not fire Spatie's saved-event cache flush; the cached
+        // collection predates them and givePermissionTo would not find them.
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+
         $admin = Role::findByName(RoleEnum::Admin->value);
         $alreadyGranted = $admin->permissions()->pluck('name')->all();
 

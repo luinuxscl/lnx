@@ -1,10 +1,13 @@
 <?php
 
+use App\Actions\SyncPermissions;
 use App\Enums\Role;
 use App\Models\User;
 use App\Support\Permissions\PermissionRegistry;
 use Database\Seeders\RolePermissionSeeder;
+use Illuminate\Database\Eloquent\Model;
 use Spatie\Permission\Models\Permission;
+use Spatie\Permission\PermissionRegistrar;
 
 it('materializes the permissions declared by a package and grants them to admin', function () {
     app(PermissionRegistry::class)->register('demo', ['demo.view', 'demo.manage']);
@@ -70,3 +73,23 @@ it('reconciles package permissions through the permissions:sync command', functi
 it('rejects a permission that is not prefixed with the package source', function () {
     app(PermissionRegistry::class)->register('demo', ['view']);
 })->throws(InvalidArgumentException::class);
+
+it('grants permissions created without model events when the spatie cache is already loaded', function () {
+    $this->seed(RolePermissionSeeder::class);
+
+    app(PermissionRegistry::class)->register('demo', ['demo.cache_flush']);
+
+    // Load the permission cache before the new permission exists, mirroring a
+    // seeder run that has already touched permissions earlier in the process.
+    app(PermissionRegistrar::class)->getPermissions();
+
+    // The DatabaseSeeder wraps seeding in WithoutModelEvents, so the permission
+    // created by the action never fires the events that refresh Spatie's cache.
+    Model::withoutEvents(fn () => app(SyncPermissions::class)->handle());
+
+    $admin = User::factory()->create();
+    $admin->assignRole(Role::Admin->value);
+
+    expect($admin->hasPermissionTo('demo.cache_flush'))->toBeTrue()
+        ->and($admin->can('demo.cache_flush'))->toBeTrue();
+});
