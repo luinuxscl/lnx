@@ -15,18 +15,18 @@
 
             <flux:spacer />
 
-            <flux:dropdown position="bottom" align="end">
-                <flux:button type="button" variant="ghost" size="sm" icon="lifebuoy" icon-trailing="chevron-down">
-                    {{ __('Help') }}
-                </flux:button>
-                <flux:menu>
-                    <flux:menu.item icon="book-open" :href="route('help.index')" wire:navigate>{{ __('Help center') }}</flux:menu.item>
-                    <flux:menu.item icon="question-mark-circle" :href="route('help.index', ['tab' => 'faq'])" wire:navigate>{{ __('FAQ') }}</flux:menu.item>
-                    <flux:menu.separator />
-                    <flux:menu.item icon="plus" x-data x-on:click="$dispatch('support-open')">{{ __('Contact support') }}</flux:menu.item>
-                    <flux:menu.item icon="list-bullet" :href="route('support.index', ['mine' => 1])" wire:navigate>{{ __('My requests') }}</flux:menu.item>
-                </flux:menu>
-            </flux:dropdown>
+            <flux:button
+                variant="ghost"
+                size="sm"
+                square
+                icon="lifebuoy"
+                :href="route('help.index')"
+                wire:navigate
+                class="cursor-pointer"
+                data-test="help-button"
+                :aria-label="__('Help')"
+                :title="__('Help')"
+            />
 
             @if (auth()->user()->hasRole(\App\Enums\Role::Root))
                 <flux:button
@@ -51,13 +51,18 @@
                 size="sm"
                 square
                 class="cursor-pointer"
+                data-test="theme-toggle"
                 :aria-label="__('Toggle dark mode')"
             >
                 <flux:icon.sun x-show="! $flux.dark" variant="mini" />
                 <flux:icon.moon x-show="$flux.dark" variant="mini" />
             </flux:button>
 
-            <livewire:locale-switcher />
+            @if (app(\Luinuxscl\LnxSam\SamRuntime::class)->surface())
+                <div data-sam-desktop-trigger>
+                    <x-lnx-ui::sam-trigger />
+                </div>
+            @endif
         </div>
 
         <x-dev-credentials-warning />
