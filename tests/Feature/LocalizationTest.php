@@ -1,6 +1,7 @@
 <?php
 
 use App\Livewire\LocaleSwitcher;
+use Illuminate\Notifications\Messages\MailMessage;
 use Livewire\Livewire;
 
 it('uses spanish as the default locale', function () {
@@ -69,4 +70,32 @@ it('has json translations for every supported locale', function () {
 
 it('translates validation messages into spanish', function () {
     expect(__('validation.required', ['attribute' => 'email']))->toBe('El campo email es obligatorio.');
+});
+
+it('renders the default mail strings in spanish for a mail with a button', function () {
+    app()->setLocale('es');
+
+    $mail = (string) (new MailMessage)
+        ->subject('Confirmación de prueba')
+        ->line('Esta es una línea de introducción.')
+        ->action('Ver la invitación', 'https://example.com/invitation')
+        ->line('Esta es una línea de cierre.')
+        ->render();
+
+    expect($mail)->toContain('Ver la invitación')
+        ->toContain('¡Hola!')
+        ->toContain('Saludos,')
+        ->toContain('Si tiene problemas para hacer clic en el botón')
+        ->toContain('copie y pegue la siguiente URL')
+        ->toContain('en su navegador web:')
+        ->toContain('Todos los derechos reservados.')
+        ->not->toContain('Hello!')
+        ->not->toContain('Regards,')
+        ->not->toContain("If you're having trouble")
+        ->not->toContain('All rights reserved.');
+
+    $errorMail = (string) (new MailMessage)->error()->render();
+
+    expect($errorMail)->toContain('¡Ups!')
+        ->not->toContain('Whoops!');
 });

@@ -13,7 +13,9 @@ class SamPanicCommand extends Command
 
     public function handle(PanicSam $panic): int
     {
-        $panic->handle(null, (string) $this->option('reason'));
+        $reason = $this->option('reason');
+
+        $panic->handle(null, is_string($reason) ? $reason : '');
 
         $this->components->warn('Sam is read only again and its pending drafts were rejected.');
 

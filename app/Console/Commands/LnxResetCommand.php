@@ -71,8 +71,10 @@ class LnxResetCommand extends Command
 
         app(SeedIdentity::class)->handle($this);
 
+        $faker = max(0, (int) $this->option('faker'));
+
         $this->seed(DemoUserSeeder::class, [
-            'faker' => max(0, (int) $this->option('faker')),
+            'faker' => $faker,
             'seed' => $this->fakerSeed(),
         ]);
 
@@ -83,7 +85,7 @@ class LnxResetCommand extends Command
             ['Root', (string) config('authorization.root_user.email'), 'as configured'],
             ['Admin', DemoUsers::ADMIN_EMAIL, DemoUsers::PASSWORD],
             ['User', DemoUsers::USER_EMAIL, DemoUsers::PASSWORD],
-            ['Sample', $this->option('faker').' users', DemoUsers::PASSWORD],
+            ['Sample', $faker.' users', DemoUsers::PASSWORD],
         ]);
 
         return self::SUCCESS;
