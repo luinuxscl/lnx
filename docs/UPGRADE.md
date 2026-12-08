@@ -6,6 +6,14 @@ orden exacto y la verificación que las cierra. Las releases sin entrada aquí s
 adoptan actualizando dependencias y `lnx_version` en `.ai/kit-manifest.json`
 (ver [«Versionado de lnx»](../README.md#versionado-de-lnx-semver)).
 
+## Corregir `lnx_version` en apps ya creadas
+
+Las releases `v2.1.0` y `v2.1.1` salieron con `lnx_version` en `2.0.0`, así que
+una app creada o actualizada con ellas quedó registrada como `2.0.0`. Mira de qué
+etiqueta partió (mensaje del commit inicial o del último porte) y escribe esa
+versión en `.ai/kit-manifest.json`. Compruébalo con
+`python3 scripts/update-agent-kit.py --source-kit <ruta-lnx> --check-version`.
+
 > El kit para agentes (`.ai/`) se sincroniza con
 > `scripts/update-agent-kit.py`; el código de la aplicación, no. Si una entrada
 > de este archivo toca `app/`, `config/` o `composer.json`, es trabajo manual.
