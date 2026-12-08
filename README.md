@@ -96,7 +96,8 @@ Un proyecto sin `lnx_version` es anterior a este esquema y se considera desactua
 
 1. Decide el salto según los cambios y actualiza `lnx_version` en `.ai/kit-manifest.json` (y `updated_at`).
 2. Añade la entrada correspondiente en `CHANGELOG.md` (y en `.ai/CHANGELOG.md` si cambió el kit para agentes).
-3. Commitea en `develop`, mergea `--no-ff` a `main` y publica: `git tag -a vX.Y.Z -m "lnx vX.Y.Z"`, `git push origin main`, `git push origin vX.Y.Z`.
+3. Comprueba que manifiesto y changelog coinciden con la versión: `python3 scripts/check-release-version.py vX.Y.Z`. El workflow `release-check` repite la comprobación al subir el tag.
+4. Commitea en `develop`, mergea `--no-ff` a `main` y publica: `git tag -a vX.Y.Z -m "lnx vX.Y.Z"`, `git push origin main`, `git push origin vX.Y.Z`.
 
 ### Actualizar un proyecto derivado
 

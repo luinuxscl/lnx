@@ -15,6 +15,22 @@ El kit sigue [SemVer](https://semver.org/lang/es/) y cada release se publica con
 - **`php artisan migrate --seed` ya no falla cuando un módulo declara permisos nuevos.** El `DatabaseSeeder` corre bajo `WithoutModelEvents`, así que al materializarlos `SyncPermissions` creaba cada permiso sin disparar el evento `saved` que limpia la caché de Spatie: la colección que esa misma acción había leído antes de crearlos quedaba obsoleta y `givePermissionTo` terminaba en `PermissionDoesNotExist`. La acción ahora olvida la caché justo antes de resolver el rol admin. Con prueba de regresión que registra un permiso nuevo, deja la caché cargada y ejecuta la acción dentro de `Model::withoutEvents`.
 - **Los correos que renderizan las plantillas de Laravel salen en español.** `lang/es.json` incorporaba las cadenas de la interfaz pero faltaban las de las plantillas de correo del framework: «Hello!», «Whoops!», «Regards,», «All rights reserved.» y el texto del subcopy de «If you're having trouble clicking…» (clave exacta de `Illuminate/Notifications`, incluido su salto de línea). Con prueba que renderiza una `MailMessage` con botón en locale es y comprueba que greeting, salutation, subcopy y pie salen traducidos.
 
+## [2.1.1] - 2026-12-06
+
+### Corregido
+
+- **`/admin/sam` ya no repite el error de la confirmación** bajo la casilla que permite subir el techo.
+
+## [2.1.0] - 2026-12-05
+
+### Añadido
+
+- **Sam: techo editable y parada de emergencia (#97).** `/admin/sam` (solo `root`) edita el techo global, el tope de propuestas por turno y el de borradores por hora; la base de datos manda sobre el `.env`, subir el techo exige confirmación y cada cambio queda auditado. `php artisan sam:panic` y su botón bajan el techo a `read_only` y rechazan los borradores pendientes de cada módulo.
+
+### Cambiado
+
+- **El techo por defecto pasa de `read_only` a `draft`** y el kit requiere `luinuxscl/lnx-sam` `^0.3`. Los pasos para proyectos derivados están en [`docs/UPGRADE.md`](docs/UPGRADE.md).
+
 ## [2.0.0] - 2026-11-26
 
 ### Añadido
