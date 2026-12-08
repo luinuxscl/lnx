@@ -6,6 +6,15 @@ orden exacto y la verificación que las cierra. Las releases sin entrada aquí s
 adoptan actualizando dependencias y `lnx_version` en `.ai/kit-manifest.json`
 (ver [«Versionado de lnx»](../README.md#versionado-de-lnx-semver)).
 
+## Mostrar la versión real en la imagen desplegada
+
+En `.github/workflows/publish.yml`: añade `fetch-depth: 0` al checkout, un paso
+`Resolve version` (`id: version`) que escriba `value=$(git describe --tags --always)`
+en `$GITHUB_OUTPUT`, y `APP_VERSION=${{ steps.version.outputs.value }}` en los
+`build-args`. En el `Dockerfile`, al final de la etapa `app`:
+`ARG APP_VERSION=0.0.0-dev` y `ENV APP_VERSION=$APP_VERSION`. No definas
+`APP_VERSION` en Coolify, porque pisaría la de la imagen.
+
 ## Corregir `lnx_version` en apps ya creadas
 
 Las releases `v2.1.0` y `v2.1.1` salieron con `lnx_version` en `2.0.0`, así que
