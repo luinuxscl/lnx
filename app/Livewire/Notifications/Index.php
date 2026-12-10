@@ -95,7 +95,7 @@ class Index extends Component
         }
 
         $query = SupportTicket::query()->whereKey($notification->data['ticket_id'] ?? 0);
-        if (! auth()->user()->hasRole(Role::Root)) {
+        if (! auth()->user()->isRoot()) {
             $query->where('user_id', auth()->id());
         }
 

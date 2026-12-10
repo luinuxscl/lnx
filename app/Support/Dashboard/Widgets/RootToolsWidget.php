@@ -2,7 +2,6 @@
 
 namespace App\Support\Dashboard\Widgets;
 
-use App\Enums\Role;
 use App\Models\User;
 use App\Support\Dashboard\ActionData;
 use App\Support\Dashboard\DashboardSection;
@@ -48,7 +47,7 @@ class RootToolsWidget extends Widget
 
     public function visible(User $actor): bool
     {
-        return $actor->hasRole(Role::Root);
+        return $actor->isRoot();
     }
 
     public function resolve(User $actor): ?WidgetData

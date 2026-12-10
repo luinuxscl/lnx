@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Enums\Role;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -97,7 +96,7 @@ class KnowledgeDocument extends Model
                     ->orWhere(function (Builder $legacy) use ($user) {
                         $legacy->whereNull('knowledge_base_id');
 
-                        if (! $user->hasRole([Role::Root, Role::Admin])) {
+                        if (! $user->can('lnx.manage_knowledge')) {
                             $legacy->where(function (Builder $owner) use ($user) {
                                 $owner->where('user_id', $user->id)->orWhereNull('user_id');
                             });

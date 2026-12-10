@@ -69,6 +69,8 @@ public function boot(): void
 - **Roles personalizados.** Root los crea en `/admin/roles` marcando permisos declarados. El nombre interno se deriva de la etiqueta al crear y no cambia (los techos de Sam lo usan); los roles de sistema son de solo lectura; un rol con usuarios no se elimina. Cada cambio queda en Actividad administrativa.
 - **Asignación.** Un usuario tiene un rol. Nadie asigna `root`; quien no es root solo asigna roles cuyos permisos ya tiene (`App\Support\Roles\AssignableRoles`), validado en servidor. No hay permisos directos a usuarios.
 - **Menú.** Para que una entrada solo aparezca a quien puede usarla, declara `can` en el tag `menu` de la ruta (permiso o lista).
+- **Permisos retirados.** `permissions:sync` avisa de los permisos que hay en base de datos y ningún paquete declara; `permissions:sync --prune` los elimina (y con ello los quita de todos los roles). Revisa la lista antes de podar: un permiso creado fuera del registro también aparece como huérfano.
+- **Root.** No nombres el rol en el paquete: lo que pasa por el Gate ya lo cubre `Gate::before`; en un *scope* de consulta usa `$user->isRoot()`.
 - Nada se concede por estar el paquete en `vendor/`: la declaración es explícita. Una identidad sin la concesión no pasa `$user->can('luz.view_patient')`.
 
 ### 3.2 Aplicaciones de IA del módulo (implementado)

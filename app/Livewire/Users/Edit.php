@@ -39,7 +39,7 @@ class Edit extends Component
      */
     public function mount(User $user): void
     {
-        abort_if($user->hasRole(Role::Root), 403, 'Root accounts cannot be edited.');
+        abort_if($user->isRoot(), 403, 'Root accounts cannot be edited.');
 
         $this->authorize('update', $user);
 
@@ -55,7 +55,7 @@ class Edit extends Component
      */
     public function save(): void
     {
-        abort_if($this->user->hasRole(Role::Root), 403, 'Root accounts cannot be edited.');
+        abort_if($this->user->isRoot(), 403, 'Root accounts cannot be edited.');
 
         $this->authorize('update', $this->user);
 
@@ -76,7 +76,7 @@ class Edit extends Component
 
         DB::transaction(function () use ($validated): void {
             $user = User::query()->whereKey($this->user->id)->firstOrFail();
-            abort_if($user->hasRole(Role::Root), 403);
+            abort_if($user->isRoot(), 403);
             $this->authorize('update', $user);
             $old = ['name' => $user->name, 'email' => $user->email];
             $oldRole = $user->roleName();
@@ -117,7 +117,7 @@ class Edit extends Component
      */
     public function canChangeEmail(): bool
     {
-        return auth()->user()?->hasRole(Role::Root) ?? false;
+        return auth()->user()?->isRoot() ?? false;
     }
 
     /**

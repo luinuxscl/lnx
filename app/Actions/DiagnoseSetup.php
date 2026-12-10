@@ -3,7 +3,6 @@
 namespace App\Actions;
 
 use App\Ai\AiConfig;
-use App\Enums\Role;
 use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Support\Facades\Gate;
@@ -16,7 +15,7 @@ class DiagnoseSetup
     /** @return array<string, array<string, mixed>> */
     public function handle(User $user): array
     {
-        abort_unless($user->hasRole(Role::Root) && Gate::forUser($user)->allows('viewAny', Setting::class), 403);
+        abort_unless($user->isRoot() && Gate::forUser($user)->allows('viewAny', Setting::class), 403);
 
         return [
             'identity' => $this->diagnoseIdentity(),
@@ -85,7 +84,7 @@ class DiagnoseSetup
      */
     public function diagnoseStorage(User $user): array
     {
-        abort_unless($user->hasRole(Role::Root) && Gate::forUser($user)->allows('viewAny', Setting::class), 403);
+        abort_unless($user->isRoot() && Gate::forUser($user)->allows('viewAny', Setting::class), 403);
 
         $linked = $this->storageLinkExists();
         $writable = $linked && $this->storageIsWritable();
@@ -154,7 +153,7 @@ class DiagnoseSetup
      */
     public function effectiveRecipient(User $user): string
     {
-        abort_unless($user->hasRole(Role::Root) && Gate::forUser($user)->allows('viewAny', Setting::class), 403);
+        abort_unless($user->isRoot() && Gate::forUser($user)->allows('viewAny', Setting::class), 403);
 
         $configured = trim((string) Setting::current()->admin_email);
 

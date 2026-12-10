@@ -1146,5 +1146,14 @@
     "Cannot delete a role that is assigned to users.": "Cannot delete a role that is assigned to users.",
     "Role Created": "Role created",
     "Role Updated": "Role updated",
-    "Role Deleted": "Role deleted"
+    "Role Deleted": "Role deleted",
+    "Configure AI chat": "Configure AI chat",
+    "Create, edit, and delete knowledge bases and manage any knowledge document.": "Create, edit, and delete knowledge bases and manage any knowledge document.",
+    "Edit, suspend, reactivate, delete users, and change their role.": "Edit, suspend, reactivate, delete users, and change their role.",
+    "Invite users": "Invite users",
+    "Issue, renew, and revoke user invitations.": "Issue, renew, and revoke user invitations.",
+    "Manage knowledge": "Manage knowledge",
+    "Manage users": "Manage users",
+    "Set the system prompt and model for AI chat conversations.": "Set the system prompt and model for AI chat conversations.",
+    "View the users list, export it, and see the dashboard users widget.": "View the users list, export it, and see the dashboard users widget."
 }

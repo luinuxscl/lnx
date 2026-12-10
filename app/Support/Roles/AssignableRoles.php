@@ -26,7 +26,7 @@ class AssignableRoles
             ->orderBy('name')
             ->get();
 
-        if ($actor->hasRole(RoleEnum::Root)) {
+        if ($actor->isRoot()) {
             return $roles;
         }
 

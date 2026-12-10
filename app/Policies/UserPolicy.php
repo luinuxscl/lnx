@@ -2,8 +2,8 @@
 
 namespace App\Policies;
 
-use App\Enums\Role;
 use App\Models\User;
+use App\Support\Roles\AssignableRoles;
 
 class UserPolicy
 {
@@ -12,7 +12,15 @@ class UserPolicy
      */
     public function viewAny(User $user): bool
     {
-        return $user->hasAnyRole([Role::Root, Role::Admin]);
+        return $user->can('lnx.view_users');
+    }
+
+    /**
+     * Determine whether the user can view the given user.
+     */
+    public function view(User $user, User $model): bool
+    {
+        return $user->can('lnx.view_users');
     }
 
     /**
@@ -20,7 +28,7 @@ class UserPolicy
      */
     public function create(User $user): bool
     {
-        return $user->hasAnyRole([Role::Root, Role::Admin]);
+        return $user->can('lnx.manage_users');
     }
 
     /**
@@ -30,7 +38,7 @@ class UserPolicy
      */
     public function createDirectly(User $user): bool
     {
-        return $user->hasRole(Role::Root);
+        return $user->isRoot();
     }
 
     /**
@@ -38,8 +46,7 @@ class UserPolicy
      */
     public function update(User $user, User $model): bool
     {
-        return $user->hasAnyRole([Role::Root, Role::Admin])
-            && ! $model->hasRole(Role::Root);
+        return $this->canManage($user, $model);
     }
 
     /**
@@ -47,22 +54,29 @@ class UserPolicy
      */
     public function delete(User $user, User $model): bool
     {
-        return $user->hasAnyRole([Role::Root, Role::Admin])
-            && ! $model->hasRole(Role::Root)
-            && ! $user->is($model);
+        return ! $user->is($model) && $this->canManage($user, $model);
     }
 
     public function suspend(User $user, User $model): bool
     {
-        return $user->hasAnyRole([Role::Root, Role::Admin])
-            && ! $model->hasRole(Role::Root)
-            && ! $user->is($model);
+        return ! $user->is($model) && $this->canManage($user, $model);
     }
 
     public function reactivate(User $user, User $model): bool
     {
-        return $user->hasAnyRole([Role::Root, Role::Admin])
-            && ! $model->hasRole(Role::Root)
-            && ! $user->is($model);
+        return ! $user->is($model) && $this->canManage($user, $model);
+    }
+
+    protected function canManage(User $actor, User $model): bool
+    {
+        if (! $actor->can('lnx.manage_users')) {
+            return false;
+        }
+
+        if ($model->isRoot()) {
+            return false;
+        }
+
+        return $actor->isRoot() || app(AssignableRoles::class)->allows($actor, $model->roleName());
     }
 }

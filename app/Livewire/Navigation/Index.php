@@ -9,7 +9,6 @@ use App\Enums\NavigationAudience;
 use App\Enums\NavigationItemType;
 use App\Enums\NavigationRegion;
 use App\Enums\NavigationSource;
-use App\Enums\Role;
 use App\Models\NavigationGroup;
 use App\Models\NavigationItem;
 use App\Models\NavigationMenu;
@@ -603,6 +602,6 @@ class Index extends Component
 
     private function authorizeRoot(): void
     {
-        abort_unless(auth()->user()?->hasRole(Role::Root), 403);
+        abort_unless(auth()->user()?->isRoot(), 403);
     }
 }

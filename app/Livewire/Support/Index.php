@@ -2,7 +2,6 @@
 
 namespace App\Livewire\Support;
 
-use App\Enums\Role;
 use App\Models\SupportTicket;
 use App\Support\TicketService;
 use Illuminate\View\View;
@@ -34,7 +33,7 @@ class Index extends Component
 
     public function render(): View
     {
-        $root = auth()->user()->hasRole(Role::Root);
+        $root = auth()->user()->isRoot();
         $inbox = $root && ! $this->mine;
         $query = SupportTicket::query()->with('user');
         if (! $inbox) {

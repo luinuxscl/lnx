@@ -68,8 +68,8 @@ class TicketService
     public function reply(User $actor, SupportTicket $ticket, string $body, bool $internal, ?UploadedFile $image, string $requestKey): SupportMessage
     {
         $this->authorizeView($actor, $ticket);
-        abort_if($internal && ! $actor->hasRole(Role::Root), 403);
-        abort_if(! $actor->hasRole(Role::Root) && $ticket->status === 'closed', 403);
+        abort_if($internal && ! $actor->isRoot(), 403);
+        abort_if(! $actor->isRoot() && $ticket->status === 'closed', 403);
 
         if ($existing = SupportMessage::where('request_key', $requestKey)->first()) {
             abort_unless($existing->support_ticket_id === $ticket->id && $existing->user_id === $actor->id, 403);
@@ -93,7 +93,7 @@ class TicketService
 
         if (! $internal) {
             SupportPublicReplyAdded::dispatch($ticket->id, $message->id);
-            if ($actor->hasRole(Role::Root)) {
+            if ($actor->isRoot()) {
                 $this->notifyRequester($ticket, $actor, 'reply');
             } else {
                 $this->notifyRoots($ticket, $actor, 'reply');
@@ -115,7 +115,7 @@ class TicketService
         }
 
         $ticket->refresh();
-        $root = $actor->hasRole(Role::Root);
+        $root = $actor->isRoot();
         $allowed = $root ? match ($ticket->status) {
             'received' => ['in_progress', 'waiting_for_requester', 'resolved', 'closed'],
             'in_progress' => ['waiting_for_requester', 'resolved', 'closed'],
@@ -155,14 +155,14 @@ class TicketService
 
     public function setPriority(User $actor, SupportTicket $ticket, string $priority): void
     {
-        abort_unless($actor->hasRole(Role::Root), 403);
+        abort_unless($actor->isRoot(), 403);
         abort_unless(in_array($priority, self::PRIORITIES, true), 422);
         $ticket->update(['priority' => $priority]);
     }
 
     public function authorizeView(User $actor, SupportTicket $ticket): void
     {
-        if (! $actor->hasRole(Role::Root) && $ticket->user_id !== $actor->id) {
+        if (! $actor->isRoot() && $ticket->user_id !== $actor->id) {
             throw (new ModelNotFoundException)->setModel(SupportTicket::class, [$ticket->id]);
         }
     }
@@ -170,7 +170,7 @@ class TicketService
     public function authorizeAttachment(User $actor, SupportAttachment $attachment): void
     {
         $this->authorizeView($actor, $attachment->ticket);
-        if ($attachment->message?->internal && ! $actor->hasRole(Role::Root)) {
+        if ($attachment->message?->internal && ! $actor->isRoot()) {
             throw (new ModelNotFoundException)->setModel(SupportAttachment::class, [$attachment->id]);
         }
     }
