@@ -31,4 +31,7 @@ enum AdministrativeAction: string
     case SamModeCeilingUpdated = 'sam_mode_ceiling_updated';
     case SamSettingsUpdated = 'sam_settings_updated';
     case SamKillSwitchEngaged = 'sam_kill_switch_engaged';
+    case RoleCreated = 'role_created';
+    case RoleUpdated = 'role_updated';
+    case RoleDeleted = 'role_deleted';
 }

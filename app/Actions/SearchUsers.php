@@ -2,9 +2,9 @@
 
 namespace App\Actions;
 
-use App\Enums\Role;
 use App\Models\User;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Spatie\Permission\Models\Role as SpatieRole;
 
 class SearchUsers
 {
@@ -73,7 +73,7 @@ class SearchUsers
             ->when($verification === 'verified', fn ($query) => $query->whereNotNull('email_verified_at'))
             ->when($verification === 'unverified', fn ($query) => $query->whereNull('email_verified_at'))
             ->when(
-                in_array($role, [Role::Root->value, Role::Admin->value], true),
+                $role !== 'all' && $role !== 'none',
                 fn ($query) => $query->whereHas('roles', fn ($query) => $query->where('name', $role)),
             )
             ->when($role === 'none', fn ($query) => $query->whereDoesntHave('roles'))
@@ -86,5 +86,18 @@ class SearchUsers
             ->orderBy($column, $direction)
             ->orderBy('id')
             ->paginate($perPage, ['*'], 'page', $page);
+    }
+
+    /**
+     * Allowed role filter values including dynamic roles stored in the database.
+     *
+     * @return array<int, string>
+     */
+    public static function allowedRoles(): array
+    {
+        return array_values(array_unique([
+            ...self::ROLES,
+            ...SpatieRole::query()->orderBy('name')->pluck('name')->all(),
+        ]));
     }
 }

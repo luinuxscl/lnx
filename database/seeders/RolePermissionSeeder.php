@@ -22,7 +22,11 @@ class RolePermissionSeeder extends Seeder
         app(PermissionRegistrar::class)->forgetCachedPermissions();
 
         foreach (RoleEnum::cases() as $role) {
-            Role::findOrCreate($role->value);
+            $record = Role::findOrCreate($role->value);
+
+            if ($record instanceof Role && ! (bool) $record->getAttribute('is_system')) {
+                $record->forceFill(['is_system' => true])->save();
+            }
         }
 
         app(SyncPermissions::class)->handle();

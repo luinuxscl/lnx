@@ -93,3 +93,42 @@ it('grants permissions created without model events when the spatie cache is alr
     expect($admin->hasPermissionTo('demo.cache_flush'))->toBeTrue()
         ->and($admin->can('demo.cache_flush'))->toBeTrue();
 });
+
+it('registers mixed string and metadata entries and derives default label and group', function () {
+    $registry = new PermissionRegistry;
+
+    $registry->register('crm', [
+        'crm.view_all',
+        'crm.view_contact' => [
+            'label' => 'crm::permissions.view_contact',
+            'description' => 'crm::permissions.view_contact_desc',
+            'group' => 'crm::crm.menu.group',
+        ],
+    ]);
+
+    expect($registry->all())->toBe(['crm.view_all', 'crm.view_contact'])
+        ->and($registry->definitions())->toBe([
+            'crm.view_all' => [
+                'name' => 'crm.view_all',
+                'source' => 'crm',
+                'label' => 'crm.view_all',
+                'description' => null,
+                'group' => 'crm',
+            ],
+            'crm.view_contact' => [
+                'name' => 'crm.view_contact',
+                'source' => 'crm',
+                'label' => 'crm::permissions.view_contact',
+                'description' => 'crm::permissions.view_contact_desc',
+                'group' => 'crm::crm.menu.group',
+            ],
+        ]);
+});
+
+it('rejects a metadata permission entry not prefixed with the package source', function () {
+    $registry = new PermissionRegistry;
+
+    $registry->register('crm', [
+        'other.view_contact' => ['label' => 'View contact'],
+    ]);
+})->throws(InvalidArgumentException::class);

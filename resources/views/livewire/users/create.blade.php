@@ -10,8 +10,8 @@
 
             <flux:select wire:model="role" :label="__('Role')">
                 <flux:select.option value="">{{ __('No role') }}</flux:select.option>
-                @foreach (\App\Enums\Role::assignable() as $assignableRole)
-                    <flux:select.option value="{{ $assignableRole->value }}">{{ __($assignableRole->label()) }}</flux:select.option>
+                @foreach ($roleOptions as $roleValue => $roleLabel)
+                    <flux:select.option value="{{ $roleValue }}">{{ $roleLabel }}</flux:select.option>
                 @endforeach
             </flux:select>
 

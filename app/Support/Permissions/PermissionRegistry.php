@@ -23,12 +23,19 @@ class PermissionRegistry
     private array $permissions = [];
 
     /**
+     * Registered permission definitions, keyed by permission name.
+     *
+     * @var array<string, array{name: string, source: string, label: string, description: ?string, group: string}>
+     */
+    private array $definitions = [];
+
+    /**
      * Register the permissions declared by a package.
      *
      * Names must be prefixed with the package source (e.g. `luz.view_patient`)
      * so ownership stays explicit and a typo or collision is detectable.
      *
-     * @param  array<int, string>  $permissions
+     * @param  array<int|string, string|array{label?: string, description?: ?string, group?: string}>  $permissions
      *
      * @throws InvalidArgumentException when a name is empty or not namespaced
      */
@@ -38,7 +45,17 @@ class PermissionRegistry
             throw new InvalidArgumentException('The package source must be a non-empty string.');
         }
 
-        foreach ($permissions as $permission) {
+        foreach ($permissions as $key => $value) {
+            if (is_int($key) && is_string($value)) {
+                $permission = $value;
+                $metadata = [];
+            } elseif (is_string($key) && is_array($value)) {
+                $permission = $key;
+                $metadata = $value;
+            } else {
+                throw new InvalidArgumentException('Permission entries must be permission names or name => metadata arrays.');
+            }
+
             if ($permission === '') {
                 throw new InvalidArgumentException('Permission names must be non-empty strings.');
             }
@@ -54,6 +71,26 @@ class PermissionRegistry
             if (! in_array($permission, $this->permissions[$source], true)) {
                 $this->permissions[$source][] = $permission;
             }
+
+            $label = is_string($metadata['label'] ?? null) && $metadata['label'] !== ''
+                ? $metadata['label']
+                : $permission;
+
+            $description = is_string($metadata['description'] ?? null) && $metadata['description'] !== ''
+                ? $metadata['description']
+                : null;
+
+            $group = is_string($metadata['group'] ?? null) && $metadata['group'] !== ''
+                ? $metadata['group']
+                : $source;
+
+            $this->definitions[$permission] = [
+                'name' => $permission,
+                'source' => $source,
+                'label' => $label,
+                'description' => $description,
+                'group' => $group,
+            ];
         }
     }
 
@@ -75,5 +112,15 @@ class PermissionRegistry
         }
 
         return $names;
+    }
+
+    /**
+     * Every registered permission with its UI metadata, keyed by permission name.
+     *
+     * @return array<string, array{name: string, source: string, label: string, description: ?string, group: string}>
+     */
+    public function definitions(): array
+    {
+        return $this->definitions;
     }
 }

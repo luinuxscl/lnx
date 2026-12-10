@@ -44,7 +44,7 @@ Un **módulo** es un paquete Composer que aporta funcionalidad a cualquier app d
 
 ### 3.1 Permisos propios (implementado)
 
-Un paquete registra sus permisos granulares en el `boot()` de su provider; el kit los siembra de forma idempotente y `admin` los recibe por defecto.
+Un paquete registra sus permisos granulares en el `boot()` de su provider. Los permisos se declaran en código; los roles que los agrupan se definen en datos ([ADR 0003](docs/adr/0003-roles-dinamicos-y-permisos-declarados.md)).
 
 ```php
 use App\Support\Permissions\PermissionRegistry;
@@ -52,18 +52,24 @@ use App\Support\Permissions\PermissionRegistry;
 public function boot(): void
 {
     app(PermissionRegistry::class)->register('luz', [
-        'luz.view_patient',
-        'luz.manage_patient',
+        'luz.view_patient' => [
+            'label' => 'luz::permissions.view_patient',        // clave de traducción
+            'description' => 'luz::permissions.view_patient_help',
+            'group' => 'luz::luz.menu.group',                   // agrupa en /admin/roles
+        ],
+        'luz.manage_patient',                                   // forma corta: sin metadata
     ]);
 }
 ```
 
-- Los nombres **deben** llevar el prefijo del paquete (`luz.`); registrar un nombre sin prefijo (o vacío) lanza `InvalidArgumentException`, para que un descuido sea un error detectable y no un permiso huérfano.
-- El comando `permissions:sync` crea cada permiso declarado con `findOrCreate` y lo concede al rol `admin`. `root` los omite por `Gate::before`.
-- `RolePermissionSeeder` ejecuta el mismo sync, de modo que `php artisan migrate --seed` deja los permisos listos en una instalación nueva.
-- Reejecutar la sincronización no duplica permisos ni concesiones.
-- **Cambio aceptado, en implementación:** [ADR 0003](docs/adr/0003-roles-dinamicos-y-permisos-declarados.md) introduce roles personalizados creados por root, metadata por permiso (etiqueta, descripción, grupo) y visibilidad de navegación y ayuda por `permission`. `admin` seguirá recibiendo cada permiso nuevo como rol de sistema; los roles personalizados no reciben nada automáticamente. Este apartado se reescribirá al cerrar el corte 1.
-- Nada se concede por estar el paquete en `vendor/`: la declaración es explícita. Un token o usuario sin la concesión no pasa `$user->can('luz.view_patient')`.
+- Los nombres **deben** llevar el prefijo del paquete (`luz.`); registrar un nombre sin prefijo (o vacío) lanza `InvalidArgumentException`.
+- La metadata es opcional y se puede mezclar con la forma corta. Sin ella, la etiqueta es el nombre del permiso y el grupo es el `source`. `PermissionRegistry::definitions()` devuelve la metadata; `all()` sigue devolviendo solo los nombres.
+- `permissions:sync` crea cada permiso declarado con `findOrCreate` y lo concede **solo** al rol de sistema `admin`. Nunca toca roles personalizados: un permiso nuevo no llega a ellos hasta que root lo marque. `root` omite todo por `Gate::before`.
+- `RolePermissionSeeder` crea los roles de sistema (`root`, `admin`, con `is_system`) y ejecuta el mismo sync. Reejecutarlo no duplica permisos ni concesiones.
+- **Roles personalizados.** Root los crea en `/admin/roles` marcando permisos declarados. El nombre interno se deriva de la etiqueta al crear y no cambia (los techos de Sam lo usan); los roles de sistema son de solo lectura; un rol con usuarios no se elimina. Cada cambio queda en Actividad administrativa.
+- **Asignación.** Un usuario tiene un rol. Nadie asigna `root`; quien no es root solo asigna roles cuyos permisos ya tiene (`App\Support\Roles\AssignableRoles`), validado en servidor. No hay permisos directos a usuarios.
+- **Menú.** Para que una entrada solo aparezca a quien puede usarla, declara `can` en el tag `menu` de la ruta (permiso o lista).
+- Nada se concede por estar el paquete en `vendor/`: la declaración es explícita. Una identidad sin la concesión no pasa `$user->can('luz.view_patient')`.
 
 ### 3.2 Aplicaciones de IA del módulo (implementado)
 

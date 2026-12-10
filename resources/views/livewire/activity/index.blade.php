@@ -92,8 +92,8 @@
                                     @foreach ($activity->changes as $field => $change)
                                         <tr wire:key="change-{{ $activity->id }}-{{ $field }}" class="border-t border-zinc-200 dark:border-zinc-700">
                                             <td class="p-2">{{ __(Illuminate\Support\Str::headline($field)) }}</td>
-                                            <td class="break-all p-2">{{ is_bool($change['old'] ?? null) ? (($change['old'] ?? false) ? __('Yes') : __('No')) : ($change['old'] ?? '—') }}</td>
-                                            <td class="break-all p-2">{{ is_bool($change['new'] ?? null) ? (($change['new'] ?? false) ? __('Yes') : __('No')) : ($change['new'] ?? '—') }}</td>
+                                            <td class="break-all p-2">{{ is_bool($change['old'] ?? null) ? (($change['old'] ?? false) ? __('Yes') : __('No')) : (is_array($change['old'] ?? null) ? implode(', ', $change['old']) : ($change['old'] ?? '—')) }}</td>
+                                            <td class="break-all p-2">{{ is_bool($change['new'] ?? null) ? (($change['new'] ?? false) ? __('Yes') : __('No')) : (is_array($change['new'] ?? null) ? implode(', ', $change['new']) : ($change['new'] ?? '—')) }}</td>
                                         </tr>
                                     @endforeach
                                 </tbody>

@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Models\UserInvitation;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Spatie\Permission\Models\Role as SpatieRole;
 
 class AcceptUserInvitation
 {
@@ -20,7 +21,7 @@ class AcceptUserInvitation
                 throw ValidationException::withMessages(['invitation' => __('This invitation is no longer available.')]);
             }
 
-            if ($current->role !== null && ! in_array($current->role, Role::assignableValues(), true)) {
+            if ($current->role !== null && ($current->role === Role::Root->value || ! SpatieRole::query()->where('name', $current->role)->exists())) {
                 throw ValidationException::withMessages(['invitation' => __('This invitation is no longer available.')]);
             }
 
