@@ -3,8 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Actions\SearchUsers;
-use App\Enums\Role;
 use App\Models\User;
+use App\Support\Roles\AssignableRoles;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -29,7 +29,7 @@ class UsersExportController extends Controller
         $users = app(SearchUsers::class)->handle(
             search: (string) request()->query('q', ''),
             status: in_array($status, SearchUsers::STATUSES, true) ? $status : 'all',
-            role: in_array($role, SearchUsers::ROLES, true) ? $role : 'all',
+            role: in_array($role, SearchUsers::allowedRoles(), true) ? $role : 'all',
             perPage: 1000,
             verification: in_array($verification, SearchUsers::VERIFICATIONS, true) ? $verification : 'all',
             sortBy: array_key_exists($sortBy, SearchUsers::SORTS) ? $sortBy : 'name',
@@ -65,14 +65,12 @@ class UsersExportController extends Controller
 
     private function roleLabel(User $user): string
     {
-        if ($user->hasRole(Role::Root)) {
-            return __(Role::Root->label());
+        $roleName = $user->roleName();
+
+        if ($roleName === null) {
+            return __('Standard user');
         }
 
-        if ($user->hasRole(Role::Admin)) {
-            return __(Role::Admin->label());
-        }
-
-        return __('Standard user');
+        return app(AssignableRoles::class)->label($roleName);
     }
 }

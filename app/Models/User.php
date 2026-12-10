@@ -124,4 +124,12 @@ class User extends Authenticatable implements PasskeyUser
 
         return $name === null ? null : Role::tryFrom($name);
     }
+
+    /**
+     * Get the user's first assigned role name, if any.
+     */
+    public function roleName(): ?string
+    {
+        return $this->getRoleNames()->first();
+    }
 }

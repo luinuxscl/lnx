@@ -9,9 +9,10 @@ use App\Enums\AdministrativeAction;
 use App\Enums\Role;
 use App\Models\User;
 use App\Notifications\RoleChanged;
+use App\Support\Roles\AssignableRoles;
+use Closure;
 use Flux\Flux;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -46,8 +47,7 @@ class Edit extends Component
         $this->name = $user->name;
         $this->email = $user->email;
 
-        $primaryRole = $user->primaryRole();
-        $this->role = $primaryRole instanceof Role ? $primaryRole->value : '';
+        $this->role = $user->roleName() ?? '';
     }
 
     /**
@@ -79,7 +79,7 @@ class Edit extends Component
             abort_if($user->hasRole(Role::Root), 403);
             $this->authorize('update', $user);
             $old = ['name' => $user->name, 'email' => $user->email];
-            $oldRole = $user->primaryRole()?->value;
+            $oldRole = $user->roleName();
             $attributes = ['name' => $validated['name']];
             if ($this->canChangeEmail()) {
                 $attributes['email'] = $validated['email'];
@@ -127,12 +127,34 @@ class Edit extends Component
      */
     protected function roleRules(): array
     {
-        return ['nullable', 'string', Rule::in(Role::assignableValues())];
+        return [
+            'nullable',
+            'string',
+            function (string $attribute, mixed $value, Closure $fail): void {
+                // Keeping the current role is always allowed, so editing other
+                // fields never fails because of a role the actor cannot grant.
+                if ($value === $this->user->roleName()) {
+                    return;
+                }
+
+                $actor = auth()->user();
+
+                if (! $actor instanceof User || ! app(AssignableRoles::class)->allows($actor, is_string($value) ? $value : null)) {
+                    $fail(__('Invalid role.'));
+                }
+            },
+        ];
     }
 
-    public function render(): View
+    public function render(AssignableRoles $assignableRoles): View
     {
-        return view('livewire.users.edit')
-            ->layout('layouts.app');
+        /** @var User $actor */
+        $actor = auth()->user();
+
+        return view('livewire.users.edit', [
+            'roleOptions' => $assignableRoles->for($actor)
+                ->mapWithKeys(fn ($role): array => [$role->name => $assignableRoles->label($role)])
+                ->all(),
+        ])->layout('layouts.app');
     }
 }

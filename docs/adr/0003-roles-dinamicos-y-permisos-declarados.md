@@ -40,7 +40,7 @@ Consecuencia concreta: el CRM implementa un modo *Portfolio* (sin `crm.view_all`
 
 ### 4. Las audiencias se resuelven por permiso
 
-- **Navegación:** cada entrada puede declarar `permission`; el menú muestra la entrada si la identidad la cumple. `NavigationAudience` se mantiene solo para separar la consola de root del resto, no para distinguir admin de user.
+- **Navegación:** cada entrada declara en su tag `menu` la clave `can` (permiso o lista, ya soportada por `MenuResolver`); el menú muestra la entrada si la identidad la cumple. Los módulos deben añadirla a sus rutas. `NavigationAudience` se mantiene solo para separar la consola de root del resto, no para distinguir admin de user.
 - **Ayuda y conocimiento:** las entradas declaran `permission` (o lista de permisos, basta uno) en lugar de `roles`. Durante la transición se aceptan ambos; `roles => ['admin']` se traduce a «rol `admin`» y se marca como obsoleto.
 - **Sam:** los techos por rol siguen como están; ya funcionan con roles creados dinámicamente.
 
@@ -54,7 +54,7 @@ Consecuencia concreta: el CRM implementa un modo *Portfolio* (sin `crm.view_all`
 ### 6. Integridad
 
 - Cada alta, edición, eliminación de rol y cambio de permisos de un rol se registra en Actividad administrativa con el antes y el después.
-- Editar un rol limpia la caché de Spatie y sube `auth_version` de sus usuarios, para que las sesiones y tokens abiertos no conserven permisos retirados.
+- Editar un rol limpia la caché de Spatie. Los permisos se resuelven en cada petición (web, API y MCP), así que un permiso retirado deja de valer en la siguiente petición. **No** se sube `auth_version`: eso cierra la sesión (`EnsureAccountAccess`) y es la herramienta de suspensión, no de un cambio de permisos. *(Precisado al planificar el corte 1, 2026-12-10.)*
 - `permissions:sync` informa (y con `--prune` elimina) permisos en base de datos que ya ningún paquete declara.
 
 ## Alternativas descartadas

@@ -10,6 +10,7 @@ use App\Enums\AdministrativeAction;
 use App\Enums\Role;
 use App\Models\User;
 use App\Models\UserInvitation;
+use App\Support\Roles\AssignableRoles;
 use Flux\Flux;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -19,6 +20,7 @@ use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
+use Spatie\Permission\Models\Role as SpatieRole;
 
 #[Title('Users')]
 class Index extends Component
@@ -131,7 +133,7 @@ class Index extends Component
 
     private function normalizeRole(): void
     {
-        if (! in_array($this->role, SearchUsers::ROLES, true)) {
+        if (! in_array($this->role, SearchUsers::allowedRoles(), true)) {
             $this->role = 'all';
         }
     }
@@ -388,11 +390,20 @@ class Index extends Component
             sortDirection: $this->sortDirection,
         );
 
+        $assignableRoles = app(AssignableRoles::class);
+        $roleFilterOptions = SpatieRole::query()
+            ->orderBy('name')
+            ->get(['id', 'name', 'label'])
+            ->mapWithKeys(fn (SpatieRole $role): array => [$role->name => $assignableRoles->label($role)])
+            ->all();
+        $roleFilterOptions['none'] = __('Standard user');
+
         return view('livewire.users.index', [
             'users' => $users,
             'stats' => $this->stats(),
             'pageIds' => $this->selectableIds($users->getCollection()),
             'perPageOptions' => SearchUsers::PER_PAGE,
+            'roleFilterOptions' => $roleFilterOptions,
         ])->layout('layouts.app');
     }
 

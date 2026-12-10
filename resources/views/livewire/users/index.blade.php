@@ -95,11 +95,7 @@
                         name="role"
                         icon="user-group"
                         :label="__('Role')"
-                        :options="[
-                            'root' => __(\App\Enums\Role::Root->label()),
-                            'admin' => __(\App\Enums\Role::Admin->label()),
-                            'none' => __('Standard user'),
-                        ]"
+                        :options="$roleFilterOptions"
                         :any-label="__('All roles')"
                         :active="$role !== 'all'"
                     />
@@ -184,13 +180,8 @@
                                         @endif
                                     </div>
                                     <div class="truncate text-xs font-normal text-zinc-500 dark:text-zinc-400">
-                                        @if ($user->hasRole(\App\Enums\Role::Root))
-                                            {{ __(\App\Enums\Role::Root->label()) }}
-                                        @elseif ($user->hasRole(\App\Enums\Role::Admin))
-                                            {{ __(\App\Enums\Role::Admin->label()) }}
-                                        @else
-                                            {{ __('Standard user') }}
-                                        @endif
+                                        @php($userRole = $user->roleName())
+                                        {{ $userRole !== null ? ($roleFilterOptions[$userRole] ?? $userRole) : __('Standard user') }}
                                     </div>
                                     <div class="truncate text-xs text-zinc-500 lg:hidden dark:text-zinc-400">{{ $user->email }}</div>
                                 </div>

@@ -13,6 +13,7 @@ use App\Models\Setting;
 use App\Models\User;
 use App\Models\UserInvitation;
 use Illuminate\Database\Eloquent\Model;
+use Spatie\Permission\Models\Role;
 
 class RecordAdministrativeActivity
 {
@@ -25,6 +26,7 @@ class RecordAdministrativeActivity
         'help_entry' => ['source', 'slug', 'type', 'title_key', 'summary_key', 'body_key', 'title_es', 'title_en', 'summary_es', 'summary_en', 'body_es', 'body_en', 'roles', 'position', 'route_name', 'enabled', 'overridden'],
         'help_group' => ['source', 'group_key', 'position', 'enabled', 'overridden'],
         'sam_mode_ceiling' => ['role', 'mode'],
+        'role' => ['label', 'description', 'permissions'],
     ];
 
     /**
@@ -42,6 +44,7 @@ class RecordAdministrativeActivity
             $resource instanceof HelpEntry => 'help_entry',
             $resource instanceof HelpGroup => 'help_group',
             $resource instanceof SamModeCeiling => 'sam_mode_ceiling',
+            $resource instanceof Role => 'role',
             default => throw new \InvalidArgumentException('Unsupported administrative resource.'),
         };
 
@@ -56,7 +59,7 @@ class RecordAdministrativeActivity
             }
         }
 
-        if ($changes === [] && in_array($action, [AdministrativeAction::UserUpdated, AdministrativeAction::SettingsUpdated, AdministrativeAction::SamSettingsUpdated, AdministrativeAction::NavigationGroupUpdated, AdministrativeAction::NavigationItemUpdated, AdministrativeAction::HelpEntryUpdated, AdministrativeAction::HelpGroupUpdated], true)) {
+        if ($changes === [] && in_array($action, [AdministrativeAction::UserUpdated, AdministrativeAction::SettingsUpdated, AdministrativeAction::SamSettingsUpdated, AdministrativeAction::NavigationGroupUpdated, AdministrativeAction::NavigationItemUpdated, AdministrativeAction::HelpEntryUpdated, AdministrativeAction::HelpGroupUpdated, AdministrativeAction::RoleUpdated], true)) {
             return null;
         }
 
@@ -70,6 +73,9 @@ class RecordAdministrativeActivity
             'resource_name' => match (true) {
                 $resource instanceof User => $resource->name,
                 $resource instanceof SamModeCeiling => $resource->role,
+                $resource instanceof Role => is_string($resource->getAttribute('label')) && $resource->getAttribute('label') !== ''
+                    ? $resource->getAttribute('label')
+                    : $resource->name,
                 default => null,
             },
             'resource_email' => $resource instanceof User || $resource instanceof UserInvitation ? $resource->email : null,

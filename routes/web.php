@@ -24,6 +24,7 @@ use App\Livewire\Navigation\Index as NavigationIndex;
 use App\Livewire\Notifications\Index as NotificationsIndex;
 use App\Livewire\Packages\Index as PackagesIndex;
 use App\Livewire\Packages\LnxUi;
+use App\Livewire\Roles\Index as RolesIndex;
 use App\Livewire\Sam\Index as SamIndex;
 use App\Livewire\Setup\Index as SetupIndex;
 use App\Livewire\Support\Index as SupportIndex;
@@ -108,6 +109,18 @@ Route::livewire('admin/sam', SamIndex::class)
     ->menu([
         'label' => 'Sam',
         'icon' => 'sparkles',
+        'group' => 'Administration',
+        'group_icon' => 'cog-6-tooth',
+        'audiences' => ['root'],
+        'roles' => ['root'],
+    ]);
+
+Route::livewire('admin/roles', RolesIndex::class)
+    ->middleware(['auth', 'role:'.Role::Root->value])
+    ->name('admin.roles.index')
+    ->menu([
+        'label' => 'Roles',
+        'icon' => 'shield-check',
         'group' => 'Administration',
         'group_icon' => 'cog-6-tooth',
         'audiences' => ['root'],
