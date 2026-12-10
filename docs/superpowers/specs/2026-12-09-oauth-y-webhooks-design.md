@@ -1,6 +1,6 @@
 # Diseño — OAuth entre apps y webhooks firmados como paquetes de la base
 
-- **Estado:** borrador revisado, pendiente de aprobación de Luis (2026-12-09)
+- **Estado:** aprobado por Luis (2026-12-09)
 - **Autor:** Claude (Opus 5.5), a partir de la conversación con Luis
 - **Paso 1** de la hoja de ruta de apps (vault: `Proyectos/like-innovacion/hoja-de-ruta-apps.md`)
 - **Afecta a:** paquetes nuevos `luinuxscl/lnx-oauth` y `luinuxscl/lnx-webhooks`, módulo `luinuxscl/crm`,
