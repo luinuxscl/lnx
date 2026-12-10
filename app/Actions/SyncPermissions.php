@@ -20,43 +20,64 @@ class SyncPermissions
     public function __construct(private readonly PermissionRegistry $registry) {}
 
     /**
-     * @return array{created: int, granted: int}
+     * @return array{created: int, granted: int, orphaned: list<string>, pruned: int}
      */
-    public function handle(): array
+    public function handle(bool $prune = false): array
     {
         app(PermissionRegistrar::class)->forgetCachedPermissions();
 
         $names = $this->registry->all();
+        $created = 0;
+        $granted = 0;
 
-        if ($names === []) {
-            return ['created' => 0, 'granted' => 0];
+        if ($names !== []) {
+            $existing = Permission::query()->whereIn('name', $names)->pluck('name')->all();
+
+            foreach ($names as $name) {
+                if (! in_array($name, $existing, true)) {
+                    Permission::findOrCreate($name);
+                    $created++;
+                }
+            }
+
+            // The seeder runs inside WithoutModelEvents, so creating the permissions
+            // above did not fire Spatie's saved-event cache flush; the cached
+            // collection predates them and givePermissionTo would not find them.
+            app(PermissionRegistrar::class)->forgetCachedPermissions();
+
+            $admin = Role::findByName(RoleEnum::Admin->value);
+            $alreadyGranted = $admin->permissions()->pluck('name')->all();
+
+            $admin->givePermissionTo($names);
+
+            $granted = count(array_diff($names, $alreadyGranted));
         }
 
-        $existing = Permission::query()->whereIn('name', $names)->pluck('name')->all();
+        /** @var list<string> $orphaned */
+        $orphaned = Permission::query()
+            ->where('guard_name', 'web')
+            ->when($names !== [], fn ($query) => $query->whereNotIn('name', $names))
+            ->orderBy('name')
+            ->pluck('name')
+            ->values()
+            ->all();
 
-        $created = 0;
+        $pruned = 0;
 
-        foreach ($names as $name) {
-            if (! in_array($name, $existing, true)) {
-                Permission::findOrCreate($name);
-                $created++;
+        if ($prune && $orphaned !== []) {
+            foreach (Permission::query()->where('guard_name', 'web')->whereIn('name', $orphaned)->get() as $permission) {
+                $permission->delete();
+                $pruned++;
             }
         }
 
-        // The seeder runs inside WithoutModelEvents, so creating the permissions
-        // above did not fire Spatie's saved-event cache flush; the cached
-        // collection predates them and givePermissionTo would not find them.
         app(PermissionRegistrar::class)->forgetCachedPermissions();
 
-        $admin = Role::findByName(RoleEnum::Admin->value);
-        $alreadyGranted = $admin->permissions()->pluck('name')->all();
-
-        $admin->givePermissionTo($names);
-
-        $granted = count(array_diff($names, $alreadyGranted));
-
-        app(PermissionRegistrar::class)->forgetCachedPermissions();
-
-        return ['created' => $created, 'granted' => $granted];
+        return [
+            'created' => $created,
+            'granted' => $granted,
+            'orphaned' => $orphaned,
+            'pruned' => $pruned,
+        ];
     }
 }

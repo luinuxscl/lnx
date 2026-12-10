@@ -2,7 +2,6 @@
 
 namespace App\Http\Middleware;
 
-use App\Enums\Role;
 use App\Models\Setting;
 use Closure;
 use Illuminate\Http\Request;
@@ -31,7 +30,7 @@ class CheckMaintenanceMode
             return $next($request);
         }
 
-        if ($request->user()?->hasRole(Role::Root)) {
+        if ($request->user()?->isRoot()) {
             return $next($request);
         }
 

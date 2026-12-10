@@ -2,7 +2,6 @@
 
 namespace App\Policies;
 
-use App\Enums\Role;
 use App\Models\AdministrativeActivity;
 use App\Models\User;
 
@@ -13,7 +12,7 @@ class AdministrativeActivityPolicy
      */
     public function viewAny(User $user): bool
     {
-        return $user->hasRole(Role::Root);
+        return $user->isRoot();
     }
 
     /**

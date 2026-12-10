@@ -21,7 +21,7 @@ class UpdateRole
      */
     public function handle(User $actor, Role $role, string $label, ?string $description = null, array $permissions = []): Role
     {
-        abort_unless($actor->hasRole(RoleEnum::Root), 403);
+        abort_unless($actor->isRoot(), 403);
         abort_if((bool) $role->getAttribute('is_system') || RoleEnum::tryFrom($role->name) !== null, 403);
 
         $label = trim($label);

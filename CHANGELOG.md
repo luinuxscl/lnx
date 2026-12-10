@@ -7,7 +7,11 @@ El kit sigue [SemVer](https://semver.org/lang/es/) y cada release se publica con
 ## [Sin publicar]
 
 ### Añadido
+- **Núcleo autorizado por permisos ([#112](https://github.com/luinuxscl/lnx/issues/112), ADR 0003 corte 2):** el kit declara `lnx.view_users`, `lnx.manage_users`, `lnx.invite_users`, `lnx.manage_knowledge` y `lnx.configure_chat` (con metadata), que `admin` recibe por `permissions:sync`; usuarios, invitaciones, conocimiento y configuración del chat los comprueban en lugar del rol, así que un rol personalizado puede recibir esas capacidades. Gestionar a un usuario exige además poder asignar su rol (nadie no-root gestiona a quien tiene más permisos). Nuevo `User::isRoot()` para la consola de root. `permissions:sync` informa permisos huérfanos y `--prune` los elimina. La entrada «Usuarios» del menú se muestra a cualquier identidad con `lnx.view_users`. Prueba de arquitectura contra `hasRole`/`hasAnyRole` fuera de su lista permitida.
 - **Roles dinámicos ([#111](https://github.com/luinuxscl/lnx/issues/111), ADR 0003 corte 1):** pantalla `/admin/roles` (solo root) para crear, editar y eliminar roles personalizados a partir de los permisos declarados, agrupados por módulo. `root` y `admin` quedan como roles de sistema (`is_system`) de solo lectura. `PermissionRegistry::register()` acepta metadata por permiso (`label`, `description`, `group`) y expone `definitions()`; la forma corta sigue válida. `AssignableRoles` aplica en servidor la regla de asignación (nunca `root`; quien no es root solo asigna roles cuyos permisos ya tiene) en edición y alta de usuarios e invitaciones. Filtro, listado y exportación de usuarios muestran roles personalizados. Cambios de rol auditados (`role_created`, `role_updated`, `role_deleted`). Migración `add_metadata_to_roles_table`. `CONTRATO-MODULO.md` §3.1 reescrito.
+
+### Corregido
+- **`navigation:sync` duplicaba entradas automáticas ya colocadas fuera de la región principal** (p. ej. en la región inferior del menú de root); ahora reconoce la entrada en cualquier región.
 
 ## [2.2.0] - 2026-12-10
 

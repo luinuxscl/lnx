@@ -3,7 +3,6 @@
 namespace App\Actions;
 
 use App\Enums\AdministrativeAction;
-use App\Enums\Role;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -16,7 +15,7 @@ class SuspendUser
         DB::transaction(function () use ($actor, $target): void {
             $current = User::query()->whereKey($target->id)->firstOrFail();
 
-            abort_if($actor->is($current) || $current->hasRole(Role::Root), 403);
+            abort_if($actor->is($current) || $current->isRoot(), 403);
             Gate::forUser($actor)->authorize('suspend', $current);
 
             $updated = User::query()->whereKey($current->getKey())->whereNull('suspended_at')->update([

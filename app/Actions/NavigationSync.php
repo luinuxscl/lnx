@@ -61,6 +61,10 @@ class NavigationSync
             $item = $this->findItem($menu, $entry['route_name']);
 
             if ($item === null) {
+                if ($this->isPlacedInMenu($menu, $entry['route_name'])) {
+                    continue;
+                }
+
                 $this->createItem($group, $entry);
                 $created++;
 
@@ -319,6 +323,14 @@ class NavigationSync
         }
 
         return $hidden;
+    }
+
+    private function isPlacedInMenu(NavigationMenu $menu, string $routeName): bool
+    {
+        return NavigationItem::query()
+            ->where('route_name', $routeName)
+            ->whereHas('group', fn ($query) => $query->where('navigation_menu_id', $menu->id))
+            ->exists();
     }
 
     private function findItem(NavigationMenu $menu, string $routeName): ?NavigationItem

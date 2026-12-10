@@ -2,7 +2,6 @@
 
 namespace App\Livewire\Support;
 
-use App\Enums\Role;
 use App\Models\SupportTicket;
 use App\Support\TicketService;
 use Illuminate\Support\Str;
@@ -87,7 +86,7 @@ class Show extends Component
 
         return view('livewire.support.show', [
             'ticket' => $ticket,
-            'root' => auth()->user()->hasRole(Role::Root),
+            'root' => auth()->user()->isRoot(),
             'statuses' => TicketService::STATUSES,
             'priorities' => TicketService::PRIORITIES,
         ])->layout('layouts.app', [

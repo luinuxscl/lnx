@@ -85,10 +85,45 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        $this->registerCorePermissions();
         $this->configureAuthorization();
         $this->configureAiStreamingCost();
         $this->guardAgainstDevRootCredentials();
         $this->configureSamLimits();
+    }
+
+    /**
+     * Declare the core permissions owned by the kit.
+     */
+    protected function registerCorePermissions(): void
+    {
+        $this->app->make(PermissionRegistry::class)->register('lnx', [
+            'lnx.view_users' => [
+                'label' => 'View users',
+                'description' => 'View the users list, export it, and see the dashboard users widget.',
+                'group' => 'Administration',
+            ],
+            'lnx.manage_users' => [
+                'label' => 'Manage users',
+                'description' => 'Edit, suspend, reactivate, delete users, and change their role.',
+                'group' => 'Administration',
+            ],
+            'lnx.invite_users' => [
+                'label' => 'Invite users',
+                'description' => 'Issue, renew, and revoke user invitations.',
+                'group' => 'Administration',
+            ],
+            'lnx.manage_knowledge' => [
+                'label' => 'Manage knowledge',
+                'description' => 'Create, edit, and delete knowledge bases and manage any knowledge document.',
+                'group' => 'Administration',
+            ],
+            'lnx.configure_chat' => [
+                'label' => 'Configure AI chat',
+                'description' => 'Set the system prompt and model for AI chat conversations.',
+                'group' => 'Administration',
+            ],
+        ]);
     }
 
     /**
@@ -158,13 +193,13 @@ class AppServiceProvider extends ServiceProvider
     protected function configureAuthorization(): void
     {
         Gate::before(function (User $user): ?bool {
-            return $user->hasRole(Role::Root) ? true : null;
+            return $user->isRoot() ? true : null;
         });
 
         // Extension point for the reusable text assistant. Derived projects
         // define their own ability (a Gate or a policy ability) and pass it to
         // the component; root bypasses this gate via Gate::before.
-        Gate::define('use-text-assistant', fn (User $user): bool => $user->hasRole(Role::Root));
+        Gate::define('use-text-assistant', fn (User $user): bool => $user->isRoot());
         Gate::define('use-support-assistant', fn (User $user): bool => ! $user->isSuspended());
     }
 

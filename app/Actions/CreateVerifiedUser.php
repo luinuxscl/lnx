@@ -3,7 +3,6 @@
 namespace App\Actions;
 
 use App\Enums\AdministrativeAction;
-use App\Enums\Role;
 use App\Models\User;
 use App\Support\Roles\AssignableRoles;
 use Illuminate\Support\Facades\DB;
@@ -20,7 +19,7 @@ class CreateVerifiedUser
      */
     public function handle(User $actor, string $name, string $email, string $password, ?string $role = null): User
     {
-        abort_unless($actor->hasRole(Role::Root), 403);
+        abort_unless($actor->isRoot(), 403);
 
         $email = Str::lower(trim($email));
 

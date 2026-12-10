@@ -4,7 +4,6 @@ namespace App\Livewire\Ai;
 
 use App\Actions\ListAiUsage;
 use App\Ai\AiConfig;
-use App\Enums\Role;
 use App\Models\AiUsageEvent;
 use App\Models\Setting;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -179,7 +178,7 @@ class Usage extends Component
     private function authorizeRoot(): void
     {
         abort_unless(
-            auth()->user()?->hasRole(Role::Root) && Gate::allows('viewAny', Setting::class),
+            auth()->user()?->isRoot() && Gate::allows('viewAny', Setting::class),
             403,
         );
     }

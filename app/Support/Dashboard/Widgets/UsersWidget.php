@@ -60,9 +60,9 @@ class UsersWidget extends Widget
 
     public function visible(User $actor): bool
     {
-        return ! $actor->hasRole(Role::Root)
-            && $actor->hasAnyRole([Role::Root, Role::Admin])
-            && Gate::allows('viewAny', User::class);
+        return ! $actor->isRoot()
+            && $actor->can('lnx.view_users')
+            && Gate::forUser($actor)->allows('viewAny', User::class);
     }
 
     public function resolve(User $actor): ?WidgetData

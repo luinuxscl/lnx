@@ -4,7 +4,6 @@ namespace App\Livewire\Ai;
 
 use App\Ai\AiConfig;
 use App\Ai\TestAiConnection;
-use App\Enums\Role;
 use App\Models\Setting;
 use Flux\Flux;
 use Illuminate\Support\Facades\Gate;
@@ -74,7 +73,7 @@ class Status extends Component
     private function authorizeRoot(): void
     {
         abort_unless(
-            auth()->user()?->hasRole(Role::Root) && Gate::allows('viewAny', Setting::class),
+            auth()->user()?->isRoot() && Gate::allows('viewAny', Setting::class),
             403,
         );
     }

@@ -22,7 +22,7 @@ class CreateRole
      */
     public function handle(User $actor, string $label, ?string $description = null, array $permissions = []): Role
     {
-        abort_unless($actor->hasRole(RoleEnum::Root), 403);
+        abort_unless($actor->isRoot(), 403);
 
         $label = trim($label);
 

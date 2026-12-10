@@ -183,6 +183,6 @@ class Index extends Component
 
     private function authorizeRoot(): void
     {
-        abort_unless(auth()->user()?->hasRole(RoleEnum::Root) ?? false, 403);
+        abort_unless(auth()->user()?->isRoot() ?? false, 403);
     }
 }

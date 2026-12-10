@@ -19,7 +19,7 @@ class DeleteRole
      */
     public function handle(User $actor, Role $role): void
     {
-        abort_unless($actor->hasRole(RoleEnum::Root), 403);
+        abort_unless($actor->isRoot(), 403);
         abort_if((bool) $role->getAttribute('is_system') || RoleEnum::tryFrom($role->name) !== null, 403);
 
         if ($role->users()->exists()) {

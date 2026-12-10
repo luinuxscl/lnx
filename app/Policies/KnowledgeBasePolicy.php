@@ -2,7 +2,6 @@
 
 namespace App\Policies;
 
-use App\Enums\Role;
 use App\Models\KnowledgeBase;
 use App\Models\User;
 
@@ -32,7 +31,7 @@ class KnowledgeBasePolicy
      */
     public function manageAny(User $user): bool
     {
-        return $user->hasRole([Role::Root, Role::Admin]);
+        return $user->can('lnx.manage_knowledge');
     }
 
     /**

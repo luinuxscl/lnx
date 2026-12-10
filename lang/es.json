@@ -1155,5 +1155,14 @@
     "Cannot delete a role that is assigned to users.": "No se puede eliminar un rol que tiene usuarios asignados.",
     "Role Created": "Rol creado",
     "Role Updated": "Rol actualizado",
-    "Role Deleted": "Rol eliminado"
+    "Role Deleted": "Rol eliminado",
+    "Configure AI chat": "Configurar el chat de IA",
+    "Create, edit, and delete knowledge bases and manage any knowledge document.": "Crear, editar y eliminar bases de conocimiento y gestionar cualquier documento de conocimiento.",
+    "Edit, suspend, reactivate, delete users, and change their role.": "Editar, suspender, reactivar, eliminar usuarios y cambiar su rol.",
+    "Invite users": "Invitar usuarios",
+    "Issue, renew, and revoke user invitations.": "Emitir, renovar y revocar invitaciones de usuarios.",
+    "Manage knowledge": "Gestionar conocimiento",
+    "Manage users": "Gestionar usuarios",
+    "Set the system prompt and model for AI chat conversations.": "Definir el prompt del sistema y el modelo para conversaciones del chat de IA.",
+    "View the users list, export it, and see the dashboard users widget.": "Ver el listado de usuarios, exportarlo y ver el widget de usuarios en el panel."
 }

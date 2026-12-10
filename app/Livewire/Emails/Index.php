@@ -2,7 +2,6 @@
 
 namespace App\Livewire\Emails;
 
-use App\Enums\Role;
 use App\Models\OutboundEmail;
 use App\Support\Appearance;
 use Illuminate\View\View;
@@ -66,7 +65,7 @@ class Index extends Component
         $user = auth()->user();
 
         abort_unless(
-            $user !== null && $user->hasRole(Role::Root) && $user->can('viewAny', OutboundEmail::class),
+            $user !== null && $user->isRoot() && $user->can('viewAny', OutboundEmail::class),
             403,
         );
 

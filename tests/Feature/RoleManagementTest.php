@@ -276,7 +276,7 @@ it('does not alter custom role permissions when permissions:sync runs again', fu
     expect($role->fresh()->permissions->pluck('name')->all())->toBe(['crm.view_contact']);
 });
 
-it('lets an actor keep a role it cannot grant while editing other fields', function () {
+it('forbids an actor from editing a user whose role has permissions the actor lacks', function () {
     $this->seed(RolePermissionSeeder::class);
 
     $root = User::factory()->create();
@@ -292,12 +292,7 @@ it('lets an actor keep a role it cannot grant while editing other fields', funct
     $target = User::factory()->create(['name' => 'Old Name']);
     $target->assignRole($roleSecret->name);
 
-    Livewire::actingAs($admin)
-        ->test(UsersEdit::class, ['user' => $target])
-        ->set('name', 'New Name')
-        ->call('save')
-        ->assertHasNoErrors();
-
-    expect($target->fresh()->name)->toBe('New Name')
-        ->and($target->fresh()->hasRole($roleSecret->name))->toBeTrue();
+    $this->actingAs($admin)
+        ->get(route('admin.users.edit', $target))
+        ->assertForbidden();
 });

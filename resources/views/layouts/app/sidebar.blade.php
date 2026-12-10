@@ -49,7 +49,7 @@
                 :aria-label="__('Help')"
                 :title="__('Help')"
             />
-            @if (auth()->user()->hasRole(\App\Enums\Role::Root))
+            @if (auth()->user()->isRoot())
                 <flux:button
                     variant="ghost"
                     size="sm"
