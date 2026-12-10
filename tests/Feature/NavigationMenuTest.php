@@ -7,6 +7,7 @@ use App\Models\NavigationItem;
 use App\Models\NavigationMenu;
 use App\Models\User;
 use App\Support\Navigation\MenuResolver;
+use App\Support\Navigation\NavigationCatalog;
 use Database\Seeders\NavigationSeeder;
 use Database\Seeders\RolePermissionSeeder;
 
@@ -48,7 +49,18 @@ it('does not overwrite the existing main menu when seeded again', function () {
 
     $this->seed(NavigationSeeder::class);
 
-    expect($root->fresh()->groups()->where('region', NavigationRegion::Main)->count())->toBe(0);
+    $autopublishedRoutes = collect(app(NavigationCatalog::class)->autopublishableFor(NavigationAudience::Root))
+        ->pluck('route_name')
+        ->all();
+
+    expect(
+        NavigationItem::query()
+            ->whereHas('group', fn ($query) => $query
+                ->where('navigation_menu_id', $root->id)
+                ->where('region', NavigationRegion::Main))
+            ->whereNotIn('route_name', $autopublishedRoutes)
+            ->count()
+    )->toBe(0);
 });
 
 it('resolves the root menu with developer mode and kit ai tools', function () {

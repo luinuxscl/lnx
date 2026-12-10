@@ -39,6 +39,8 @@ Un **módulo** es un paquete Composer que aporta funcionalidad a cualquier app d
 | 8 | **Identidad por defecto**: el paquete aporta sus defaults de marca con prioridad sobre el kit | ✅ Implementado (§3.7) |
 | 9 | **Documentación y FAQ**: el paquete publica guías y preguntas frecuentes en el Centro de ayuda, filtradas por rol | ✅ Implementado (§3.8) |
 | 10 | **Contribuciones al agente (Sam)**: el paquete declara conocimiento, lecturas, propuestas, contexto y sugerencias para Sam | 🟢 Runtime implementado (§3.9); capacidades unificadas en migración ([ADR 0002](docs/adr/0002-capacidades-y-empaquetado-del-runtime.md)) |
+| 11 | **Scopes de API**: el paquete declara scopes OAuth 2 y protege rutas con `lnx.api:<scope>` | ✅ Implementado (§3.12) |
+| 12 | **Eventos y manejadores de webhooks**: el paquete declara eventos salientes y manejadores entrantes firmados | ✅ Implementado (§3.13) |
 
 ### 3.1 Permisos propios (implementado)
 
@@ -707,6 +709,98 @@ Criterios de aceptación:
 > implementador real: `CrmDashboardHome` del paquete `crm` (superficie Hoy),
 > que ya usaba este contrato como código local del host `crm-app`; el kit lo
 > generaliza byte a byte.
+
+### 3.12 Scopes de API (implementado)
+
+Un módulo expone endpoints HTTP autenticados por **OAuth 2 Client Credentials** (Laravel Passport 13) y por tokens personales del anfitrión registrando sus scopes en el `boot()` de su `ServiceProvider` mediante `Luinuxscl\LnxOAuth\Scopes\ScopeRegistry`:
+
+```php
+use Luinuxscl\LnxOAuth\Scopes\ScopeRegistry;
+
+public function boot(): void
+{
+    $this->app->make(ScopeRegistry::class)->register('crm', [
+        'crm.contacts.read' => [
+            'label' => 'Leer contactos',
+            'permission' => 'crm.view_contact',
+        ],
+        'crm.companies.read' => [
+            'label' => 'Leer empresas',
+            'permission' => 'crm.view_company',
+        ],
+    ]);
+}
+```
+
+**Reglas:**
+
+- Cada scope debe empezar con el prefijo del paquete (`<paquete>.`) y cumplir el formato `^[a-z0-9_]+(\.[a-z0-9_]+)+$`.
+- Cada entrada declara `label` (texto o clave de traducción) y `permission` (permiso equivalente para personas cuando se autentican con token personal).
+- Un mismo scope no puede ser registrado por dos paquetes distintos.
+- Los scopes se sincronizan con Passport (`Passport::tokensCan(...)`) en `booted`.
+- Las rutas se protegen con el middleware `lnx.api:<scope>` (uno o más scopes separados por coma).
+- Los controladores recuperan la identidad resuelta con `ApiIdentity::fromRequest($request)` (`type`, `id`, `name`, `scopes`, `user`, `isClient()`): el módulo decide qué ve un cliente OAuth (el CRM le da lectura de toda la instancia y reserva las escrituras a personas); una persona autenticada por token personal ya superó `$user->can($permission)`.
+
+### 3.13 Eventos y manejadores de webhooks (implementado)
+
+Un módulo emite eventos salientes y procesa eventos entrantes firmados según **Standard Webhooks v1** (`luinuxscl/lnx-webhooks`), desacoplando emisor y receptor.
+
+**Declarar y emitir eventos salientes.** En el `boot()` del `ServiceProvider`, registra el catálogo en `WebhookEventRegistry`:
+
+```php
+use Luinuxscl\LnxWebhooks\Events\WebhookEventRegistry;
+
+public function boot(WebhookEventRegistry $events): void
+{
+    $events->register('crm', [
+        'contact.created' => [
+            'label' => 'Contacto creado',
+            'description' => 'Se emite al registrar un contacto nuevo.',
+        ],
+    ]);
+}
+```
+
+Para emitir un evento desde una acción o servicio del módulo:
+
+```php
+use Luinuxscl\LnxWebhooks\Support\WebhookActor;
+use Luinuxscl\LnxWebhooks\Webhooks;
+
+app(Webhooks::class)->dispatch(
+    type: 'contact.created',
+    data: ['id' => 42, 'name' => 'Ana Pérez'],
+    actor: WebhookActor::user($user->id, $user->name),
+);
+```
+
+**Recibir eventos entrantes.** Implementa `Luinuxscl\LnxWebhooks\Handlers\WebhookHandler` y registra el manejador en `WebhookHandlerRegistry::on(string $package, string $type, string $handlerClass)` durante `boot()`:
+
+```php
+use Luinuxscl\LnxWebhooks\Handlers\ReceivedWebhook;
+use Luinuxscl\LnxWebhooks\Handlers\WebhookHandler;
+use Luinuxscl\LnxWebhooks\Handlers\WebhookHandlerRegistry;
+
+final class SyncContactHandler implements WebhookHandler
+{
+    public function handle(ReceivedWebhook $webhook): void
+    {
+        // $webhook->source, $webhook->messageId, $webhook->type,
+        // $webhook->timestamp, $webhook->actor, $webhook->data, $webhook->changes
+    }
+}
+
+public function boot(WebhookHandlerRegistry $handlers): void
+{
+    $handlers->on('crm', 'contact.created', SyncContactHandler::class);
+}
+```
+
+**Reglas:**
+
+- Cada tipo sigue el formato `recurso.accion` (por ejemplo `contact.created`) (`^[a-z0-9_]+(\.[a-z0-9_]+)+$`) y pertenece a un único paquete.
+- `Webhooks::dispatch()` crea las entregas en `webhook_deliveries` y encola `DeliverWebhook` dentro de `DB::afterCommit()`.
+- Las recepciones en `POST /webhooks/in/{slug}` verifican la firma HMAC-SHA256, deduplican por `[source_id, message_id]` y encolan `ProcessWebhookReceipt`.
 
 ## 4. Escritura por MCP (implementado)
 

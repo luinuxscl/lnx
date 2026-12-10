@@ -27,6 +27,83 @@ versión en `.ai/kit-manifest.json`. Compruébalo con
 > `scripts/update-agent-kit.py`; el código de la aplicación, no. Si una entrada
 > de este archivo toca `app/`, `config/` o `composer.json`, es trabajo manual.
 
+## API OAuth y webhooks firmados (2.2.0)
+
+El kit incorpora de fábrica `luinuxscl/lnx-oauth` (`^0.1`, Laravel Passport 13)
+y `luinuxscl/lnx-webhooks` (`^0.1`, Standard Webhooks v1), más el resolvedor de
+tokens personales MCP para las rutas protegidas con `lnx.api`.
+
+> **Nota para apps con `luinuxscl/crm`:** si la aplicación usa `luinuxscl/crm`
+> `< 0.36`, debe actualizar primero a `^0.36` siguiendo el `UPGRADE.md` del CRM.
+
+### 1. Agrega los repositorios VCS e instala los paquetes
+
+En `composer.json`, añade a `repositories`:
+
+```json
+{
+    "type": "vcs",
+    "url": "https://github.com/luinuxscl/lnx-webhooks.git"
+},
+{
+    "type": "vcs",
+    "url": "https://github.com/luinuxscl/lnx-oauth.git"
+}
+```
+
+Y en `require` (orden alfabético): `"luinuxscl/lnx-oauth": "^0.1"` y
+`"luinuxscl/lnx-webhooks": "^0.1"`. Luego ejecuta:
+
+```bash
+composer update luinuxscl/lnx-webhooks luinuxscl/lnx-oauth --with-dependencies
+```
+
+### 2. Genera llaves de Passport y ejecuta migraciones
+
+```bash
+php artisan passport:keys --force
+php artisan migrate
+```
+
+Verifica que `/storage/*.key` esté en `.gitignore` y que `git status` no muestre
+`storage/oauth-*.key`.
+
+### 3. Añade el resolvedor de tokens personales y su prueba
+
+1. Crea `app/Support/Api/McpPersonalTokenResolver.php` copiando el archivo del
+   kit (`App\Support\Api\McpPersonalTokenResolver` implementando
+   `Luinuxscl\LnxOAuth\Contracts\PersonalTokenResolver`).
+2. En `app/Providers/AppServiceProvider.php::register()`, enlaza:
+
+   ```php
+   $this->app->bind(PersonalTokenResolver::class, McpPersonalTokenResolver::class);
+   ```
+
+3. Copia `tests/Feature/McpPersonalTokenResolverTest.php` del kit.
+
+### 4. Actualiza `.env.example` y CI
+
+1. Añade a `.env.example` las variables:
+
+   ```env
+   WEBHOOKS_ENABLED=false
+   WEBHOOKS_ALLOW_PRIVATE=false
+   WEBHOOKS_RETENTION_DAYS=30
+   LNX_API_RATE_LIMIT=60
+   # PASSPORT_PRIVATE_KEY=
+   # PASSPORT_PUBLIC_KEY=
+   ```
+
+2. En los workflows de `.github/workflows/*.yml` que ejecutan pruebas, añade
+   `php artisan passport:keys --force` después de `composer setup` (o tras
+   preparar `.env`/`key:generate`) y antes de correr las pruebas.
+
+### 5. Configura llaves y worker en Coolify
+
+En Coolify, carga `PASSPORT_PRIVATE_KEY` y `PASSPORT_PUBLIC_KEY` como variables
+multilínea (solo runtime, producción y preview), y asegúrate de tener un queue
+worker activo para entregas y recepciones de webhooks (ver `DEPLOY.md`).
+
 ## Runtime de Sam empaquetado (2.0.0)
 
 El runtime de Sam dejó de vivir en la aplicación. Ahora es el paquete público
