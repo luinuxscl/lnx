@@ -62,6 +62,7 @@ public function boot(): void
 - El comando `permissions:sync` crea cada permiso declarado con `findOrCreate` y lo concede al rol `admin`. `root` los omite por `Gate::before`.
 - `RolePermissionSeeder` ejecuta el mismo sync, de modo que `php artisan migrate --seed` deja los permisos listos en una instalación nueva.
 - Reejecutar la sincronización no duplica permisos ni concesiones.
+- **Cambio aceptado, en implementación:** [ADR 0003](docs/adr/0003-roles-dinamicos-y-permisos-declarados.md) introduce roles personalizados creados por root, metadata por permiso (etiqueta, descripción, grupo) y visibilidad de navegación y ayuda por `permission`. `admin` seguirá recibiendo cada permiso nuevo como rol de sistema; los roles personalizados no reciben nada automáticamente. Este apartado se reescribirá al cerrar el corte 1.
 - Nada se concede por estar el paquete en `vendor/`: la declaración es explícita. Un token o usuario sin la concesión no pasa `$user->can('luz.view_patient')`.
 
 ### 3.2 Aplicaciones de IA del módulo (implementado)
