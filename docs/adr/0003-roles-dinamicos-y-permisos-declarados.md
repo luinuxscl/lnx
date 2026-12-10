@@ -1,6 +1,6 @@
 # ADR 0003 — Roles dinámicos sobre permisos declarados en código
 
-- **Estado:** propuesto (2026-12-10).
+- **Estado:** aceptado (2026-12-10).
 - **Fecha:** 2026-12-10.
 - **Ámbito:** kit `lnx`, módulos que declaran permisos (`crm`, `catalog`, `billing`) y apps derivadas (`like-innovacion-app`, `crm-app`).
 - **Modifica:** `CONTRATO-MODULO.md` §3.1 (permisos propios) y §3.8 (visibilidad de la ayuda), y la regla de autorización de `.ai/rules/general.md`.
