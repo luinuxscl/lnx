@@ -136,3 +136,30 @@ rollback hay que devolver el tag movil**, o el proximo push no llegara solo.
 `/root/.hermes/backups/coolify-apps-<fecha>.json` guarda la configuracion y las
 variables de entorno de todos los recursos de Coolify, por si hay que rehacer un
 recurso o comparar antes/despues de un cambio.
+
+## Llaves de Passport (API OAuth) y webhooks
+
+Cada aplicación usa un par de llaves RSA propio para Passport (nunca compartido entre apps ni versionado en git).
+
+1. Genera el par en un directorio temporal para no dejar archivos en el repositorio local:
+
+   ```bash
+   mkdir -p /tmp/passport-keys && php -r '
+   $res = openssl_pkey_new(["private_key_bits" => 4096, "private_key_type" => OPENSSL_KEYTYPE_RSA]);
+   openssl_pkey_export($res, $priv);
+   file_put_contents("/tmp/passport-keys/oauth-private.key", $priv);
+   file_put_contents("/tmp/passport-keys/oauth-public.key", openssl_pkey_get_details($res)["key"]);
+   '
+   ```
+
+   También puedes generarlas con `php artisan passport:keys` en una copia temporal y copiar su contenido.
+
+2. En Coolify, carga `PASSPORT_PRIVATE_KEY` y `PASSPORT_PUBLIC_KEY` como variables multilínea (solo runtime, tanto en producción como en preview/staging) y borra `/tmp/passport-keys`.
+
+3. Variables de entorno de API y webhooks en Coolify:
+   - `LNX_API_RATE_LIMIT=60` (peticiones por minuto por identidad en `lnx.api`).
+   - `WEBHOOKS_ENABLED=true` (en producción si la app emite webhooks; por defecto `false`).
+   - `WEBHOOKS_ALLOW_PRIVATE=false` (mantener en `false` salvo destinos en red privada).
+   - `WEBHOOKS_RETENTION_DAYS=30`.
+
+4. Tanto las entregas salientes (`DeliverWebhook`) como el procesamiento de recepciones entrantes (`ProcessWebhookReceipt`) se ejecutan en cola: la app necesita un **queue worker** activo en Coolify para que los webhooks funcionen.

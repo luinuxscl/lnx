@@ -62,6 +62,8 @@ it('lists a registered package with its installed version', function () {
 });
 
 it('shows an empty state when no package is registered', function () {
+    app()->instance(PackageRegistry::class, new PackageRegistry);
+
     $this->actingAs(packagesRoot())->get(route('admin.packages.index'))
         ->assertOk()
         ->assertSee('Aún no hay paquetes registrados.');

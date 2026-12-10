@@ -16,6 +16,14 @@
         {
             "type": "vcs",
             "url": "https://github.com/luinuxscl/lnx-sam.git"
+        },
+        {
+            "type": "vcs",
+            "url": "https://github.com/luinuxscl/lnx-webhooks.git"
+        },
+        {
+            "type": "vcs",
+            "url": "https://github.com/luinuxscl/lnx-oauth.git"
         }
     ],
     "require": {
@@ -29,8 +37,10 @@
         "livewire/blaze": "^1.0",
         "livewire/flux": "^2.13.1",
         "livewire/livewire": "^4.1",
+        "luinuxscl/lnx-oauth": "^0.1",
         "luinuxscl/lnx-sam": "^0.3",
         "luinuxscl/lnx-ui": "^1.0",
+        "luinuxscl/lnx-webhooks": "^0.1",
         "resend/resend-php": "^1.15",
         "spatie/laravel-permission": "^8.3"
     },

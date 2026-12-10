@@ -6,6 +6,14 @@ El kit sigue [SemVer](https://semver.org/lang/es/) y cada release se publica con
 
 ## [Sin publicar]
 
+## [2.2.0] - 2026-12-10
+
+### Añadido
+
+- **Paquetes `luinuxscl/lnx-oauth` (`^0.1`, Laravel Passport 13) y `luinuxscl/lnx-webhooks` (`^0.1`, Standard Webhooks v1)** incorporados de fábrica en `composer.json`, con configuración en `.env.example`, generación de llaves en CI y guía de despliegue en `DEPLOY.md`.
+- **`App\Support\Api\McpPersonalTokenResolver`** enlazado a `Luinuxscl\LnxOAuth\Contracts\PersonalTokenResolver` en `AppServiceProvider`, para autenticar tokens personales MCP existentes en rutas protegidas con `lnx.api`.
+- **Contrato de módulo §3.12 (Scopes de API) y §3.13 (Eventos y manejadores de webhooks)** documentados en `CONTRATO-MODULO.md`, junto con la guía de actualización en `docs/UPGRADE.md`.
+
 ### Seguridad
 
 - **Dependencias con avisos actualizadas.** `laravel/framework`, componentes de Symfony, `web-auth/webauthn-lib` y `spomky-labs/*` quedan sin avisos en `composer audit`. `vite-plus` sube de 0.3.0 a 1.9.0 y `npm audit` queda en cero. **Al actualizar un proyecto derivado:** `vite` pasa a ser un alias de `@voidzero-dev/vite-plus-core` con `overrides` en `package.json`. Tres comandos de consola se ajustan a los tipos de la nueva versión de Symfony.

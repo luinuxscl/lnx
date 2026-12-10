@@ -49,6 +49,9 @@ jobs:
       - name: Setup Application
         run: composer setup
 
+      - name: Generate Passport keys
+        run: php artisan passport:keys --force
+
       - name: Check agent context
         run: |
           python3 scripts/test_check_agent_context.py

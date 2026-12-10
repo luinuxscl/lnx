@@ -11,6 +11,7 @@ use App\Enums\Role;
 use App\Mail\RecordingMailManager;
 use App\Mcp\McpToolRegistry;
 use App\Models\User;
+use App\Support\Api\McpPersonalTokenResolver;
 use App\Support\AppVersion;
 use App\Support\Dashboard\DashboardHomeRegistry;
 use App\Support\Dashboard\DashboardRegistry;
@@ -36,6 +37,7 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use Laravel\Ai\Ai;
 use Laravel\Ai\Providers\OpenRouterProvider;
+use Luinuxscl\LnxOAuth\Contracts\PersonalTokenResolver;
 use Luinuxscl\LnxSam\SamSettings;
 use Throwable;
 
@@ -61,6 +63,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(DashboardRegistry::class);
         $this->app->singleton(DashboardHomeRegistry::class);
         $this->app->bind(SamSettings::class, SettingsSamSettings::class);
+        $this->app->bind(PersonalTokenResolver::class, McpPersonalTokenResolver::class);
 
         $this->app->make(DashboardRegistry::class)->register('lnx', [
             AccountWidget::class,
