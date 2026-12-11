@@ -70,6 +70,8 @@ de ayuda con roles obsoletos: pásalas a `permissions`.
 
 Para adoptar las plantillas de rol declaradas por paquetes ([ADR 0004](adr/0004-plantillas-de-rol-y-gestion-delegada.md) corte 1), ejecuta `php artisan migrate` (añade `template` y `template_state` en `roles` y crea `retired_role_templates`) y luego `php artisan permissions:sync` para materializar las plantillas registradas.
 
+Para la gestión delegada de roles ([ADR 0004](adr/0004-plantillas-de-rol-y-gestion-delegada.md) corte 2), ejecuta `php artisan permissions:sync` para conceder `lnx.manage_roles` a `admin`: la ruta `/admin/roles` pasa de `role:root` a `can:lnx.manage_roles` y sin el sync los admins pierden el acceso a la pantalla.
+
 ### 4. Verifica
 
 `php artisan test --compact`, Pint y PHPStan. Entra como admin a Usuarios y como

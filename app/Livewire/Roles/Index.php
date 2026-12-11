@@ -11,12 +11,14 @@ use App\Models\User;
 use App\Support\Permissions\PermissionRegistry;
 use App\Support\Permissions\RoleTemplateRegistry;
 use App\Support\Roles\AssignableRoles;
+use App\Support\Roles\RoleManagementPolicy;
 use Flux\Flux;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 use Livewire\Attributes\Title;
 use Livewire\Component;
+use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role as SpatieRole;
 
 #[Title('Roles')]
@@ -43,12 +45,12 @@ class Index extends Component
 
     public function mount(): void
     {
-        $this->authorizeRoot();
+        $this->authorizeManage();
     }
 
     public function openCreate(): void
     {
-        $this->authorizeRoot();
+        $this->authorizeManage();
         $this->resetValidation();
         $this->editingRoleId = null;
         $this->editingIsTemplate = false;
@@ -60,11 +62,14 @@ class Index extends Component
 
     public function openEdit(int $roleId): void
     {
-        $this->authorizeRoot();
+        $this->authorizeManage();
         $this->resetValidation();
 
+        /** @var User $actor */
+        $actor = auth()->user();
+
         $role = SpatieRole::query()->with('permissions')->findOrFail($roleId);
-        abort_if((bool) $role->getAttribute('is_system') || RoleEnum::tryFrom($role->name) !== null, 403);
+        abort_unless(app(RoleManagementPolicy::class)->canTouch($actor, $role), 403);
 
         $template = $role->getAttribute('template');
         $this->editingRoleId = $roleId;
@@ -83,14 +88,14 @@ class Index extends Component
 
     public function openInspect(int $roleId): void
     {
-        $this->authorizeRoot();
+        $this->authorizeManage();
         $this->inspectingRoleId = $roleId;
         $this->showInspectModal = true;
     }
 
     public function save(CreateRole $create, UpdateRole $update): void
     {
-        $this->authorizeRoot();
+        $this->authorizeManage();
 
         $validated = $this->validate([
             'label' => $this->editingIsTemplate ? ['nullable', 'string', 'max:255'] : ['required', 'string', 'max:255'],
@@ -132,7 +137,7 @@ class Index extends Component
 
     public function delete(int $roleId, DeleteRole $delete): void
     {
-        $this->authorizeRoot();
+        $this->authorizeManage();
 
         $role = SpatieRole::query()->findOrFail($roleId);
 
@@ -146,7 +151,7 @@ class Index extends Component
 
     public function restoreTemplate(string $template, RestoreRoleTemplate $restore): void
     {
-        $this->authorizeRoot();
+        $this->authorizeManage();
 
         /** @var User $actor */
         $actor = auth()->user();
@@ -161,7 +166,12 @@ class Index extends Component
         RoleTemplateRegistry $templateRegistry,
         AssignableRoles $assignableRoles,
     ): View {
-        $this->authorizeRoot();
+        $this->authorizeManage();
+
+        /** @var User $actor */
+        $actor = auth()->user();
+
+        $policy = app(RoleManagementPolicy::class);
 
         $roles = SpatieRole::query()
             ->withCount(['users', 'permissions'])
@@ -169,7 +179,7 @@ class Index extends Component
             ->orderBy('name')
             ->get()
             ->toBase()
-            ->map(function (SpatieRole $role) use ($assignableRoles): array {
+            ->map(function (SpatieRole $role) use ($assignableRoles, $policy, $actor): array {
                 $isSystem = (bool) $role->getAttribute('is_system') || RoleEnum::tryFrom($role->name) !== null;
                 $template = $role->getAttribute('template');
                 $isTemplate = ! $isSystem && is_string($template) && $template !== '';
@@ -188,21 +198,26 @@ class Index extends Component
                     'template_state' => $role->getAttribute('template_state'),
                     'users_count' => (int) ($role->getAttribute('users_count') ?? 0),
                     'permissions_count' => (int) ($role->getAttribute('permissions_count') ?? 0),
+                    'can_touch' => $policy->canTouch($actor, $role),
                 ];
             });
 
         $retiredTemplates = collect(DB::table('retired_role_templates')->orderBy('template')->pluck('template')->all())
-            ->map(function (string $key) use ($templateRegistry): ?array {
+            ->map(function (string $key) use ($templateRegistry, $policy, $actor): ?array {
                 $definition = $templateRegistry->get($key);
 
                 if ($definition === null) {
                     return null;
                 }
 
+                $canRestore = $policy->canManage($actor)
+                    && $policy->withinActor($actor, $this->knownPermissionsFor((string) $key));
+
                 return [
                     'template' => $key,
                     'label' => __($definition['label']),
                     'description' => $definition['description'] !== null ? __($definition['description']) : null,
+                    'can_restore' => $canRestore,
                 ];
             })
             ->filter()
@@ -237,11 +252,37 @@ class Index extends Component
             'permissionGroups' => $permissionGroups,
             'definitions' => $registry->definitions(),
             'inspectedRole' => $inspectedRole,
+            'actorPermissions' => $actor->isRoot() ? null : $actor->getAllPermissions()->pluck('name')->all(),
         ])->layout('layouts.app');
     }
 
-    private function authorizeRoot(): void
+    /**
+     * Known permissions of a declared template: what restoring it would grant.
+     *
+     * @return list<string>
+     */
+    private function knownPermissionsFor(string $template): array
     {
-        abort_unless(auth()->user()?->isRoot() ?? false, 403);
+        $definition = app(RoleTemplateRegistry::class)->get($template);
+
+        if ($definition === null) {
+            return [];
+        }
+
+        $names = Permission::query()
+            ->where('guard_name', config('auth.defaults.guard', 'web'))
+            ->whereIn('name', $definition['permissions'])
+            ->orderBy('name')
+            ->pluck('name')
+            ->all();
+
+        return array_values(array_map('strval', $names));
+    }
+
+    private function authorizeManage(): void
+    {
+        $actor = auth()->user();
+
+        abort_unless($actor instanceof User && app(RoleManagementPolicy::class)->canManage($actor), 403);
     }
 }

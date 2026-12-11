@@ -7,6 +7,7 @@ use App\Enums\AdministrativeAction;
 use App\Enums\RoleTemplateState;
 use App\Models\User;
 use App\Support\Permissions\RoleTemplateRegistry;
+use App\Support\Roles\RoleManagementPolicy;
 use Illuminate\Support\Facades\DB;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -19,7 +20,9 @@ class RestoreRoleTemplate
      */
     public function handle(User $actor, string $template): Role
     {
-        abort_unless($actor->isRoot(), 403);
+        $policy = app(RoleManagementPolicy::class);
+
+        abort_unless($policy->canManage($actor), 403);
 
         $definition = app(RoleTemplateRegistry::class)->get($template);
         abort_if($definition === null, 404);
@@ -38,6 +41,20 @@ class RestoreRoleTemplate
             ->pluck('name')
             ->values()
             ->all();
+
+        // Restoring grants the template's known permissions, so the actor must
+        // hold them, and an edited template that still exists must also be a
+        // role the actor is allowed to touch.
+        abort_unless($policy->withinActor($actor, $knownPermissions), 403);
+
+        $existing = Role::query()
+            ->where('guard_name', $guardName)
+            ->where('name', $template)
+            ->first();
+
+        if ($existing instanceof Role) {
+            abort_unless($policy->canTouch($actor, $existing), 403);
+        }
 
         return DB::transaction(function () use ($actor, $template, $definition, $guardName, $knownPermissions): Role {
             DB::table('retired_role_templates')->where('template', $template)->delete();
