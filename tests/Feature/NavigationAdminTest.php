@@ -157,7 +157,7 @@ it('toggles item visibility', function () {
 });
 
 it('reorders groups', function () {
-    $groups = adminAudienceMenu()->groups()->pluck('id')->all();
+    $groups = adminAudienceMenu()->groups()->where('region', NavigationRegion::Main)->pluck('id')->all();
     $last = end($groups);
 
     Livewire::actingAs(navigationRootUser())->test(Index::class)
