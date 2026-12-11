@@ -21,9 +21,8 @@
                 @include('partials.navigation-sidebar', ['groups' => $mainNavigation])
 
                 @if ($modulesNavigation !== [])
-                    <flux:sidebar.group :heading="__('Modules')" data-test="sidebar-modules">
-                        @include('partials.navigation-sidebar', ['groups' => $modulesNavigation])
-                    </flux:sidebar.group>
+                    @include('partials.navigation-sidebar-heading', ['heading' => __('Modules'), 'dataTest' => 'sidebar-modules'])
+                    @include('partials.navigation-sidebar', ['groups' => $modulesNavigation])
                 @endif
             </flux:sidebar.nav>
 

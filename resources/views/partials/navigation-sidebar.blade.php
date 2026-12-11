@@ -7,11 +7,11 @@
                 @endforeach
             </flux:sidebar.group>
         @else
-            <flux:sidebar.group :heading="$group['label']">
-                @foreach ($group['items'] as $item)
-                    @include('partials.navigation-sidebar-item', ['item' => $item])
-                @endforeach
-            </flux:sidebar.group>
+            @include('partials.navigation-sidebar-heading', ['heading' => $group['label']])
+
+            @foreach ($group['items'] as $item)
+                @include('partials.navigation-sidebar-item', ['item' => $item])
+            @endforeach
         @endif
     @else
         @foreach ($group['items'] as $item)

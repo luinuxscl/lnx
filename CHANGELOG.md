@@ -17,6 +17,7 @@ El kit sigue [SemVer](https://semver.org/lang/es/) y cada release se publica con
 - **Roles dinámicos ([#111](https://github.com/luinuxscl/lnx/issues/111), ADR 0003 corte 1):** pantalla `/admin/roles` (solo root) para crear, editar y eliminar roles personalizados a partir de los permisos declarados, agrupados por módulo. `root` y `admin` quedan como roles de sistema (`is_system`) de solo lectura. `PermissionRegistry::register()` acepta metadata por permiso (`label`, `description`, `group`) y expone `definitions()`; la forma corta sigue válida. `AssignableRoles` aplica en servidor la regla de asignación (nunca `root`; quien no es root solo asigna roles cuyos permisos ya tiene) en edición y alta de usuarios e invitaciones. Filtro, listado y exportación de usuarios muestran roles personalizados. Cambios de rol auditados (`role_created`, `role_updated`, `role_deleted`). Migración `add_metadata_to_roles_table`. `CONTRATO-MODULO.md` §3.1 reescrito.
 
 ### Corregido
+- **Sidebar colapsado del root:** las secciones fijas (Acceso, Plataforma, Herramientas de IA, Desarrollo, Módulos) ya no usan `flux:sidebar.group` con título, que oculta todo su contenido al colapsar; pintan su título con `partials/navigation-sidebar-heading` y los ítems sueltos, así que colapsado se ven los íconos con un separador entre secciones.
 - **`navigation:sync` duplicaba entradas automáticas ya colocadas fuera de la región principal** (p. ej. en la región inferior del menú de root); ahora reconoce la entrada en cualquier región.
 
 ## [2.2.0] - 2026-12-10

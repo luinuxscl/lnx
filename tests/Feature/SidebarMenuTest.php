@@ -55,6 +55,28 @@ it('paints the curated root menu with fixed headings and hides repository and do
         ->assertDontSee('Documentación');
 });
 
+it('keeps the root section items visible when the desktop sidebar is collapsed', function () {
+    $user = User::factory()->create();
+    $user->assignRole(Role::Root->value);
+
+    $html = $this->actingAs($user)->get(route('dashboard'))->assertOk()->getContent();
+
+    $document = new DOMDocument;
+    @$document->loadHTML($html);
+    $xpath = new DOMXPath($document);
+
+    // Flux hides any static `data-flux-sidebar-group` when the sidebar is collapsed,
+    // so the items of the fixed root sections must live outside of one.
+    foreach (['admin.users.index', 'admin.settings.edit', 'knowledge.index', 'admin.packages.index'] as $routeName) {
+        $href = route($routeName);
+        $links = $xpath->query('//*[@data-flux-sidebar]//a[@href="'.$href.'"]');
+        $hidden = $xpath->query('//*[@data-flux-sidebar]//*[@data-flux-sidebar-group and not(self::ui-disclosure)]//a[@href="'.$href.'"]');
+
+        expect($links->length)->toBeGreaterThan(0, $routeName)
+            ->and($hidden->length)->toBe(0, $routeName);
+    }
+});
+
 it('keeps the kit ai tools out of the standard user sidebar', function () {
     $user = User::factory()->create();
 
