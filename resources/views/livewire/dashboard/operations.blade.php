@@ -32,13 +32,16 @@
         {{-- System health --}}
         <x-lnx-ui::widget :title="__('System health')" :span="12" data-test="system-health">
             <x-slot:actions>
-                <flux:badge :color="$summary['action'] > 0 ? 'amber' : 'green'" :icon="$summary['action'] > 0 ? 'exclamation-triangle' : 'check-circle'">
-                    {{ $summaryText }}
-                </flux:badge>
                 <flux:button size="sm" variant="ghost" :href="route('admin.setup.index')" wire:navigate>
                     {{ __('View setup') }}
                 </flux:button>
             </x-slot:actions>
+
+            <div>
+                <flux:badge class="h-auto! whitespace-normal!" :color="$summary['action'] > 0 ? 'amber' : 'green'" :icon="$summary['action'] > 0 ? 'exclamation-triangle' : 'check-circle'">
+                    {{ $summaryText }}
+                </flux:badge>
+            </div>
 
             <ul class="grid grid-cols-12 gap-3">
                 @foreach ($checks as $check)
@@ -108,7 +111,7 @@
         @endif
 
         <x-lnx-ui::widget
-            :title="__('Packages')"
+            :title="__('Installed packages')"
             :description="__('Registered packages and installed version.')"
             :span="4"
             :href="route('admin.packages.index')"
@@ -121,7 +124,7 @@
                     @foreach ($packages as $package)
                         <li class="flex items-center justify-between gap-3 py-2 first:pt-0 last:pb-0">
                             <div class="min-w-0">
-                                <p class="truncate text-sm font-medium text-zinc-900 dark:text-zinc-100">{{ $package['label'] }}</p>
+                                <p class="truncate text-sm font-medium text-zinc-900 dark:text-zinc-100">{{ __($package['label']) }}</p>
                                 <p class="text-sm text-zinc-500 dark:text-zinc-400">{{ $package['version'] }}</p>
                             </div>
 

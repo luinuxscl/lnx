@@ -120,7 +120,7 @@ class Operations extends Component
                 'value' => (string) Number::format((int) ($users?->getAttribute('active') ?? 0)),
                 'description' => trans_choice('{0} No pending invitations|{1} 1 pending invitation|[2,*] :count pending invitations', $pendingInvitations, ['count' => $pendingInvitations]),
                 'icon' => 'users',
-                'color' => 'blue',
+                'color' => 'accent',
                 'href' => route('admin.users.index'),
             ],
             [
@@ -129,7 +129,7 @@ class Operations extends Component
                 'value' => (string) Number::format($roleTotal),
                 'description' => trans_choice('{0} No custom roles|{1} 1 custom role|[2,*] :count custom roles', $roleCustom, ['count' => $roleCustom]),
                 'icon' => 'shield-check',
-                'color' => 'violet',
+                'color' => 'accent',
                 'href' => route('admin.roles.index'),
             ],
             [
@@ -140,7 +140,7 @@ class Operations extends Component
                     ? __('No open tickets.')
                     : __(':count without a reply for over 24 h', ['count' => $unanswered]),
                 'icon' => 'inbox',
-                'color' => $unanswered > 0 ? 'rose' : 'emerald',
+                'color' => 'accent',
                 'href' => route('support.index'),
             ],
             [
@@ -149,7 +149,7 @@ class Operations extends Component
                 'value' => __(':tokens tokens', ['tokens' => Number::abbreviate((int) ($month?->getAttribute('tokens') ?? 0), maxPrecision: 1)]),
                 'description' => $this->aiQuotaDescription((int) ($month?->getAttribute('requests') ?? 0)),
                 'icon' => 'sparkles',
-                'color' => 'emerald',
+                'color' => 'accent',
                 'href' => route('admin.ai.usage'),
             ],
         ];
