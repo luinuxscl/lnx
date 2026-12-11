@@ -1,15 +1,16 @@
 @php
-    $badges = [
-        'ok' => ['color' => 'green', 'icon' => 'check-circle'],
-        'warning' => ['color' => 'amber', 'icon' => 'clock'],
-        'critical' => ['color' => 'red', 'icon' => 'exclamation-triangle'],
-        'info' => ['color' => 'zinc', 'icon' => 'information-circle'],
-    ];
     $summaryText = __(':ok in order · :action need action', ['ok' => $summary['ok'], 'action' => $summary['action']]);
 
     if ($summary['info'] > 0) {
         $summaryText .= ' · '.trans_choice('{1} 1 informative|[2,*] :count informative', $summary['info'], ['count' => $summary['info']]);
     }
+
+    $statusBadges = [
+        'update' => ['color' => 'amber', 'icon' => 'arrow-down-tray', 'label' => 'Update available'],
+        'current' => ['color' => 'green', 'icon' => 'check', 'label' => 'Up to date'],
+        'unchecked' => ['color' => 'zinc', 'icon' => 'minus-circle', 'label' => 'Not checked'],
+    ];
+    $rowClasses = 'flex min-h-12 items-center justify-between gap-3 border-t border-zinc-100 dark:border-white/10';
 @endphp
 
 <div class="space-y-6" data-test="operations-center">
@@ -17,181 +18,183 @@
         :title="__('Operations center')"
         :subtitle="__('Installation status, access and services.')"
     >
-        <x-slot:meta>
-            <flux:badge icon="server" data-test="operations-environment">{{ $environment }} · {{ $version }}</flux:badge>
-        </x-slot:meta>
-
         <x-slot:actions>
+            <flux:badge variant="pill" icon="server" data-test="operations-environment">{{ $environment }} · {{ $version }}</flux:badge>
+
             <flux:button icon="arrow-path" :href="route('admin.packages.index')" wire:navigate>
                 {{ __('Check for updates') }}
             </flux:button>
         </x-slot:actions>
     </x-lnx-ui::page-header>
 
-    <div class="grid grid-cols-12 gap-4">
-        {{-- System health --}}
-        <x-lnx-ui::widget :title="__('System health')" :span="12" data-test="system-health">
-            <x-slot:actions>
-                <flux:button size="sm" variant="ghost" :href="route('admin.setup.index')" wire:navigate>
-                    {{ __('View setup') }}
-                </flux:button>
-            </x-slot:actions>
+    {{-- System health --}}
+    <x-lnx-ui::widget
+        :title="__('System health')"
+        :span="12"
+        :href="route('admin.setup.index')"
+        :href-label="__('View setup')"
+        href-variant="text"
+        data-test="system-health"
+    >
+        <x-slot:meta>
+            <flux:badge size="sm" variant="pill" color="zinc">{{ $summaryText }}</flux:badge>
+        </x-slot:meta>
 
-            <div>
-                <flux:badge class="h-auto! whitespace-normal!" :color="$summary['action'] > 0 ? 'amber' : 'green'" :icon="$summary['action'] > 0 ? 'exclamation-triangle' : 'check-circle'">
-                    {{ $summaryText }}
-                </flux:badge>
-            </div>
+        <div class="grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(300px,1fr))]">
+            @foreach ($checks as $check)
+                <x-lnx-ui::check-card
+                    :name="$check['name']"
+                    :status="$check['status']"
+                    :tone="$check['state']"
+                    :detail="$check['detail']"
+                    :href="$check['href']"
+                    :action="$check['action']"
+                    data-test="health-{{ $check['key'] }}"
+                    data-state="{{ $check['state'] }}"
+                />
+            @endforeach
+        </div>
+    </x-lnx-ui::widget>
 
-            <ul class="grid grid-cols-12 gap-3">
-                @foreach ($checks as $check)
-                    @php($badge = $badges[$check['state']])
-                    <li
-                        class="col-span-12 flex flex-col gap-2 rounded-xl border border-zinc-200 p-4 md:col-span-6 xl:col-span-4 dark:border-zinc-700"
-                        data-test="health-{{ $check['key'] }}"
-                        data-state="{{ $check['state'] }}"
-                    >
-                        <div class="flex items-center justify-between gap-2">
-                            <flux:heading level="4">{{ $check['name'] }}</flux:heading>
-                            <flux:badge size="sm" :color="$badge['color']" :icon="$badge['icon']">{{ $check['status'] }}</flux:badge>
-                        </div>
+    {{-- Indicators --}}
+    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        @foreach ($indicators as $indicator)
+            <x-lnx-ui::kpi-tile
+                :href="$indicator['href']"
+                :label="$indicator['label']"
+                :value="$indicator['value']"
+                :note="$indicator['description']"
+                :note-tone="$indicator['tone']"
+                data-test="indicator-{{ $indicator['key'] }}"
+            />
+        @endforeach
+    </div>
 
-                        <flux:text class="text-sm">{{ $check['detail'] }}</flux:text>
+    {{-- AI requests and packages --}}
+    <div class="grid grid-cols-12 items-start gap-4">
+        <x-lnx-ui::widget
+            :title="__('AI requests, last :days days', ['days' => 14])"
+            :span="8"
+            :stretch="false"
+            :href="route('admin.ai.usage')"
+            :href-label="__('View AI usage')"
+            href-variant="text"
+            :empty="__('No AI requests yet. Configure the provider under AI to start recording usage.')"
+        >
+            @if ($aiSeries['total'] > 0)
+                <x-slot:actions>
+                    <span class="text-[13px] text-zinc-600 dark:text-zinc-400">{{ __('Total: :requests', ['requests' => trans_choice('{1} 1 request|[2,*] :count requests', $aiSeries['total'], ['count' => \Illuminate\Support\Number::format($aiSeries['total'])])]) }}</span>
+                </x-slot:actions>
 
-                        @if ($check['href'] !== null)
-                            <div class="mt-auto pt-1">
-                                <flux:link :href="$check['href']" wire:navigate class="text-sm font-medium">{{ $check['action'] }}</flux:link>
-                            </div>
-                        @endif
-                    </li>
-                @endforeach
-            </ul>
+                <x-lnx-ui::bar-chart
+                    :series="$aiSeries['series']"
+                    :labels="$aiSeries['labels']"
+                    :titles="$aiSeries['titles']"
+                    :label="__('AI requests per day between :from and :to', ['from' => $aiSeries['from'], 'to' => $aiSeries['to']])"
+                />
+            @endif
         </x-lnx-ui::widget>
 
-        {{-- Indicators --}}
-        @foreach ($indicators as $indicator)
-            <a
-                href="{{ $indicator['href'] }}"
-                wire:navigate
-                class="group col-span-12 block rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:col-span-6 xl:col-span-3"
-                data-test="indicator-{{ $indicator['key'] }}"
-            >
-                <x-lnx-ui::metric-card
-                    class="transition duration-200 group-hover:border-zinc-300 dark:group-hover:border-zinc-600"
-                    :label="$indicator['label']"
-                    :value="$indicator['value']"
-                    :description="$indicator['description']"
-                    :icon="$indicator['icon']"
-                    :color="$indicator['color']"
-                />
-            </a>
-        @endforeach
-
-        {{-- AI requests and packages --}}
-        @if ($aiSeries['total'] > 0)
-            <x-lnx-ui::chart-card
-                class="col-span-12 xl:col-span-8"
-                :label="__('AI requests')"
-                :description="__('Last :days days', ['days' => 14])"
-                :value="\Illuminate\Support\Number::format($aiSeries['total'])"
-                :series="$aiSeries['series']"
-                :labels="$aiSeries['labels']"
-                chart="bar"
-                color="accent"
-            />
-        @else
-            <x-lnx-ui::widget
-                :title="__('AI requests')"
-                :description="__('Last :days days', ['days' => 14])"
-                :span="8"
-                :href="route('admin.ai.usage')"
-                :href-label="__('View AI usage')"
-                :empty="__('No AI requests yet. Configure the provider under AI to start recording usage.')"
-            />
-        @endif
-
         <x-lnx-ui::widget
-            :title="__('Installed packages')"
-            :description="__('Registered packages and installed version.')"
+            :title="__('Packages')"
             :span="4"
+            :stretch="false"
             :href="route('admin.packages.index')"
             :href-label="__('View packages')"
+            href-variant="text"
             :empty="__('No packages registered. A module appears here once its provider declares it in the package registry.')"
             data-test="operations-packages"
         >
             @if ($packages !== [])
-                <ul class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                <ul class="m-0 flex list-none flex-col p-0">
                     @foreach ($packages as $package)
-                        <li class="flex items-center justify-between gap-3 py-2 first:pt-0 last:pb-0">
-                            <div class="min-w-0">
-                                <p class="truncate text-sm font-medium text-zinc-900 dark:text-zinc-100">{{ __($package['label']) }}</p>
-                                <p class="text-sm text-zinc-500 dark:text-zinc-400">{{ $package['version'] }}</p>
+                        @php($badge = $statusBadges[$package['state']])
+                        <li class="{{ $rowClasses }}">
+                            <div class="flex min-w-0 flex-col">
+                                <span class="truncate text-sm font-medium text-zinc-900 dark:text-zinc-100">{{ __($package['label']) }}</span>
+                                <span class="text-[13px] text-zinc-600 dark:text-zinc-400">{{ $package['version'] }}</span>
                             </div>
 
-                            @switch($package['state'])
-                                @case('update')
-                                    <flux:badge size="sm" color="amber" icon="arrow-up-circle">{{ __('Update available') }}</flux:badge>
-                                    @break
-                                @case('current')
-                                    <flux:badge size="sm" color="green" icon="check-circle">{{ __('Up to date') }}</flux:badge>
-                                    @break
-                                @default
-                                    <flux:badge size="sm" icon="minus-circle">{{ __('Not checked') }}</flux:badge>
-                            @endswitch
+                            <flux:badge size="sm" variant="pill" :color="$badge['color']" :icon="$badge['icon']" class="shrink-0">{{ __($badge['label']) }}</flux:badge>
                         </li>
                     @endforeach
                 </ul>
             @endif
         </x-lnx-ui::widget>
+    </div>
 
-        {{-- Administrative activity and emails --}}
-        <x-lnx-ui::timeline
-            class="col-span-12 xl:col-span-6"
+    {{-- Administrative activity and emails --}}
+    <div class="grid grid-cols-12 items-start gap-4">
+        <x-lnx-ui::widget
             :title="__('Recent administrative activity')"
-            :items="$activity"
+            :span="6"
+            :stretch="false"
+            :href="route('admin.activity.index')"
+            :href-label="__('View records')"
+            href-variant="text"
             :empty="__('No administrative activity recorded yet. Changes to users, roles and settings will appear here.')"
             data-test="operations-activity"
         >
-            <x-slot:actions>
-                <flux:button size="sm" variant="ghost" :href="route('admin.activity.index')" wire:navigate>
-                    {{ __('View activity') }}
-                </flux:button>
-            </x-slot:actions>
-        </x-lnx-ui::timeline>
+            @if ($activity !== [])
+                <div class="overflow-x-auto">
+                    <table class="table w-full min-w-[460px] border-collapse">
+                        <thead>
+                            <tr class="text-left text-xs text-zinc-600 dark:text-zinc-400">
+                                <th class="p-2 text-left font-medium">{{ __('Who') }}</th>
+                                <th class="p-2 text-left font-medium">{{ __('Action') }}</th>
+                                <th class="p-2 text-left font-medium">{{ __('Object') }}</th>
+                                <th class="p-2 text-left font-medium">{{ __('When') }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($activity as $entry)
+                                <tr class="h-11 border-t border-zinc-100 text-sm hover:bg-zinc-50 dark:border-white/10 dark:hover:bg-white/5">
+                                    <td class="px-2 font-medium text-zinc-900 dark:text-zinc-100">{{ $entry['who'] }}</td>
+                                    <td class="px-2">{{ $entry['action'] }}</td>
+                                    <td class="px-2">{{ $entry['object'] !== '' ? $entry['object'] : '—' }}</td>
+                                    <td class="whitespace-nowrap px-2 text-zinc-600 dark:text-zinc-400"><time datetime="{{ $entry['datetime'] }}">{{ $entry['when'] }}</time></td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @endif
+        </x-lnx-ui::widget>
 
         <x-lnx-ui::widget
             :title="__('Sent emails')"
-            :description="__('Last :days days', ['days' => 7])"
             :span="6"
+            :stretch="false"
             :href="route('admin.emails.index')"
             :href-label="__('View sent emails')"
+            href-variant="text"
             :empty="__('No emails sent in the last 7 days. Send a test email from the setup page to check delivery.')"
             data-test="operations-emails"
         >
             @if ($emails['total'] > 0)
                 <div class="flex flex-wrap items-center gap-3">
-                    <span class="font-display text-3xl font-semibold leading-none tabular-nums text-zinc-900 dark:text-zinc-100">{{ \Illuminate\Support\Number::format($emails['total']) }}</span>
-                    <flux:text class="text-sm">{{ __('sent') }}</flux:text>
+                    <span class="text-2xl font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">{{ \Illuminate\Support\Number::format($emails['total']) }}</span>
+                    <span class="text-[13px] text-zinc-600 dark:text-zinc-400">{{ __('in the last :days days', ['days' => 7]) }}</span>
 
                     @if ($emails['failed'] > 0)
-                        <flux:badge color="red" icon="exclamation-triangle" data-test="emails-failed">
+                        <flux:badge size="sm" variant="pill" color="red" icon="x-circle" data-test="emails-failed">
                             {{ trans_choice('{1} 1 failed|[2,*] :count failed', $emails['failed'], ['count' => $emails['failed']]) }}
                         </flux:badge>
                     @endif
                 </div>
 
-                <ul class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                <ul class="m-0 flex list-none flex-col p-0">
                     @foreach ($emails['latest'] as $email)
-                        <li class="flex items-center justify-between gap-3 py-2 first:pt-0 last:pb-0">
-                            <div class="min-w-0">
-                                <p class="truncate text-sm font-medium text-zinc-900 dark:text-zinc-100">{{ $email['to'] }}</p>
-                                <p class="truncate text-sm text-zinc-500 dark:text-zinc-400">{{ $email['subject'] }} · {{ $email['when'] }}</p>
+                        <li class="{{ $rowClasses }}">
+                            <div class="flex min-w-0 flex-col">
+                                <span class="truncate text-sm font-medium text-zinc-900 dark:text-zinc-100">{{ $email['to'] }}</span>
+                                <span class="truncate text-[13px] text-zinc-600 dark:text-zinc-400">{{ $email['subject'] }} · {{ $email['when'] }}</span>
                             </div>
 
                             @if ($email['failed'])
-                                <flux:badge size="sm" color="red" icon="exclamation-triangle">{{ __('Failed') }}</flux:badge>
+                                <flux:badge size="sm" variant="pill" color="red" icon="x-circle" class="shrink-0">{{ __('Failed') }}</flux:badge>
                             @else
-                                <flux:badge size="sm" color="green" icon="check-circle">{{ __('Sent') }}</flux:badge>
+                                <flux:badge size="sm" variant="pill" color="green" icon="check" class="shrink-0">{{ __('Sent') }}</flux:badge>
                             @endif
                         </li>
                     @endforeach
