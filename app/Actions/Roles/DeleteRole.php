@@ -47,7 +47,17 @@ class DeleteRole
                 [],
             );
 
+            $template = $role->getAttribute('template');
+
             $role->delete();
+
+            if (is_string($template) && $template !== '') {
+                $now = now();
+                DB::table('retired_role_templates')->updateOrInsert(
+                    ['template' => $template],
+                    ['created_at' => $now, 'updated_at' => $now],
+                );
+            }
 
             app(PermissionRegistrar::class)->forgetCachedPermissions();
         });

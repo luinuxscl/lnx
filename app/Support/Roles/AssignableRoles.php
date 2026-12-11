@@ -67,7 +67,7 @@ class AssignableRoles
                 $label = $model->getAttribute('label');
 
                 if (is_string($label) && $label !== '') {
-                    return $label;
+                    return __($label);
                 }
             }
 
@@ -79,7 +79,7 @@ class AssignableRoles
         $label = $role->getAttribute('label');
 
         if (is_string($label) && $label !== '') {
-            return $label;
+            return __($label);
         }
 
         $enum = RoleEnum::tryFrom($role->name);

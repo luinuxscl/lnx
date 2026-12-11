@@ -24,6 +24,15 @@
                         <flux:badge size="sm" variant="pill">{{ $role['name'] }}</flux:badge>
                         @if ($role['is_system'])
                             <flux:badge size="sm" color="zinc">{{ __('System') }}</flux:badge>
+                        @elseif ($role['is_template'])
+                            <flux:badge size="sm" color="blue">{{ __('Template') }}</flux:badge>
+                            @if ($role['template_state'] === 'edited')
+                                <flux:badge size="sm" color="amber">{{ __('Edited') }}</flux:badge>
+                            @else
+                                <flux:badge size="sm" color="green">{{ __('Auto') }}</flux:badge>
+                            @endif
+                        @else
+                            <flux:badge size="sm" color="zinc">{{ __('Custom') }}</flux:badge>
                         @endif
                     </div>
 
@@ -43,6 +52,11 @@
                             {{ __('View permissions') }}
                         </flux:button>
                     @else
+                        @if ($role['is_template'] && $role['template_state'] === 'edited')
+                            <flux:button size="sm" variant="ghost" icon="arrow-path" wire:click="restoreTemplate('{{ $role['template'] }}')">
+                                {{ __('Restore') }}
+                            </flux:button>
+                        @endif
                         <flux:button size="sm" variant="ghost" icon="pencil-square" wire:click="openEdit({{ $role['id'] }})">
                             {{ __('Edit') }}
                         </flux:button>
@@ -61,6 +75,36 @@
         @endforeach
     </div>
 
+    @if ($retiredTemplates !== [])
+        <div class="space-y-3 pt-4">
+            <flux:heading size="md">{{ __('Retired role templates') }}</flux:heading>
+
+            <div class="space-y-3">
+                @foreach ($retiredTemplates as $retired)
+                    <div wire:key="retired-template-{{ $retired['template'] }}" class="flex flex-col gap-4 rounded-lg border border-dashed border-zinc-300 bg-white p-4 sm:flex-row sm:items-center sm:justify-between dark:border-zinc-700 dark:bg-zinc-900">
+                        <div class="min-w-0 space-y-1">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <flux:heading size="md">{{ $retired['label'] }}</flux:heading>
+                                <flux:badge size="sm" variant="pill">{{ $retired['template'] }}</flux:badge>
+                                <flux:badge size="sm" color="zinc">{{ __('Retired') }}</flux:badge>
+                            </div>
+
+                            @if (filled($retired['description']))
+                                <flux:text class="text-sm">{{ $retired['description'] }}</flux:text>
+                            @endif
+                        </div>
+
+                        <div class="flex shrink-0 items-center gap-2">
+                            <flux:button size="sm" variant="ghost" icon="arrow-path" wire:click="restoreTemplate('{{ $retired['template'] }}')">
+                                {{ __('Restore') }}
+                            </flux:button>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    @endif
+
     <flux:modal wire:model.self="showFormModal" class="max-w-2xl">
         <form wire:submit="save" class="space-y-6">
             <div>
@@ -72,9 +116,9 @@
                 </flux:text>
             </div>
 
-            <flux:input wire:model="label" :label="__('Name')" type="text" required autofocus />
+            <flux:input wire:model="label" :label="__('Name')" type="text" required :disabled="$editingIsTemplate" autofocus />
 
-            <flux:textarea wire:model="description" :label="__('Description')" rows="2" />
+            <flux:textarea wire:model="description" :label="__('Description')" rows="2" :disabled="$editingIsTemplate" />
 
             <div class="space-y-4">
                 <flux:heading size="sm">{{ __('Permissions') }}</flux:heading>

@@ -5,8 +5,10 @@ namespace App\Actions\Roles;
 use App\Actions\RecordAdministrativeActivity;
 use App\Enums\AdministrativeAction;
 use App\Enums\Role as RoleEnum;
+use App\Enums\RoleTemplateState;
 use App\Models\User;
 use App\Support\Permissions\PermissionRegistry;
+use App\Support\Permissions\RoleTemplateRegistry;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Spatie\Permission\Models\Role;
@@ -15,7 +17,7 @@ use Spatie\Permission\PermissionRegistrar;
 class UpdateRole
 {
     /**
-     * Update a custom role's label, description, and declared permissions.
+     * Update a custom or template role's metadata and declared permissions.
      *
      * @param  array<int, string>  $permissions
      */
@@ -24,18 +26,23 @@ class UpdateRole
         abort_unless($actor->isRoot(), 403);
         abort_if((bool) $role->getAttribute('is_system') || RoleEnum::tryFrom($role->name) !== null, 403);
 
-        $label = trim($label);
+        $template = $role->getAttribute('template');
+        $isTemplate = is_string($template) && $template !== '';
 
-        if ($label === '') {
-            throw ValidationException::withMessages([
-                'label' => __('The role label is required.'),
-            ]);
+        if (! $isTemplate) {
+            $label = trim($label);
+
+            if ($label === '') {
+                throw ValidationException::withMessages([
+                    'label' => __('The role label is required.'),
+                ]);
+            }
         }
 
         $normalizedPermissions = $this->validatePermissions($permissions);
         $cleanDescription = $description !== null && trim($description) !== '' ? trim($description) : null;
 
-        return DB::transaction(function () use ($actor, $role, $label, $cleanDescription, $normalizedPermissions): Role {
+        return DB::transaction(function () use ($actor, $role, $isTemplate, $template, $label, $cleanDescription, $normalizedPermissions): Role {
             /** @var list<string> $beforePermissions */
             $beforePermissions = $role->permissions()->pluck('name')->sort()->values()->all();
             $before = [
@@ -44,12 +51,32 @@ class UpdateRole
                 'permissions' => $beforePermissions,
             ];
 
-            $role->forceFill([
-                'label' => $label,
-                'description' => $cleanDescription,
-            ])->save();
+            if (! $isTemplate) {
+                $role->forceFill([
+                    'label' => $label,
+                    'description' => $cleanDescription,
+                ])->save();
+            }
 
             $role->syncPermissions($normalizedPermissions);
+
+            if ($isTemplate && in_array($role->getAttribute('template_state'), [RoleTemplateState::Auto->value, RoleTemplateState::Edited->value], true)) {
+                $definition = app(RoleTemplateRegistry::class)->get((string) $template);
+
+                if ($definition !== null) {
+                    $registered = array_keys(app(PermissionRegistry::class)->definitions());
+                    $declared = array_values(array_intersect($definition['permissions'], $registered));
+                    sort($declared);
+
+                    $newState = $normalizedPermissions === $declared
+                        ? RoleTemplateState::Auto->value
+                        : RoleTemplateState::Edited->value;
+
+                    if ($role->getAttribute('template_state') !== $newState) {
+                        $role->forceFill(['template_state' => $newState])->save();
+                    }
+                }
+            }
 
             $after = [
                 'label' => $role->getAttribute('label'),
