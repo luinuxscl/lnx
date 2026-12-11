@@ -25,6 +25,7 @@ use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Number;
 use Livewire\Component;
 use Livewire\Livewire;
 
@@ -172,7 +173,8 @@ it('shows the environment and version pill', function () {
 
     Livewire::actingAs(operationsUser(Role::Root))->test(Operations::class)
         ->assertSeeHtml('data-test="operations-environment"')
-        ->assertSee(app()->environment().' · 9.9.9');
+        ->assertSee(app()->environment().' · 9.9.9')
+        ->assertSeeHtmlInOrder(['data-test="operations-environment"', 'Buscar actualizaciones']);
 });
 
 it('reflects the state of each health check', function () {
@@ -281,10 +283,29 @@ it('links the four indicators and computes their figures', function () {
         ->and($indicators['tickets']['href'])->toBe(route('support.index'))
         ->and($indicators['tickets']['value'])->toBe('3')
         ->and($indicators['tickets']['description'])->toContain('1 sin respuesta')
+        ->and($indicators['tickets']['tone'])->toBe('warning')
+        ->and($indicators['users']['tone'])->toBe('muted')
         ->and($indicators['ai']['href'])->toBe(route('admin.ai.usage'))
         ->and($indicators['ai']['description'])->toContain('2 solicitudes');
 
     expect($unanswered->exists)->toBeTrue();
+
+    $component->assertSeeHtml('data-test="indicator-users"')->assertSeeHtml('data-test="indicator-ai"');
+});
+
+it('shows the monthly AI cost when there is one and tokens otherwise', function () {
+    $root = operationsUser(Role::Root);
+
+    AiUsageEvent::factory()->create(['recorded_at' => now(), 'total_tokens' => 1500, 'reported_cost' => null, 'estimated_cost' => null]);
+    $tokens = collect(Livewire::actingAs($root)->test(Operations::class)->viewData('indicators'))->keyBy('key')['ai'];
+    expect($tokens['value'])->toContain('tokens')->and($tokens['value'])->not->toContain('$');
+
+    AiUsageEvent::factory()->create(['recorded_at' => now(), 'total_tokens' => 500, 'reported_cost' => 1.25, 'estimated_cost' => 9.0]);
+    AiUsageEvent::factory()->create(['recorded_at' => now(), 'total_tokens' => 500, 'reported_cost' => null, 'estimated_cost' => 0.75]);
+
+    $cost = collect(Livewire::actingAs($root)->test(Operations::class)->viewData('indicators'))->keyBy('key')['ai'];
+    expect($cost['value'])->toBe(Number::currency(2.0, 'USD', locale: app()->getLocale()))
+        ->and($cost['description'])->toContain('3 solicitudes')->toContain('tokens');
 });
 
 it('charts AI requests of the last 14 days and shows a directed empty state', function () {
@@ -301,8 +322,15 @@ it('charts AI requests of the last 14 days and shows a directed empty state', fu
 
     expect($series['series'])->toHaveCount(14)
         ->and($series['labels'])->toHaveCount(14)
+        ->and($series['titles'])->toHaveCount(14)
         ->and($series['total'])->toBe(3)
-        ->and(end($series['series']))->toBe(3);
+        ->and(end($series['series']))->toBe(3)
+        ->and(end($series['titles']))->toBe(rtrim(now()->translatedFormat('j M'), '.').': 3 solicitudes');
+
+    $component->assertSee('Solicitudes de IA, últimos 14 días')
+        ->assertSee('Total: 3 solicitudes')
+        ->assertSee('Ver consumo de IA')
+        ->assertSeeHtml('title="'.end($series['titles']).'"');
 });
 
 it('lists registered packages without calling the network', function () {
@@ -312,7 +340,9 @@ it('lists registered packages without calling the network', function () {
 
     Livewire::actingAs(operationsUser(Role::Root))->test(Operations::class)
         ->assertSee('Paquete de operación')
-        ->assertSee('Actualización disponible');
+        ->assertSee('Actualización disponible')
+        ->assertSee('Ver paquetes')
+        ->assertSee(route('admin.packages.index'));
 
     Http::assertNothingSent();
 });
@@ -334,11 +364,28 @@ it('shows the five latest administrative activities with a link to the log', fun
         ]);
     }
 
+    AdministrativeActivity::query()->create([
+        'actor_id' => $root->id,
+        'actor_name' => 'Sin objeto',
+        'action' => AdministrativeAction::UserCreated,
+        'resource_type' => 'user',
+        'occurred_at' => now()->subMinute(),
+    ]);
+
     Livewire::actingAs($root)->test(Operations::class)
         ->assertSee('Actor 6')
-        ->assertSee('Actor 2')
+        ->assertSee('Actor 3')
+        ->assertDontSee('Actor 2')
         ->assertDontSee('Actor 1')
-        ->assertSee(route('admin.activity.index'));
+        ->assertSee('Ver registros')
+        ->assertSee(route('admin.activity.index'))
+        ->assertSeeInOrder(['Quién', 'Acción', 'Objeto', 'Cuándo'])
+        ->assertSeeHtml('<time datetime=')
+        ->assertSee('Objetivo 6')
+        ->assertSee('—');
+
+    $first = Livewire::actingAs($root)->test(Operations::class)->viewData('activity')[0];
+    expect(array_keys($first))->toBe(['who', 'action', 'object', 'when', 'datetime']);
 });
 
 it('summarizes emails of the last 7 days and highlights failures', function () {
@@ -357,6 +404,8 @@ it('summarizes emails of the last 7 days and highlights failures', function () {
         ->assertSee('mal@example.test')
         ->assertDontSee('viejo@example.test')
         ->assertSee('1 fallido')
+        ->assertSeeHtml('data-test="emails-failed"')
+        ->assertSee('en los últimos 7 días')
         ->assertSee(route('admin.emails.index'));
 });
 

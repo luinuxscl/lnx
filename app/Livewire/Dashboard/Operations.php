@@ -69,7 +69,7 @@ class Operations extends Component
     /**
      * The four clickable indicators.
      *
-     * @return list<array{key: string, label: string, value: string, description: string, icon: string, color: string, href: string}>
+     * @return list<array{key: string, label: string, value: string, description: string, tone: string, href: string}>
      */
     private function indicators(): array
     {
@@ -106,10 +106,26 @@ class Operations extends Component
             ->where('recorded_at', '>=', now()->startOfMonth())
             ->selectRaw('COUNT(*) AS requests')
             ->selectRaw('COALESCE(SUM(total_tokens), 0) AS tokens')
+            ->selectRaw('COALESCE(SUM(COALESCE(reported_cost, estimated_cost)), 0) AS cost')
             ->first();
 
         $roleTotal = (int) ($roles?->getAttribute('total') ?? 0);
         $roleCustom = (int) ($roles?->getAttribute('custom') ?? 0);
+        $aiRequests = (int) ($month?->getAttribute('requests') ?? 0);
+        $aiTokens = (int) ($month?->getAttribute('tokens') ?? 0);
+        $aiCost = (float) ($month?->getAttribute('cost') ?? 0);
+        $tokensText = __(':tokens tokens', ['tokens' => Number::abbreviate($aiTokens, maxPrecision: 1)]);
+        $requestsText = trans_choice('{0} No requests|{1} 1 request|[2,*] :count requests', $aiRequests, ['count' => Number::format($aiRequests)]);
+
+        // The kit has no monthly quota: show the cost when there is one, tokens otherwise.
+        if ($aiCost > 0) {
+            $aiValue = (string) Number::currency($aiCost, 'USD', locale: app()->getLocale());
+            $aiNote = $requestsText.' · '.$tokensText;
+        } else {
+            $aiValue = $tokensText;
+            $aiNote = $this->aiQuotaDescription($aiRequests);
+        }
+
         $open = (int) ($tickets?->getAttribute('open') ?? 0);
         $unanswered = (int) ($tickets?->getAttribute('unanswered') ?? 0);
 
@@ -119,8 +135,7 @@ class Operations extends Component
                 'label' => __('Active users'),
                 'value' => (string) Number::format((int) ($users?->getAttribute('active') ?? 0)),
                 'description' => trans_choice('{0} No pending invitations|{1} 1 pending invitation|[2,*] :count pending invitations', $pendingInvitations, ['count' => $pendingInvitations]),
-                'icon' => 'users',
-                'color' => 'accent',
+                'tone' => 'muted',
                 'href' => route('admin.users.index'),
             ],
             [
@@ -128,8 +143,7 @@ class Operations extends Component
                 'label' => __('Roles'),
                 'value' => (string) Number::format($roleTotal),
                 'description' => trans_choice('{0} No custom roles|{1} 1 custom role|[2,*] :count custom roles', $roleCustom, ['count' => $roleCustom]),
-                'icon' => 'shield-check',
-                'color' => 'accent',
+                'tone' => 'muted',
                 'href' => route('admin.roles.index'),
             ],
             [
@@ -139,17 +153,15 @@ class Operations extends Component
                 'description' => $open === 0
                     ? __('No open tickets.')
                     : __(':count without a reply for over 24 h', ['count' => $unanswered]),
-                'icon' => 'inbox',
-                'color' => 'accent',
+                'tone' => $open > 0 && $unanswered > 0 ? 'warning' : 'muted',
                 'href' => route('support.index'),
             ],
             [
                 'key' => 'ai',
                 'label' => __('AI usage this month'),
-                'value' => __(':tokens tokens', ['tokens' => Number::abbreviate((int) ($month?->getAttribute('tokens') ?? 0), maxPrecision: 1)]),
-                'description' => $this->aiQuotaDescription((int) ($month?->getAttribute('requests') ?? 0)),
-                'icon' => 'sparkles',
-                'color' => 'accent',
+                'value' => $aiValue,
+                'description' => $aiNote,
+                'tone' => 'muted',
                 'href' => route('admin.ai.usage'),
             ],
         ];
@@ -183,7 +195,7 @@ class Operations extends Component
     /**
      * AI requests per day for the last 14 days (application timezone).
      *
-     * @return array{series: list<int>, labels: list<string>, total: int}
+     * @return array{series: list<int>, labels: list<string>, titles: list<string>, total: int, from: string, to: string}
      */
     private function aiRequestsByDay(): array
     {
@@ -197,14 +209,25 @@ class Operations extends Component
 
         $series = [];
         $labels = [];
+        $titles = [];
 
         for ($offset = 0; $offset < self::AI_DAYS; $offset++) {
             $day = $start->copy()->addDays($offset);
-            $series[] = (int) ($counts[$day->toDateString()] ?? 0);
+            $count = (int) ($counts[$day->toDateString()] ?? 0);
+            $series[] = $count;
             $labels[] = $day->format('j');
+            $titles[] = rtrim($day->translatedFormat('j M'), '.').': '
+                .trans_choice('{0} No requests|{1} 1 request|[2,*] :count requests', $count, ['count' => Number::format($count)]);
         }
 
-        return ['series' => $series, 'labels' => $labels, 'total' => array_sum($series)];
+        return [
+            'series' => $series,
+            'labels' => $labels,
+            'titles' => $titles,
+            'total' => array_sum($series),
+            'from' => $start->copy()->isoFormat('LL'),
+            'to' => $start->copy()->addDays(self::AI_DAYS - 1)->isoFormat('LL'),
+        ];
     }
 
     /**
@@ -236,9 +259,9 @@ class Operations extends Component
     }
 
     /**
-     * Latest administrative activity as timeline entries.
+     * Latest administrative activity as table rows.
      *
-     * @return list<array<string, mixed>>
+     * @return list<array{who: string, action: string, object: string, when: string, datetime: string}>
      */
     private function activity(User $actor): array
     {
@@ -250,13 +273,11 @@ class Operations extends Component
             ->limit(5)
             ->get()
             ->map(fn (AdministrativeActivity $activity): array => [
-                'title' => (string) __(Str::headline($activity->action->value)),
-                'description' => $activity->actor_name ?: ($activity->actor_email ?: (string) __('System')),
-                'meta' => $activity->resource_name ?: $activity->resource_email,
-                'time' => $activity->occurred_at->copy()->timezone($timezone)->diffForHumans(),
+                'who' => (string) ($activity->actor_name ?: ($activity->actor_email ?: __('System'))),
+                'action' => (string) __(Str::headline($activity->action->value)),
+                'object' => (string) ($activity->resource_name ?: $activity->resource_email ?: ''),
+                'when' => $activity->occurred_at->copy()->timezone($timezone)->diffForHumans(),
                 'datetime' => $activity->occurred_at->toIso8601String(),
-                'icon' => 'clock',
-                'color' => 'violet',
             ])
             ->all();
 
