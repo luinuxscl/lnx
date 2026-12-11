@@ -1,6 +1,6 @@
 # ADR 0004 — Plantillas de rol declaradas por paquetes y gestión delegada de roles
 
-- **Estado:** propuesto (2026-12-10).
+- **Estado:** aceptado (2026-12-10).
 - **Fecha:** 2026-12-10.
 - **Ámbito:** kit `lnx`, módulos que declaran permisos (`crm`, `catalog`, `billing`, `sam`) y apps derivadas (`like-innovacion-app`, `crm-app`).
 - **Modifica:** [ADR 0003](0003-roles-dinamicos-y-permisos-declarados.md) §2 (los paquetes no nombran roles) y §5 (solo root crea roles). `CONTRATO-MODULO.md` §3.1.
