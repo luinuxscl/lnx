@@ -1,10 +1,26 @@
 # Roadmap de prioridades
 
-Última revisión: 2026-11-26. Priorización acordada con el mantenedor.
+Última revisión: 2026-12-11. Priorización acordada con el mantenedor.
 
 Este documento conserva el orden global de trabajo. GitHub es la fuente del estado y los criterios de aceptación de cada issue; los órdenes parciales escritos en ellas se concilian aquí. Las etapas no son compromisos de fecha. El esfuerzo es comparativo por alcance, no una estimación de duración.
 
 ## Próximo trabajo
+
+**Vistas del rol root (ADR 0005, abierto 2026-12-10):** el [ADR
+0005](docs/adr/0005-navegacion-y-vistas-del-rol-root.md) reorienta la
+interfaz de root a la operación de la plataforma. Entregado: componente
+`x-lnx-ui::page-tabs` ([lnx-ui#7](https://github.com/luinuxscl/lnx-ui/issues/7),
+v1.41.0) y Centro de operación con header
+([#124](https://github.com/luinuxscl/lnx/issues/124)). En curso: menú del root
+con región `modules` y layout curado
+([#125](https://github.com/luinuxscl/lnx/issues/125)). Después: las cinco vistas
+fusionadas con pestañas ([#126](https://github.com/luinuxscl/lnx/issues/126),
+requiere #125) y el port a las apps derivadas.
+
+**Roles dinámicos y plantillas (ADR 0003 y 0004):** cortes entregados
+([#111](https://github.com/luinuxscl/lnx/issues/111)–[#113](https://github.com/luinuxscl/lnx/issues/113),
+[#119](https://github.com/luinuxscl/lnx/issues/119) y
+[#120](https://github.com/luinuxscl/lnx/issues/120)); detalle en CHANGELOG.
 
 **Sam — Fase 3b (análisis del filtro, 2026-11-08):** contrato
 `SamListSignals`, `SamRuntime::signalsForFilter()`, caché ambiental antes de
