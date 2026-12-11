@@ -84,6 +84,10 @@ class NavigationItem extends Model
     {
         $tag = $this->routeTag();
 
+        if ($this->type === NavigationItemType::Route && $this->label_key !== null) {
+            return (string) __($this->label_key);
+        }
+
         if (isset($tag['label'])) {
             return (string) __($tag['label']);
         }

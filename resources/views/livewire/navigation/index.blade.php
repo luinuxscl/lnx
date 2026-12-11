@@ -6,26 +6,33 @@
     ];
     $regionLabels = [
         'main' => __('Main'),
+        'modules' => __('Modules'),
         'bottom' => __('Bottom'),
     ];
     $isBottom = $region === \App\Enums\NavigationRegion::Bottom;
 @endphp
 
-<section class="w-full space-y-6">
-    <x-lnx-ui::page-header
-        :title="__('Navigation')"
-        :subtitle="__('Configure the sidebar for each audience. Package routes are offered by their labels; root decides what is shown and in what order.')"
-        icon="bars-3"
-        color="violet"
-    >
-        <x-slot:actions>
-            @unless ($isBottom)
-                <flux:button variant="primary" icon="plus" wire:click="openGroupCreator">
-                    {{ __('Add group') }}
+<x-root-view
+    :title="__('Navigation')"
+    :subtitle="__('Configure the sidebar for each audience. Package routes are offered by their labels; root decides what is shown and in what order.')"
+    icon="bars-3"
+    color="violet"
+>
+    <x-slot:actions>
+        @if ($isRoot)
+            <flux:modal.trigger name="restore-recommended-menu">
+                <flux:button variant="ghost" icon="arrow-path">
+                    {{ __('Restore recommended menu') }}
                 </flux:button>
-            @endunless
-        </x-slot:actions>
-    </x-lnx-ui::page-header>
+            </flux:modal.trigger>
+        @endif
+
+        @unless ($isBottom)
+            <flux:button variant="primary" icon="plus" wire:click="openGroupCreator">
+                {{ __('Add group') }}
+            </flux:button>
+        @endunless
+    </x-slot:actions>
 
     <div class="flex flex-wrap items-end gap-4">
         <div class="max-w-xs">
@@ -234,6 +241,21 @@
         </flux:card>
     @endunless
 
+    @if ($isRoot)
+        <flux:modal name="restore-recommended-menu" class="max-w-md space-y-6">
+            <flux:heading size="lg">{{ __('Restore recommended menu') }}</flux:heading>
+
+            <flux:text>{{ __('The Main and Bottom regions of the root menu will be rebuilt with the layout recommended by the kit. Package groups and your own links move to Modules; your other changes to those regions are lost.') }}</flux:text>
+
+            <div class="flex justify-end gap-3">
+                <flux:modal.close>
+                    <flux:button variant="ghost">{{ __('Cancel') }}</flux:button>
+                </flux:modal.close>
+                <flux:button variant="primary" wire:click="restoreRecommendedMenu" data-test="restore-recommended-menu">{{ __('Restore recommended menu') }}</flux:button>
+            </div>
+        </flux:modal>
+    @endif
+
     <flux:modal name="navigation-group" wire:model.self="showGroupModal" @close="closeGroupModal" class="max-w-md space-y-6">
         <flux:heading size="lg">{{ $editingGroupId === null ? __('Add group') : __('Edit group') }}</flux:heading>
 
@@ -282,4 +304,4 @@
             <flux:button variant="primary" wire:click="saveItem">{{ __('Save') }}</flux:button>
         </div>
     </flux:modal>
-</section>
+</x-root-view>

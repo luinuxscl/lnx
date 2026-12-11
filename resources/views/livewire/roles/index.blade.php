@@ -1,15 +1,13 @@
-<section class="w-full space-y-6">
-    <x-lnx-ui::page-header
-        :title="__('Roles')"
-        :subtitle="__('Create custom roles from the permissions declared by installed modules.')"
-        icon="shield-check"
-    >
-        <x-slot:actions>
-            <flux:button variant="primary" icon="plus" wire:click="openCreate">
-                {{ __('Create role') }}
-            </flux:button>
-        </x-slot:actions>
-    </x-lnx-ui::page-header>
+<x-root-view
+    :title="__('Roles')"
+    :subtitle="__('Create custom roles from the permissions declared by installed modules.')"
+    icon="shield-check"
+>
+    <x-slot:actions>
+        <flux:button variant="primary" icon="plus" wire:click="openCreate">
+            {{ __('Create role') }}
+        </flux:button>
+    </x-slot:actions>
 
     @error('role')
         <flux:callout variant="danger">{{ $message }}</flux:callout>
@@ -192,4 +190,4 @@
             </div>
         @endif
     </flux:modal>
-</section>
+</x-root-view>

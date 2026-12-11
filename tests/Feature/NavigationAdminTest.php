@@ -3,6 +3,7 @@
 use App\Enums\AdministrativeAction;
 use App\Enums\NavigationAudience;
 use App\Enums\NavigationItemType;
+use App\Enums\NavigationRegion;
 use App\Enums\NavigationSource;
 use App\Enums\Role;
 use App\Livewire\Navigation\Index;
@@ -32,6 +33,19 @@ function navigationRootUser(): User
 function adminAudienceMenu(): NavigationMenu
 {
     return NavigationMenu::query()->where('audience', NavigationAudience::Root)->firstOrFail();
+}
+
+function catalogItemInRootMenu(): NavigationItem
+{
+    $group = NavigationGroup::factory()->catalog()->create([
+        'navigation_menu_id' => adminAudienceMenu()->id,
+        'region' => NavigationRegion::Modules,
+    ]);
+
+    return NavigationItem::factory()->catalog()->create([
+        'navigation_group_id' => $group->id,
+        'route_name' => 'admin.users.index',
+    ]);
 }
 
 it('redirects guests and forbids non-root users', function () {
@@ -154,7 +168,7 @@ it('reorders groups', function () {
 });
 
 it('marks a catalog item as overridden instead of deleting it', function () {
-    $item = adminAudienceMenu()->groups()->firstOrFail()->items()->firstOrFail();
+    $item = catalogItemInRootMenu();
     expect($item->source)->toBe(NavigationSource::Catalog);
 
     Livewire::actingAs(navigationRootUser())->test(Index::class)
@@ -179,7 +193,7 @@ it('deletes an item authored by root', function () {
 });
 
 it('marks a catalog item as overridden when root edits it', function () {
-    $item = adminAudienceMenu()->groups()->firstOrFail()->items()->firstOrFail();
+    $item = catalogItemInRootMenu();
 
     Livewire::actingAs(navigationRootUser())->test(Index::class)
         ->call('toggleItem', $item->id)

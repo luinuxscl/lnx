@@ -1,9 +1,11 @@
-<section class="w-full space-y-6">
-    <x-lnx-ui::page-header :title="__('Users')" icon="users" color="blue">
-        <x-slot:actions>
-            <x-help-topic slug="lnx.users-invitations" />
-        </x-slot:actions>
-    </x-lnx-ui::page-header>
+<x-root-view
+    :title="__('Users')"
+    icon="users"
+    color="blue"
+>
+    <x-slot:actions>
+        <x-help-topic slug="lnx.users-invitations" />
+    </x-slot:actions>
 
     <div class="grid grid-cols-12 gap-4">
         <x-lnx-ui::stat-card
@@ -130,7 +132,6 @@
 
             <x-slot:actions>
                 <flux:button icon="arrow-down-tray" :href="$this->exportUrl()">{{ __('Export CSV') }}</flux:button>
-                <flux:button :href="route('admin.users.invitations')" wire:navigate>{{ __('Invitations') }}</flux:button>
                 @if (auth()->user()->isRoot())
                     <flux:modal.trigger name="create-user">
                         <flux:button icon="user-plus">{{ __('Create user') }}</flux:button>
@@ -368,4 +369,4 @@
     @if (auth()->user()->isRoot())
         <livewire:users.create-direct />
     @endif
-</section>
+</x-root-view>

@@ -50,10 +50,6 @@ it('restricts the ceiling screen to root', function (): void {
         ->assertOk()
         ->assertSee(__('The deployment ceiling always wins.'))
         ->assertSee(__('If the deployment ceiling is read only, setting draft on a role does not change the effective mode.'));
-
-    $this->actingAs(samCeilingActor())
-        ->get(route('dashboard'))
-        ->assertSee(route('admin.sam.index'));
 });
 
 it('lists every role from the permission table', function (): void {

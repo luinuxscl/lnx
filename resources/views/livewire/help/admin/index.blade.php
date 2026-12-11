@@ -1,16 +1,14 @@
-<section class="w-full space-y-6">
-    <x-lnx-ui::page-header
-        :title="__('Help center')"
-        :subtitle="__('Packages propose the documentation; root decides what is published. Edits, order and visibility are preserved when help:sync runs.')"
-        icon="book-open"
-        color="cyan"
-    >
-        <x-slot:actions>
-            <flux:button icon="arrow-top-right-on-square" :href="route('help.index')" wire:navigate>
-                {{ __('Open help center') }}
-            </flux:button>
-        </x-slot:actions>
-    </x-lnx-ui::page-header>
+<x-root-view
+    :title="__('Help center')"
+    :subtitle="__('Packages propose the documentation; root decides what is published. Edits, order and visibility are preserved when help:sync runs.')"
+    icon="book-open"
+    color="cyan"
+>
+    <x-slot:actions>
+        <flux:button icon="arrow-top-right-on-square" :href="route('help.index')" wire:navigate>
+            {{ __('Open help center') }}
+        </flux:button>
+    </x-slot:actions>
 
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <flux:card class="space-y-1">
@@ -260,4 +258,4 @@
             <flux:button variant="primary" wire:click="save">{{ __('Save') }}</flux:button>
         </div>
     </flux:modal>
-</section>
+</x-root-view>

@@ -1,24 +1,22 @@
-<section class="w-full">
-    <x-lnx-ui::page-header
-        :title="__('Packages')"
-        :subtitle="__('Installed packages and their available updates.')"
-        icon="cube"
-    >
-        <x-slot:actions>
-            <x-help-topic slug="lnx.packages" />
-            <flux:button
-                icon="arrow-path"
-                wire:click="checkForUpdates"
-                wire:loading.attr="disabled"
-                wire:target="checkForUpdates"
-            >
-                {{ __('Check for updates') }}
-            </flux:button>
-        </x-slot:actions>
-    </x-lnx-ui::page-header>
+<x-root-view
+    :title="__('Packages')"
+    :subtitle="__('Installed packages and their available updates.')"
+    icon="cube"
+>
+    <x-slot:actions>
+        <x-help-topic slug="lnx.packages" />
+        <flux:button
+            icon="arrow-path"
+            wire:click="checkForUpdates"
+            wire:loading.attr="disabled"
+            wire:target="checkForUpdates"
+        >
+            {{ __('Check for updates') }}
+        </flux:button>
+    </x-slot:actions>
 
     @if (empty($packages))
-        <div class="mt-6">
+        <div>
             <flux:card class="flex flex-col items-center justify-center py-12 text-center">
                 <flux:icon.cube-transparent class="size-10 text-zinc-400" />
                 <flux:heading level="2" size="lg" class="mt-4">{{ __('No packages are registered yet.') }}</flux:heading>
@@ -28,7 +26,7 @@
             </flux:card>
         </div>
     @else
-        <div class="mt-6 w-full space-y-6">
+        <div class="w-full space-y-6">
             @foreach ($packages as $package)
                 @php
                     $badge = match (true) {
@@ -122,4 +120,4 @@
             @endforeach
         </div>
     @endif
-</section>
+</x-root-view>

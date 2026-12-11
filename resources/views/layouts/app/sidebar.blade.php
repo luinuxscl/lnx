@@ -13,11 +13,18 @@
             @php
                 $navigation = app(\App\Support\Navigation\MenuResolver::class)->resolve(auth()->user());
                 $mainNavigation = array_values(array_filter($navigation, fn ($group) => $group['region'] === 'main'));
+                $modulesNavigation = array_values(array_filter($navigation, fn ($group) => $group['region'] === 'modules'));
                 $bottomNavigation = array_values(array_filter($navigation, fn ($group) => $group['region'] === 'bottom'));
             @endphp
 
             <flux:sidebar.nav>
                 @include('partials.navigation-sidebar', ['groups' => $mainNavigation])
+
+                @if ($modulesNavigation !== [])
+                    <flux:sidebar.group :heading="__('Modules')" data-test="sidebar-modules">
+                        @include('partials.navigation-sidebar', ['groups' => $modulesNavigation])
+                    </flux:sidebar.group>
+                @endif
             </flux:sidebar.nav>
 
             <flux:spacer />

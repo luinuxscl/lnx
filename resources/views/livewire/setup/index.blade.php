@@ -1,10 +1,9 @@
-<section class="w-full">
-    <x-lnx-ui::page-header
-        :title="__('Setup checklist')"
-        :subtitle="__('Verify that the essential site configuration is in place.')"
-        icon="clipboard-document-check"
-        color="emerald"
-    />
+<x-root-view
+    :title="__('Setup checklist')"
+    :subtitle="__('Verify that the essential site configuration is in place.')"
+    icon="clipboard-document-check"
+    color="emerald"
+>
 
     @php
         $identity = $steps['identity'];
@@ -18,7 +17,7 @@
         };
     @endphp
 
-    <div class="mt-6 w-full max-w-3xl space-y-6">
+    <div class="grid w-full gap-6 xl:grid-cols-2 xl:items-start">
         {{-- Step 1: site identity --}}
         <div class="space-y-4 rounded-lg border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900">
             <div class="flex items-start justify-between gap-4">
@@ -48,8 +47,6 @@
                 {{ __('Configure site identity') }}
             </flux:button>
         </div>
-
-        <flux:separator />
 
         {{-- Step 2: test email --}}
         <div class="space-y-4 rounded-lg border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900">
@@ -91,8 +88,6 @@
             </flux:button>
         </div>
 
-        <flux:separator />
-
         {{-- Step 3: storage --}}
         <div class="space-y-4 rounded-lg border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900">
             <div class="flex items-start justify-between gap-4">
@@ -117,8 +112,6 @@
                 {{ __('Re-check storage') }}
             </flux:button>
         </div>
-
-        <flux:separator />
 
         {{-- Step 4: registration mode --}}
         <div class="space-y-4 rounded-lg border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900">
@@ -149,8 +142,6 @@
                 </flux:button>
             </div>
         </div>
-
-        <flux:separator />
 
         {{-- Step 5: AI --}}
         <div class="space-y-4 rounded-lg border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900">
@@ -184,4 +175,4 @@
             </div>
         </div>
     </div>
-</section>
+</x-root-view>

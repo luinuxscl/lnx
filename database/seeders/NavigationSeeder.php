@@ -2,12 +2,14 @@
 
 namespace Database\Seeders;
 
+use App\Actions\ApplyRootMenuLayout;
 use App\Actions\NavigationSync;
 use App\Enums\NavigationAudience;
 use App\Enums\NavigationItemType;
 use App\Enums\NavigationRegion;
 use App\Enums\NavigationSource;
 use App\Models\NavigationMenu;
+use App\Support\Navigation\RootMenuLayout;
 use Illuminate\Database\Seeder;
 
 /**
@@ -21,7 +23,14 @@ use Illuminate\Database\Seeder;
  * configuration; the `bottom` region is ensured idempotently so upgrades from
  * the pre-region layout also get the curated set (retiring the untouched
  * legacy catalog groups that now live inside Developer Mode / Administration).
- * Any route tagged for autopublishing is then reconciled in `main`.
+ * Any route tagged for autopublishing is then reconciled in `main` (or in
+ * `modules` for root).
+ *
+ * Root is different (ADR 0005): the kit curates its `main` and `bottom` through
+ * `RootMenuLayout`, and package routes live in `modules`. A new install gets
+ * that layout directly; an existing one is upgraded only when root never
+ * customized the previous layout, otherwise it is left alone and
+ * `navigation:sync` reports it.
  */
 class NavigationSeeder extends Seeder
 {
@@ -29,6 +38,12 @@ class NavigationSeeder extends Seeder
     {
         foreach (NavigationAudience::cases() as $audience) {
             $menu = NavigationMenu::query()->firstOrCreate(['audience' => $audience]);
+
+            if ($audience === NavigationAudience::Root) {
+                $this->ensureRootLayout($menu);
+
+                continue;
+            }
 
             if ($menu->wasRecentlyCreated) {
                 $this->buildGroups($menu, $this->mainGroups());
@@ -38,6 +53,17 @@ class NavigationSeeder extends Seeder
         }
 
         app(NavigationSync::class)->handle();
+    }
+
+    /**
+     * Install the recommended root layout on a new menu, or upgrade the previous
+     * one when root left it intact. A customized layout is not touched.
+     */
+    private function ensureRootLayout(NavigationMenu $menu): void
+    {
+        if (RootMenuLayout::isLegacyIntact($menu)) {
+            app(ApplyRootMenuLayout::class)->handle($menu);
+        }
     }
 
     /**
@@ -140,26 +166,7 @@ class NavigationSeeder extends Seeder
     private function bottomGroups(NavigationAudience $audience): array
     {
         return match ($audience) {
-            NavigationAudience::Root => [
-                ['label_key' => 'Developer Mode', 'icon' => 'code-bracket', 'items' => [
-                    ['route_name' => 'support.index'],
-                    ['route_name' => 'admin.users.index'],
-                    ['route_name' => 'admin.roles.index'],
-                    ['route_name' => 'admin.activity.index'],
-                    ['route_name' => 'admin.sam.index'],
-                    ['route_name' => 'admin.settings.edit'],
-                    ['route_name' => 'admin.setup.index'],
-                    ['route_name' => 'admin.ai.index'],
-                    ['route_name' => 'admin.navigation.index'],
-                    ['route_name' => 'admin.help.index'],
-                    ['route_name' => 'admin.packages.index'],
-                    ['route_name' => 'admin.packages.lnx-ui'],
-                    ['route_name' => 'help.index'],
-                    ['route_name' => 'knowledge.index'],
-                    ['route_name' => 'documents.index'],
-                    ['route_name' => 'admin.ai.usage', 'label_key' => 'AI usage', 'icon' => 'chart-bar'],
-                ]],
-            ],
+            NavigationAudience::Root => RootMenuLayout::bottomGroups(),
             NavigationAudience::Admin => [
                 ['label_key' => 'Administration', 'icon' => 'cog-6-tooth', 'items' => [
                     ['route_name' => 'admin.users.index'],
@@ -184,7 +191,7 @@ class NavigationSeeder extends Seeder
     private function legacyGroupKeys(NavigationAudience $audience): array
     {
         return match ($audience) {
-            NavigationAudience::Root => ['Administration', 'Packages', 'AI Tools'],
+            NavigationAudience::Root => [],
             NavigationAudience::Admin => ['Administration', 'AI Tools'],
             NavigationAudience::User => ['AI Tools'],
         };

@@ -2,6 +2,8 @@
 
 namespace App\Support\Navigation;
 
+use App\Enums\NavigationAudience;
+use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
 /**
@@ -64,6 +66,13 @@ class Breadcrumbs
         $current = $this->declaredCurrent($declared);
 
         $routeName = Route::current()?->getName();
+
+        $view = $this->rootViewTrail($routeName);
+
+        if ($view !== null) {
+            return $this->normalize($view, $title);
+        }
+
         $section = $this->sectionFor($routeName);
 
         $items = [];
@@ -72,7 +81,7 @@ class Breadcrumbs
             $isSectionRoot = $routeName === $section['route'];
 
             $items[] = [
-                'label' => (string) __($section['label']),
+                'label' => $this->sectionLabel($section, $routeName),
                 'href' => $isSectionRoot ? null : route($section['route']),
             ];
 
@@ -91,13 +100,51 @@ class Breadcrumbs
 
         $currentLabel = $current
             ?? (filled($title) ? (string) __($title) : null)
-            ?? ($section !== null ? (string) __($section['label']) : null);
+            ?? ($section !== null ? $this->sectionLabel($section, $routeName) : null);
 
         if ($currentLabel !== null) {
             $items[] = ['label' => $currentLabel, 'href' => null];
         }
 
         return $this->normalize($items, $title);
+    }
+
+    /**
+     * «View › Tab» for a page that belongs to a merged root view, when the
+     * actor sees its tab bar (the same rule that draws the tabs).
+     *
+     * @return array<int, array{label: string, href: string|null}>|null
+     */
+    private function rootViewTrail(?string $routeName): ?array
+    {
+        $view = app(RootViews::class)->resolve(auth()->user(), $routeName);
+
+        if ($view === null) {
+            return null;
+        }
+
+        $current = collect($view['items'])->firstWhere('current', true);
+
+        return [
+            ['label' => $view['title'], 'href' => $view['items'][0]['href']],
+            ['label' => $current['label'], 'href' => null],
+        ];
+    }
+
+    /**
+     * The section label; root sees the dashboard as the operations center.
+     *
+     * @param  array{label: string, route: string}  $section
+     */
+    private function sectionLabel(array $section, ?string $routeName): string
+    {
+        $user = auth()->user();
+
+        if ($routeName === 'dashboard' && $user instanceof User && NavigationAudience::forUser($user) === NavigationAudience::Root) {
+            return (string) __('Operations center');
+        }
+
+        return (string) __($section['label']);
     }
 
     /**

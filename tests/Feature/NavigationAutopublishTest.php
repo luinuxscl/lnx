@@ -2,6 +2,7 @@
 
 use App\Actions\NavigationSync;
 use App\Enums\NavigationAudience;
+use App\Enums\NavigationRegion;
 use App\Enums\NavigationSource;
 use App\Models\NavigationGroup;
 use App\Models\NavigationItem;
@@ -95,7 +96,7 @@ it('re-enables a catalog item that root has not overridden', function () {
 
 it('hides a catalog item whose route no longer exists', function () {
     $menu = NavigationMenu::factory()->create(['audience' => NavigationAudience::Root]);
-    $group = NavigationGroup::factory()->catalog()->create(['navigation_menu_id' => $menu->id]);
+    $group = NavigationGroup::factory()->catalog()->create(['navigation_menu_id' => $menu->id, 'region' => NavigationRegion::Modules]);
     $item = NavigationItem::factory()->catalog()->create([
         'navigation_group_id' => $group->id,
         'route_name' => 'test.gone',

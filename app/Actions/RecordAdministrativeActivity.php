@@ -8,6 +8,7 @@ use App\Models\HelpEntry;
 use App\Models\HelpGroup;
 use App\Models\NavigationGroup;
 use App\Models\NavigationItem;
+use App\Models\NavigationMenu;
 use App\Models\SamModeCeiling;
 use App\Models\Setting;
 use App\Models\User;
@@ -23,6 +24,7 @@ class RecordAdministrativeActivity
         'setting' => ['site_title', 'site_tagline', 'meta_description', 'admin_email', 'footer_text', 'analytics_id', 'maintenance_mode', 'registration_mode', 'home_enabled', 'maintenance_message', 'logo_path', 'logo_dark_path', 'favicon_path', 'apple_touch_icon_path', 'sam_max_mode', 'sam_max_proposals_per_turn', 'sam_max_writes_per_hour'],
         'navigation_group' => ['audience', 'label_key', 'label_es', 'label_en', 'icon', 'position', 'enabled'],
         'navigation_item' => ['audience', 'type', 'route_name', 'url', 'label_key', 'label_es', 'label_en', 'icon', 'position'],
+        'navigation_menu' => ['audience'],
         'help_entry' => ['source', 'slug', 'type', 'title_key', 'summary_key', 'body_key', 'title_es', 'title_en', 'summary_es', 'summary_en', 'body_es', 'body_en', 'roles', 'position', 'route_name', 'enabled', 'overridden'],
         'help_group' => ['source', 'group_key', 'position', 'enabled', 'overridden'],
         'sam_mode_ceiling' => ['role', 'mode'],
@@ -41,6 +43,7 @@ class RecordAdministrativeActivity
             $resource instanceof Setting => 'setting',
             $resource instanceof NavigationGroup => 'navigation_group',
             $resource instanceof NavigationItem => 'navigation_item',
+            $resource instanceof NavigationMenu => 'navigation_menu',
             $resource instanceof HelpEntry => 'help_entry',
             $resource instanceof HelpGroup => 'help_group',
             $resource instanceof SamModeCeiling => 'sam_mode_ceiling',
