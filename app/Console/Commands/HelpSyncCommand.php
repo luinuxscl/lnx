@@ -28,6 +28,10 @@ class HelpSyncCommand extends Command
     {
         $summary = $sync->handle();
 
+        foreach ($sync->warnings() as $warning) {
+            $this->warn($warning);
+        }
+
         $this->info(sprintf(
             'Help: %d created, %d updated, %d hidden.',
             $summary['created'],

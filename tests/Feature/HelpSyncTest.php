@@ -2,9 +2,12 @@
 
 use App\Actions\HelpSync;
 use App\Enums\AdministrativeAction;
+use App\Enums\Role;
 use App\Models\AdministrativeActivity;
 use App\Models\HelpEntry;
 use App\Models\HelpGroup;
+use App\Models\User;
+use App\Support\Help\HelpCatalog;
 use App\Support\Help\HelpRegistry;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Support\Facades\Artisan;
@@ -124,4 +127,36 @@ it('runs help:sync twice without duplicating anything', function () {
 
     expect($output)->toContain('0 created, 0 updated, 0 hidden')
         ->and(HelpEntry::query()->count())->toBe(count(app(HelpRegistry::class)->declared()));
+});
+
+it('keeps deprecated roles visible to admin and warns with the entry slug while not warning for root', function () {
+    $admin = User::factory()->create();
+    $admin->assignRole(Role::Admin);
+
+    $catalog = app(HelpCatalog::class);
+    expect($catalog->find('demo.users', $admin))->not->toBeNull();
+
+    $this->artisan('help:sync')
+        ->expectsOutputToContain('demo.users')
+        ->doesntExpectOutputToContain('lnx.setup')
+        ->assertSuccessful();
+});
+
+it('warns when an entry declares an undeclared permission', function () {
+    app(HelpRegistry::class)->register('demo_perm', [
+        'demo_perm.guide' => [
+            'type' => 'article',
+            'group' => 'help.test.groups.getting_started',
+            'title' => 'help.test.getting_started.title',
+            'summary' => 'help.test.getting_started.summary',
+            'body' => 'help.test.getting_started.body',
+            'permissions' => 'demo_perm.undeclared_permission',
+            'order' => 1,
+        ],
+    ]);
+
+    $this->artisan('help:sync')
+        ->expectsOutputToContain('demo_perm.guide')
+        ->expectsOutputToContain('demo_perm.undeclared_permission')
+        ->assertSuccessful();
 });

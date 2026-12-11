@@ -1,10 +1,12 @@
 <?php
 
+use App\Ai\Tools\ProductHelpSearchTool;
 use App\Enums\Role;
 use App\Livewire\Help\Index;
 use App\Models\User;
 use Database\Seeders\NavigationSeeder;
 use Database\Seeders\RolePermissionSeeder;
+use Laravel\Ai\Tools\Request;
 use Livewire\Livewire;
 use Tests\Fixtures\Help\HelpTestServiceProvider;
 
@@ -147,3 +149,52 @@ it('exposes the help entry in the bottom menu for every audience', function (?Ro
     'admin' => [Role::Admin],
     'user' => [null],
 ]);
+
+it('shows lnx.users-invitations to a custom role with lnx.invite_users and hides it without that permission', function () {
+    $withInviteRole = Spatie\Permission\Models\Role::create([
+        'name' => 'recruiter',
+        'guard_name' => 'web',
+        'is_system' => false,
+    ]);
+    $withInviteRole->givePermissionTo('lnx.invite_users');
+
+    $withoutInviteRole = Spatie\Permission\Models\Role::create([
+        'name' => 'viewer',
+        'guard_name' => 'web',
+        'is_system' => false,
+    ]);
+    $withoutInviteRole->givePermissionTo('lnx.view_users');
+
+    $allowed = User::factory()->create();
+    $allowed->assignRole($withInviteRole);
+
+    $denied = User::factory()->create();
+    $denied->assignRole($withoutInviteRole);
+
+    $expectedTitle = __('help.guides.users_invitations.title');
+
+    $this->actingAs($allowed)->get(route('help.index'))
+        ->assertOk()
+        ->assertSee($expectedTitle);
+
+    $this->actingAs($allowed)->get(route('help.index', ['topic' => 'lnx.users-invitations']))
+        ->assertOk()
+        ->assertSee($expectedTitle);
+
+    $this->actingAs($denied)->get(route('help.index'))
+        ->assertOk()
+        ->assertDontSee($expectedTitle);
+
+    $this->actingAs($denied)->get(route('help.index', ['topic' => 'lnx.users-invitations']))
+        ->assertNotFound();
+
+    $tool = new ProductHelpSearchTool;
+
+    $this->actingAs($allowed);
+    $allowedOutput = (string) $tool->handle(new Request(['query' => $expectedTitle]));
+    expect($allowedOutput)->toContain('topic=lnx.users-invitations');
+
+    $this->actingAs($denied);
+    $deniedOutput = (string) $tool->handle(new Request(['query' => $expectedTitle]));
+    expect($deniedOutput)->not->toContain('topic=lnx.users-invitations');
+});

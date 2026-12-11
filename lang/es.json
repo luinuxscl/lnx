@@ -1164,5 +1164,6 @@
     "Manage knowledge": "Gestionar conocimiento",
     "Manage users": "Gestionar usuarios",
     "Set the system prompt and model for AI chat conversations.": "Definir el prompt del sistema y el modelo para conversaciones del chat de IA.",
-    "View the users list, export it, and see the dashboard users widget.": "Ver el listado de usuarios, exportarlo y ver el widget de usuarios en el panel."
+    "View the users list, export it, and see the dashboard users widget.": "Ver el listado de usuarios, exportarlo y ver el widget de usuarios en el panel.",
+    "An account sees the entry if it holds at least one selected permission or role; leave all unchecked to make it visible to every authenticated account.": "Una cuenta ve la entrada si tiene al menos un permiso o rol seleccionado; deja todo desmarcado para que sea visible para cualquier cuenta autenticada."
 }

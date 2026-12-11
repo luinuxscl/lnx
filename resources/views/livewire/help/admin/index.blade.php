@@ -216,6 +216,38 @@
             </div>
         </div>
 
+        <div class="space-y-3">
+            <flux:heading size="sm">{{ __('Permissions') }}</flux:heading>
+            @error('permissions')
+                <flux:callout variant="danger">{{ $message }}</flux:callout>
+            @enderror
+            @error('permissions.*')
+                <flux:callout variant="danger">{{ $message }}</flux:callout>
+            @enderror
+
+            @forelse ($permissionGroups as $permissionGroup)
+                <div wire:key="help-perm-group-{{ $permissionGroup['group'] }}" class="space-y-2 rounded-lg border border-zinc-200 p-4 dark:border-zinc-700">
+                    <flux:heading size="sm">{{ $permissionGroup['label'] }}</flux:heading>
+                    <div class="grid gap-3 sm:grid-cols-2">
+                        @foreach ($permissionGroup['permissions'] as $permission)
+                            <label wire:key="help-perm-{{ $permission['name'] }}" class="flex items-start gap-2 text-sm">
+                                <flux:checkbox wire:model="permissions" value="{{ $permission['name'] }}" />
+                                <span class="min-w-0">
+                                    <span class="block font-medium text-zinc-900 dark:text-white">{{ __($permission['label']) }}</span>
+                                    @if ($permission['description'] !== null)
+                                        <span class="block text-xs text-zinc-500 dark:text-zinc-400">{{ __($permission['description']) }}</span>
+                                    @endif
+                                </span>
+                            </label>
+                        @endforeach
+                    </div>
+                </div>
+            @empty
+                <flux:text class="text-xs">{{ __('No permissions have been declared by installed modules.') }}</flux:text>
+            @endforelse
+            <flux:text class="text-xs">{{ __('An account sees the entry if it holds at least one selected permission or role; leave all unchecked to make it visible to every authenticated account.') }}</flux:text>
+        </div>
+
         <flux:checkbox.group wire:model="roles" :label="__('Visible to')">
             @foreach ($roleOptions as $role)
                 <flux:checkbox :value="$role->value" :label="__($role->label())" />

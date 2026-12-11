@@ -23,6 +23,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $body_es
  * @property string|null $body_en
  * @property array<int, string>|null $roles
+ * @property array<int, string>|null $permissions
  * @property int $position
  * @property string|null $route_name
  * @property bool $enabled
@@ -34,7 +35,7 @@ use Illuminate\Support\Carbon;
     'help_group_id', 'source', 'slug', 'type',
     'title_key', 'summary_key', 'body_key',
     'title_es', 'title_en', 'summary_es', 'summary_en', 'body_es', 'body_en',
-    'roles', 'position', 'route_name', 'enabled', 'overridden',
+    'roles', 'permissions', 'position', 'route_name', 'enabled', 'overridden',
 ])]
 class HelpEntry extends Model
 {
@@ -44,6 +45,7 @@ class HelpEntry extends Model
     {
         return [
             'roles' => 'array',
+            'permissions' => 'array',
             'position' => 'integer',
             'enabled' => 'boolean',
             'overridden' => 'boolean',
@@ -124,5 +126,13 @@ class HelpEntry extends Model
     public function roleList(): array
     {
         return array_values(array_map('strval', $this->roles ?? []));
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    public function permissionList(): array
+    {
+        return array_values(array_map('strval', $this->permissions ?? []));
     }
 }
