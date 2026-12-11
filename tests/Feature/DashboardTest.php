@@ -118,41 +118,29 @@ test('admin does not see root-exclusive tool cards', function () {
         ->assertSee('Usuarios totales');
 });
 
-test('root sees the administration and app tools instead of metric summaries', function () {
+test('root sees the operations center instead of the access widgets', function () {
     $root = dashboardUser(Role::Root);
 
-    $response = $this->actingAs($root)->get(route('dashboard'));
-
-    $response->assertOk()
-        ->assertSee('Accesos')
-        ->assertSee('Herramientas de root')
-        ->assertSee('Revisa y responde las solicitudes de soporte de todos los usuarios.')
-        ->assertSee('Gestiona cuentas, roles e invitaciones.')
-        ->assertSee('Audita los cambios administrativos en toda la aplicación.')
-        ->assertSee('Configura la identidad, la marca y las opciones del sitio.')
-        ->assertSee('Verifica que la instalación esté configurada por completo.')
-        ->assertSee('Revisa el estado y la configuración del proveedor de IA.')
-        ->assertSee('Consulta tu propia base de conocimiento con respuestas citadas.')
-        ->assertSee('Extrae datos estructurados de documentos.')
-        ->assertSee('Tu cuenta')
+    $this->actingAs($root)->get(route('dashboard'))
+        ->assertOk()
+        ->assertSee('Centro de operación')
+        ->assertSee('Salud del sistema')
+        ->assertDontSee('Herramientas de root')
         ->assertDontSee('Usuarios totales')
-        ->assertDontSee('Invitaciones pendientes');
+        ->assertDontSee('Tu cuenta');
 
     $component = Livewire::actingAs($root)->test(Dashboard::class);
-    $ids = dashboardWidgetIds($component);
 
-    expect($ids)->toContain('lnx.root_tools', 'lnx.account')
-        ->and($ids)->not->toContain('lnx.users');
+    expect(dashboardWidgetIds($component))->toBe([]);
 });
 
-test('removing the root role between Livewire requests hides the root tool cards', function () {
+test('removing the root role between Livewire requests drops the operations center', function () {
     $root = dashboardUser(Role::Root);
-    $component = Livewire::actingAs($root)->test(Dashboard::class)->assertSee('Herramientas de root');
+    $component = Livewire::actingAs($root)->test(Dashboard::class)->assertSee('Salud del sistema');
 
     $root->removeRole(Role::Root->value);
 
     $component->call('$refresh')
-        ->assertDontSee('Herramientas de root')
-        ->assertDontSee('Revisa y responde las solicitudes de soporte de todos los usuarios.')
+        ->assertDontSee('Salud del sistema')
         ->assertSee('Tu cuenta');
 });

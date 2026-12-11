@@ -2,6 +2,7 @@
 
 namespace App\Support\Dashboard;
 
+use App\Models\User;
 use InvalidArgumentException;
 
 /**
@@ -88,6 +89,40 @@ class DashboardRegistry
                 $widgets[] = $widget;
             }
         }
+
+        return $widgets;
+    }
+
+    /**
+     * Visible widgets of one section for an actor, resolved and sorted.
+     *
+     * The visibility check runs before `resolve()`, so a widget the actor
+     * cannot see never executes its query.
+     *
+     * @return list<array{widget: DashboardWidget, data: WidgetData}>
+     */
+    public function resolvedFor(User $actor, DashboardSection $section): array
+    {
+        $widgets = [];
+
+        foreach ($this->all() as $widget) {
+            if ($widget->section() !== $section || ! $widget->visible($actor)) {
+                continue;
+            }
+
+            $data = $widget->resolve($actor);
+
+            if ($data === null) {
+                continue;
+            }
+
+            $widgets[] = ['widget' => $widget, 'data' => $data];
+        }
+
+        usort($widgets, static function (array $left, array $right): int {
+            return [$left['widget']->order(), $left['widget']->id()]
+                <=> [$right['widget']->order(), $right['widget']->id()];
+        });
 
         return $widgets;
     }
