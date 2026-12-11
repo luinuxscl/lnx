@@ -3313,16 +3313,16 @@
         },
         {
             "name": "luinuxscl/lnx-ui",
-            "version": "v1.42.0",
+            "version": "v1.42.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/luinuxscl/lnx-ui.git",
-                "reference": "ffd31d2653da8f99c250f93325834f4a8af243e4"
+                "reference": "2488efd1fd4d72ee7f6ef61369dd3780881dde3a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/luinuxscl/lnx-ui/zipball/ffd31d2653da8f99c250f93325834f4a8af243e4",
-                "reference": "ffd31d2653da8f99c250f93325834f4a8af243e4",
+                "url": "https://api.github.com/repos/luinuxscl/lnx-ui/zipball/2488efd1fd4d72ee7f6ef61369dd3780881dde3a",
+                "reference": "2488efd1fd4d72ee7f6ef61369dd3780881dde3a",
                 "shasum": ""
             },
             "require": {
@@ -3375,10 +3375,10 @@
                 "ui"
             ],
             "support": {
-                "source": "https://github.com/luinuxscl/lnx-ui/tree/v1.42.0",
+                "source": "https://github.com/luinuxscl/lnx-ui/tree/v1.42.1",
                 "issues": "https://github.com/luinuxscl/lnx-ui/issues"
             },
-            "time": "2026-12-11T06:04:15+00:00"
+            "time": "2026-12-11T17:09:51+00:00"
         },
         {
             "name": "luinuxscl/lnx-webhooks",
