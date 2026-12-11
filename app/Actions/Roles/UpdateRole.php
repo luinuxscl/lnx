@@ -4,11 +4,11 @@ namespace App\Actions\Roles;
 
 use App\Actions\RecordAdministrativeActivity;
 use App\Enums\AdministrativeAction;
-use App\Enums\Role as RoleEnum;
 use App\Enums\RoleTemplateState;
 use App\Models\User;
 use App\Support\Permissions\PermissionRegistry;
 use App\Support\Permissions\RoleTemplateRegistry;
+use App\Support\Roles\RoleManagementPolicy;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Spatie\Permission\Models\Role;
@@ -23,8 +23,7 @@ class UpdateRole
      */
     public function handle(User $actor, Role $role, string $label, ?string $description = null, array $permissions = []): Role
     {
-        abort_unless($actor->isRoot(), 403);
-        abort_if((bool) $role->getAttribute('is_system') || RoleEnum::tryFrom($role->name) !== null, 403);
+        abort_unless(app(RoleManagementPolicy::class)->canTouch($actor, $role), 403);
 
         $template = $role->getAttribute('template');
         $isTemplate = is_string($template) && $template !== '';
@@ -40,6 +39,13 @@ class UpdateRole
         }
 
         $normalizedPermissions = $this->validatePermissions($permissions);
+
+        if (! app(RoleManagementPolicy::class)->withinActor($actor, $normalizedPermissions)) {
+            throw ValidationException::withMessages([
+                'permissions' => __('You can only grant permissions you hold.'),
+            ]);
+        }
+
         $cleanDescription = $description !== null && trim($description) !== '' ? trim($description) : null;
 
         return DB::transaction(function () use ($actor, $role, $isTemplate, $template, $label, $cleanDescription, $normalizedPermissions): Role {

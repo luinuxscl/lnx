@@ -190,14 +190,20 @@ it('restores both retired and edited templates via RestoreRoleTemplate', functio
         ->and(AdministrativeActivity::query()->where('action', AdministrativeAction::RoleRestored)->count())->toBe(2);
 });
 
-it('forbids non-root users from calling RestoreRoleTemplate', function () {
+it('restores a template only for a user who may manage roles', function () {
     app(SyncPermissions::class)->handle();
 
+    $plain = User::factory()->create();
+
+    expect(fn () => app(RestoreRoleTemplate::class)->handle($plain, 'demo.seller'))
+        ->toThrow(HttpException::class);
+
+    // Admin receives every declared permission, so it may restore.
     $admin = User::factory()->create();
     $admin->assignRole(RoleEnum::Admin->value);
 
-    expect(fn () => app(RestoreRoleTemplate::class)->handle($admin, 'demo.seller'))
-        ->toThrow(HttpException::class);
+    $restored = app(RestoreRoleTemplate::class)->handle($admin, 'demo.seller');
+    expect($restored->getAttribute('template_state'))->toBe(RoleTemplateState::Auto->value);
 });
 
 it('skips undeclared permissions in a template and reports them in templates_unknown_permissions', function () {

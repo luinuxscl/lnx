@@ -4,9 +4,9 @@ namespace App\Actions\Roles;
 
 use App\Actions\RecordAdministrativeActivity;
 use App\Enums\AdministrativeAction;
-use App\Enums\Role as RoleEnum;
 use App\Models\SamModeCeiling;
 use App\Models\User;
+use App\Support\Roles\RoleManagementPolicy;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Spatie\Permission\Models\Role;
@@ -19,8 +19,7 @@ class DeleteRole
      */
     public function handle(User $actor, Role $role): void
     {
-        abort_unless($actor->isRoot(), 403);
-        abort_if((bool) $role->getAttribute('is_system') || RoleEnum::tryFrom($role->name) !== null, 403);
+        abort_unless(app(RoleManagementPolicy::class)->canTouch($actor, $role), 403);
 
         if ($role->users()->exists()) {
             throw ValidationException::withMessages([

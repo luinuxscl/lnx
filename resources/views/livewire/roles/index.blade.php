@@ -51,7 +51,7 @@
                         <flux:button size="sm" variant="ghost" icon="eye" wire:click="openInspect({{ $role['id'] }})">
                             {{ __('View permissions') }}
                         </flux:button>
-                    @else
+                    @elseif ($role['can_touch'])
                         @if ($role['is_template'] && $role['template_state'] === 'edited')
                             <flux:button size="sm" variant="ghost" icon="arrow-path" wire:click="restoreTemplate('{{ $role['template'] }}')">
                                 {{ __('Restore') }}
@@ -95,9 +95,11 @@
                         </div>
 
                         <div class="flex shrink-0 items-center gap-2">
-                            <flux:button size="sm" variant="ghost" icon="arrow-path" wire:click="restoreTemplate('{{ $retired['template'] }}')">
-                                {{ __('Restore') }}
-                            </flux:button>
+                            @if ($retired['can_restore'])
+                                <flux:button size="sm" variant="ghost" icon="arrow-path" wire:click="restoreTemplate('{{ $retired['template'] }}')">
+                                    {{ __('Restore') }}
+                                </flux:button>
+                            @endif
                         </div>
                     </div>
                 @endforeach
@@ -132,7 +134,11 @@
                         <div class="grid gap-3 sm:grid-cols-2">
                             @foreach ($group['permissions'] as $permission)
                                 <label wire:key="perm-{{ $permission['name'] }}" class="flex items-start gap-2 text-sm">
-                                    <flux:checkbox wire:model="selectedPermissions" value="{{ $permission['name'] }}" />
+                                    <flux:checkbox
+                                        wire:model="selectedPermissions"
+                                        value="{{ $permission['name'] }}"
+                                        :disabled="$actorPermissions !== null && ! in_array($permission['name'], $actorPermissions)"
+                                    />
                                     <span class="min-w-0">
                                         <span class="block font-medium text-zinc-900 dark:text-white">{{ __($permission['label']) }}</span>
                                         @if ($permission['description'] !== null)

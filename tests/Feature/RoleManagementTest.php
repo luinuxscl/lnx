@@ -94,7 +94,7 @@ it('allows root to manage custom roles via the Livewire component', function () 
         ->and($role->permissions->pluck('name')->all())->toBe(['crm.view_contact']);
 });
 
-it('forbids admin from accessing /admin/roles or invoking role actions', function () {
+it('allows admin, which holds lnx.manage_roles, to manage custom roles but not system roles', function () {
     $root = User::factory()->create();
     $root->assignRole(RoleEnum::Root->value);
 
@@ -103,21 +103,33 @@ it('forbids admin from accessing /admin/roles or invoking role actions', functio
 
     $custom = app(CreateRole::class)->handle($root, 'Ventas', null, ['crm.view_contact']);
 
+    // Admin receives every declared permission via permissions:sync, so it passes
+    // the route middleware and may manage custom roles within its own permissions.
     $this->actingAs($admin)
         ->get(route('admin.roles.index'))
-        ->assertForbidden();
+        ->assertOk();
 
     Livewire::actingAs($admin)
         ->test(RolesIndex::class)
-        ->assertForbidden();
+        ->assertOk()
+        ->assertSee('Ventas');
 
-    expect(fn () => app(CreateRole::class)->handle($admin, 'Otro', null, []))
+    $granted = app(CreateRole::class)->handle($admin, 'Otro', null, ['crm.view_contact']);
+    expect($granted->permissions->pluck('name')->all())->toBe(['crm.view_contact']);
+
+    app(UpdateRole::class)->handle($admin, $custom, 'Ventas 2', null, ['crm.view_contact']);
+    expect($custom->refresh()->label)->toBe('Ventas 2');
+
+    app(DeleteRole::class)->handle($admin, $granted);
+    expect(Role::query()->where('name', 'otro')->exists())->toBeFalse();
+
+    $rootRole = Role::findByName(RoleEnum::Root->value);
+    $adminRole = Role::findByName(RoleEnum::Admin->value);
+
+    expect(fn () => app(UpdateRole::class)->handle($admin, $rootRole, 'Root 2', null, []))
         ->toThrow(HttpException::class);
 
-    expect(fn () => app(UpdateRole::class)->handle($admin, $custom, 'Ventas 2', null, []))
-        ->toThrow(HttpException::class);
-
-    expect(fn () => app(DeleteRole::class)->handle($admin, $custom))
+    expect(fn () => app(DeleteRole::class)->handle($admin, $adminRole))
         ->toThrow(HttpException::class);
 });
 

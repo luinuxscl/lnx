@@ -116,15 +116,16 @@ Route::livewire('admin/sam', SamIndex::class)
     ]);
 
 Route::livewire('admin/roles', RolesIndex::class)
-    ->middleware(['auth', 'role:'.Role::Root->value])
+    ->middleware(['auth', 'can:lnx.manage_roles'])
     ->name('admin.roles.index')
     ->menu([
         'label' => 'Roles',
         'icon' => 'shield-check',
         'group' => 'Administration',
         'group_icon' => 'cog-6-tooth',
-        'audiences' => ['root'],
-        'roles' => ['root'],
+        'audiences' => ['root', 'admin', 'user'],
+        'can' => 'lnx.manage_roles',
+        'auto' => true,
     ]);
 
 Route::livewire('admin/setup', SetupIndex::class)

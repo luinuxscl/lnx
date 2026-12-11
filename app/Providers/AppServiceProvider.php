@@ -125,6 +125,11 @@ class AppServiceProvider extends ServiceProvider
                 'description' => 'Set the system prompt and model for AI chat conversations.',
                 'group' => 'Administration',
             ],
+            'lnx.manage_roles' => [
+                'label' => 'Manage roles',
+                'description' => 'Create, edit, delete, and restore roles using only permissions you hold.',
+                'group' => 'Administration',
+            ],
         ]);
     }
 
