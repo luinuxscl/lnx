@@ -12,29 +12,27 @@
     $isBottom = $region === \App\Enums\NavigationRegion::Bottom;
 @endphp
 
-<section class="w-full space-y-6">
-    <x-lnx-ui::page-header
-        :title="__('Navigation')"
-        :subtitle="__('Configure the sidebar for each audience. Package routes are offered by their labels; root decides what is shown and in what order.')"
-        icon="bars-3"
-        color="violet"
-    >
-        <x-slot:actions>
-            @if ($isRoot)
-                <flux:modal.trigger name="restore-recommended-menu">
-                    <flux:button variant="ghost" icon="arrow-path">
-                        {{ __('Restore recommended menu') }}
-                    </flux:button>
-                </flux:modal.trigger>
-            @endif
-
-            @unless ($isBottom)
-                <flux:button variant="primary" icon="plus" wire:click="openGroupCreator">
-                    {{ __('Add group') }}
+<x-root-view
+    :title="__('Navigation')"
+    :subtitle="__('Configure the sidebar for each audience. Package routes are offered by their labels; root decides what is shown and in what order.')"
+    icon="bars-3"
+    color="violet"
+>
+    <x-slot:actions>
+        @if ($isRoot)
+            <flux:modal.trigger name="restore-recommended-menu">
+                <flux:button variant="ghost" icon="arrow-path">
+                    {{ __('Restore recommended menu') }}
                 </flux:button>
-            @endunless
-        </x-slot:actions>
-    </x-lnx-ui::page-header>
+            </flux:modal.trigger>
+        @endif
+
+        @unless ($isBottom)
+            <flux:button variant="primary" icon="plus" wire:click="openGroupCreator">
+                {{ __('Add group') }}
+            </flux:button>
+        @endunless
+    </x-slot:actions>
 
     <div class="flex flex-wrap items-end gap-4">
         <div class="max-w-xs">
@@ -306,4 +304,4 @@
             <flux:button variant="primary" wire:click="saveItem">{{ __('Save') }}</flux:button>
         </div>
     </flux:modal>
-</section>
+</x-root-view>

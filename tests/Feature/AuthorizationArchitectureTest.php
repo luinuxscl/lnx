@@ -12,6 +12,8 @@ it('does not use hasRole or hasAnyRole outside the allowed authorization boundar
         'app/Support/DemoUsers.php',
         // Tag 'roles' del menú: reservado a la consola de root.
         'app/Support/Navigation/MenuResolver.php',
+        // Espeja el middleware `role:` de la ruta para decidir qué pestañas ve el actor.
+        'app/Support/Navigation/RootViews.php',
     ];
 
     $allowedPrefixes = [

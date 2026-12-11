@@ -39,7 +39,7 @@ class MenuResolver
             $items = [];
 
             foreach ($group['items'] as $item) {
-                $resolved = $this->resolveItem($item, $user);
+                $resolved = $this->resolveItem($item, $user, $audience);
 
                 if ($resolved !== null) {
                     $items[] = $resolved;
@@ -174,7 +174,7 @@ class MenuResolver
      * @param  array<string, mixed>  $item
      * @return array{label: string, icon: ?string, href: ?string, current: bool, external: bool}|null
      */
-    private function resolveItem(array $item, User $user): ?array
+    private function resolveItem(array $item, User $user, NavigationAudience $audience): ?array
     {
         if (($item['type'] ?? null) === NavigationItemType::Link->value) {
             $label = $this->resolveLabel($item);
@@ -239,9 +239,23 @@ class MenuResolver
             'label' => $label,
             'icon' => NavigationIcon::safeOrNull($icon, 'link'),
             'href' => route($routeName),
-            'current' => request()->routeIs($match),
+            'current' => request()->routeIs($match) || $this->isRootViewSibling($audience, $routeName),
             'external' => false,
         ];
+    }
+
+    /**
+     * Whether the current page is another tab of the merged view this root
+     * item opens, so the item stays active on every tab (ADR 0005). Only the
+     * root menu merges views; admin and user items keep their own matching.
+     */
+    private function isRootViewSibling(NavigationAudience $audience, string $routeName): bool
+    {
+        if ($audience !== NavigationAudience::Root) {
+            return false;
+        }
+
+        return in_array($routeName, RootViews::siblings(request()->route()?->getName()), true);
     }
 
     /**

@@ -1,14 +1,12 @@
-<section class="w-full space-y-6">
-    <x-lnx-ui::page-header
-        :title="__('Administrative activity')"
-        :subtitle="__('Administrative changes are recorded from the installation of this feature.')"
-        icon="clock"
-        color="violet"
-   >
-        <x-slot:actions>
-            <x-help-topic slug="lnx.activity" />
-        </x-slot:actions>
-    </x-lnx-ui::page-header>
+<x-root-view
+    :title="__('Administrative activity')"
+    :subtitle="__('Administrative changes are recorded from the installation of this feature.')"
+    icon="clock"
+    color="violet"
+>
+    <x-slot:actions>
+        <x-help-topic slug="lnx.activity" />
+    </x-slot:actions>
 
     <x-lnx-ui::filter-bar>
         {{-- Texto libre (actor): no cabe en un chip-select, se queda inline (crm#16). --}}
@@ -117,4 +115,4 @@
         @endforelse
     </div>
     {{ $activities->links() }}
-</section>
+</x-root-view>

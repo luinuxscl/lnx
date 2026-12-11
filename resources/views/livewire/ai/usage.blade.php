@@ -1,10 +1,9 @@
-<section class="w-full space-y-6">
-    <x-lnx-ui::page-header
-        :title="__('AI consumption')"
-        :subtitle="__('Requests, tokens and cost recorded by the shared AI controls.')"
-        icon="chart-bar"
-        color="violet"
-    />
+<x-root-view
+    :title="__('AI consumption')"
+    :subtitle="__('Requests, tokens and cost recorded by the shared AI controls.')"
+    icon="chart-bar"
+    color="violet"
+>
 
     @if ($summary !== null)
         <div class="space-y-3 py-4 sm:py-6">
@@ -247,4 +246,4 @@
             @endforelse
         </flux:table.rows>
     </x-lnx-ui::data-table-inline>
-</section>
+</x-root-view>

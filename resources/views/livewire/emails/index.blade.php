@@ -1,12 +1,11 @@
-<section class="w-full">
-    <x-lnx-ui::page-header
-        :title="__('Sent emails')"
-        :subtitle="__('Review the emails the application has sent to users.')"
-        icon="envelope"
-        color="blue"
-    />
+<x-root-view
+    :title="__('Sent emails')"
+    :subtitle="__('Review the emails the application has sent to users.')"
+    icon="envelope"
+    color="blue"
+>
 
-    <x-lnx-ui::filter-bar class="mt-6">
+    <x-lnx-ui::filter-bar>
         <x-lnx-ui::filter-control width="w-64">
             <flux:input
                 size="sm"
@@ -45,7 +44,7 @@
     </x-lnx-ui::filter-bar>
 
     {{-- These are outbound messages: the mail pieces' «sender» always maps to the recipient of the send. --}}
-    <div class="mt-6 grid grid-cols-12 gap-4">
+    <div class="grid grid-cols-12 gap-4">
         {{-- Email list --}}
         <div class="col-span-12 lg:col-span-5">
             <flux:card class="flex h-full flex-col gap-0 p-0">
@@ -143,4 +142,4 @@
             @endif
         </div>
     </div>
-</section>
+</x-root-view>
