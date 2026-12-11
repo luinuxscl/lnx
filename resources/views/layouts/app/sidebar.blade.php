@@ -37,6 +37,8 @@
 
             <flux:spacer />
 
+            <x-dev-credentials-pill />
+
             <flux:button
                 variant="ghost"
                 size="sm"
@@ -49,18 +51,6 @@
                 :aria-label="__('Help')"
                 :title="__('Help')"
             />
-            @if (auth()->user()->isRoot())
-                <flux:button
-                    variant="ghost"
-                    size="sm"
-                    square
-                    icon="envelope"
-                    :href="route('admin.emails.index')"
-                    wire:navigate
-                    :aria-label="__('Sent emails')"
-                    :title="__('Sent emails')"
-                />
-            @endif
             <livewire:notifications.bell />
 
             <flux:button

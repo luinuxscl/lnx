@@ -641,7 +641,7 @@ $this->app->make(DashboardRegistry::class)->register('crm', [
 | Método | Regla |
 | --- | --- |
 | `id()` | Único y prefijado con el `source`: `crm.contacts` |
-| `section()` | `Sam`, `Stats` o `Access`; son fijas |
+| `section()` | `Sam`, `Stats` o `Access`; son fijas. `Operations` aporta widgets al Centro de operación de root (el dashboard de root no pinta las otras tres) |
 | `type()` | `Stat`, `Stats`, `Series`, `List`, `Approvals`, `Action`, `Timeline` o `Text` |
 | `title()` / `description()` | Textos ya traducidos por el paquete |
 | `permission()` | Ability simple, o `null` |

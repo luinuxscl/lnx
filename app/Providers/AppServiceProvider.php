@@ -16,7 +16,6 @@ use App\Support\AppVersion;
 use App\Support\Dashboard\DashboardHomeRegistry;
 use App\Support\Dashboard\DashboardRegistry;
 use App\Support\Dashboard\Widgets\AccountWidget;
-use App\Support\Dashboard\Widgets\RootToolsWidget;
 use App\Support\Dashboard\Widgets\UsersWidget;
 use App\Support\DevRootCredentials;
 use App\Support\Help\HelpRegistry;
@@ -70,7 +69,6 @@ class AppServiceProvider extends ServiceProvider
         $this->app->make(DashboardRegistry::class)->register('lnx', [
             AccountWidget::class,
             UsersWidget::class,
-            RootToolsWidget::class,
         ]);
 
         $this->app->make(IdentitySeederRegistry::class)

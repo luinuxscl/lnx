@@ -1,5 +1,7 @@
 <section class="w-full space-y-6">
-    @if ($home === null)
+    @if ($operations)
+        <livewire:dashboard.operations />
+    @elseif ($home === null)
         <x-lnx-ui::page-header
             :title="__('Welcome, :name', ['name' => $name])"
             :subtitle="__('Your work, your agent and your data in one place.')"
