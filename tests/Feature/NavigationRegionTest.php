@@ -40,7 +40,7 @@ it('splits the root sidebar into the curated main and bottom regions', function 
     $main = $groups->where('region', NavigationRegion::Main->value)->values();
     $bottom = $groups->where('region', NavigationRegion::Bottom->value)->values();
 
-    expect($main->pluck('label')->all())->toBe([null, 'Access control', 'Platform', 'AI tools', 'Development'])
+    expect($main->pluck('label')->all())->toBe([null, 'Access', 'Platform', 'AI tools', 'Development'])
         ->and(collect($main->first()['items'])->pluck('label')->all())->toBe(['Operations center'])
         ->and($main->every(fn (array $group): bool => $group['expandable'] === false))->toBeTrue()
         ->and($groups->where('region', NavigationRegion::Modules->value)->every(fn (array $group): bool => $group['expandable']))->toBeTrue();

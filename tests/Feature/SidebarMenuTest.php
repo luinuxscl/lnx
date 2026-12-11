@@ -49,7 +49,7 @@ it('paints the curated root menu with fixed headings and hides repository and do
         ->assertSee('Soporte')
         ->assertSee(route('admin.settings.edit'))
         ->assertSee(route('admin.ai.index'))
-        ->assertSeeInOrder(['Centro de operación', 'Accesos', 'Personas y acceso', 'Plataforma', 'Configuración', 'Registros', 'Herramientas de IA', 'Desarrollo', 'Paquetes', 'Centro de ayuda'])
+        ->assertSeeInOrder(['Centro de operación', 'Acceso', 'Personas y acceso', 'Plataforma', 'Configuración', 'Registros', 'Herramientas de IA', 'Desarrollo', 'Paquetes', 'Centro de ayuda'])
         ->assertDontSee('Repositorio')
         ->assertDontSee('https://github.com/luinuxscl/lnx')
         ->assertDontSee('Documentación');
