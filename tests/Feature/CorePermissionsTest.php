@@ -26,18 +26,19 @@ beforeEach(function () {
     $this->seed(RolePermissionSeeder::class);
 });
 
-it('syncs the five lnx permissions and grants them to admin without losing admin capabilities', function () {
+it('syncs the six lnx permissions and grants them to admin without losing admin capabilities', function () {
     $expected = [
         'lnx.view_users',
         'lnx.manage_users',
         'lnx.invite_users',
         'lnx.manage_knowledge',
         'lnx.configure_chat',
+        'lnx.manage_roles',
     ];
 
     $this->artisan('permissions:sync')->assertSuccessful();
 
-    expect(Permission::query()->whereIn('name', $expected)->count())->toBe(5);
+    expect(Permission::query()->whereIn('name', $expected)->count())->toBe(6);
 
     $admin = User::factory()->create();
     $admin->assignRole(RoleEnum::Admin->value);

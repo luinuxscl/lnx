@@ -144,6 +144,7 @@ class NavigationSeeder extends Seeder
                 ['label_key' => 'Developer Mode', 'icon' => 'code-bracket', 'items' => [
                     ['route_name' => 'support.index'],
                     ['route_name' => 'admin.users.index'],
+                    ['route_name' => 'admin.roles.index'],
                     ['route_name' => 'admin.activity.index'],
                     ['route_name' => 'admin.sam.index'],
                     ['route_name' => 'admin.settings.edit'],
@@ -162,6 +163,7 @@ class NavigationSeeder extends Seeder
             NavigationAudience::Admin => [
                 ['label_key' => 'Administration', 'icon' => 'cog-6-tooth', 'items' => [
                     ['route_name' => 'admin.users.index'],
+                    ['route_name' => 'admin.roles.index'],
                     ['route_name' => 'help.index'],
                 ]],
             ],
