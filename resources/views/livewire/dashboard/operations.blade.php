@@ -94,7 +94,7 @@
                 :series="$aiSeries['series']"
                 :labels="$aiSeries['labels']"
                 chart="bar"
-                color="emerald"
+                color="accent"
             />
         @else
             <x-lnx-ui::widget
