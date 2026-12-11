@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Navigation;
 
+use App\Actions\ApplyRootMenuLayout;
 use App\Actions\NavigationSync;
 use App\Actions\RecordAdministrativeActivity;
 use App\Enums\AdministrativeAction;
@@ -72,6 +73,7 @@ class Index extends Component
     public function updatedAudience(): void
     {
         $this->normalizeAudience();
+        $this->normalizeRegion();
         $this->closeGroupModal();
         $this->closeItemModal();
     }
@@ -328,7 +330,7 @@ class Index extends Component
     {
         $this->authorizeRoot();
 
-        if ($this->region !== NavigationRegion::Main->value) {
+        if ($this->region !== NavigationRegion::autopublishFor($this->audienceCase())->value) {
             return;
         }
 
@@ -338,6 +340,29 @@ class Index extends Component
             $this->record(AdministrativeAction::NavigationItemCreated, $item, [], $this->itemSnapshot($item));
             Flux::toast(variant: 'success', text: __('Route added to the menu.'));
         }
+    }
+
+    /**
+     * Rebuild root's `main` and `bottom` with the layout the kit recommends.
+     * Package groups and root's own links move to `modules`.
+     */
+    public function restoreRecommendedMenu(): void
+    {
+        $this->authorizeRoot();
+
+        if ($this->audienceCase() !== NavigationAudience::Root) {
+            return;
+        }
+
+        $menu = $this->menu();
+
+        app(ApplyRootMenuLayout::class)->handle($menu);
+
+        $this->record(AdministrativeAction::NavigationMenuRestored, $menu, [], ['audience' => $menu->audience->value]);
+        $this->closeGroupModal();
+        $this->closeItemModal();
+        Flux::modal('restore-recommended-menu')->close();
+        Flux::toast(variant: 'success', text: __('Recommended menu restored.'));
     }
 
     public function handleItemSort(int $id, int $position, int $groupId): void
@@ -382,10 +407,11 @@ class Index extends Component
         return view('livewire.navigation.index', [
             'groups' => $menu->groups()->where('region', $region)->with('items')->get(),
             'audiences' => NavigationAudience::cases(),
-            'regions' => NavigationRegion::cases(),
+            'regions' => $this->regions(),
             'region' => $region,
+            'isRoot' => $this->audienceCase() === NavigationAudience::Root,
             'routeOptions' => $this->routeOptions(),
-            'available' => $region === NavigationRegion::Main
+            'available' => $region === NavigationRegion::autopublishFor($this->audienceCase())
                 ? app(NavigationSync::class)->availableFor($menu)
                 : [],
         ])->layout('layouts.app');
@@ -588,9 +614,30 @@ class Index extends Component
 
     private function normalizeRegion(): void
     {
-        if (NavigationRegion::tryFrom($this->region) === null) {
+        $region = NavigationRegion::tryFrom($this->region);
+
+        if ($region === null || ! in_array($region, $this->regions(), true)) {
             $this->region = NavigationRegion::Main->value;
         }
+    }
+
+    /**
+     * Regions offered for the selected audience: `modules` only exists for root.
+     *
+     * @return array<int, NavigationRegion>
+     */
+    private function regions(): array
+    {
+        return array_values(array_filter(
+            NavigationRegion::sidebarOrder(),
+            fn (NavigationRegion $region): bool => $region !== NavigationRegion::Modules
+                || $this->audienceCase() === NavigationAudience::Root,
+        ));
+    }
+
+    private function audienceCase(): NavigationAudience
+    {
+        return NavigationAudience::tryFrom($this->audience) ?? NavigationAudience::Root;
     }
 
     private function nextGroupPosition(): int

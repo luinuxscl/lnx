@@ -38,19 +38,18 @@ it('shows the administration group but not the repository to admin users', funct
         ->assertDontSee('Developer Mode');
 });
 
-it('prioritizes root tools inside developer mode and hides repository and documentation from root users', function () {
+it('paints the curated root menu with fixed headings and hides repository and documentation', function () {
     $user = User::factory()->create();
     $user->assignRole(Role::Root->value);
 
     $this->actingAs($user)
         ->get(route('dashboard'))
         ->assertOk()
-        ->assertSee('Developer Mode')
+        ->assertDontSee('Developer Mode')
         ->assertSee('Soporte')
         ->assertSee(route('admin.settings.edit'))
-        ->assertSee(route('admin.setup.index'))
         ->assertSee(route('admin.ai.index'))
-        ->assertSeeInOrder(['Dashboard', 'Developer Mode'])
+        ->assertSeeInOrder(['Centro de operación', 'Accesos', 'Personas y acceso', 'Plataforma', 'Configuración', 'Registros', 'Herramientas de IA', 'Desarrollo', 'Paquetes', 'Centro de ayuda'])
         ->assertDontSee('Repositorio')
         ->assertDontSee('https://github.com/luinuxscl/lnx')
         ->assertDontSee('Documentación');
@@ -71,7 +70,7 @@ it('keeps the kit ai tools out of the standard user sidebar', function () {
         ->assertDontSee('Developer Mode');
 });
 
-it('shows the curated administration group to admin and developer mode to root', function () {
+it('shows the curated administration group to admin and the curated menu to root', function () {
     $admin = User::factory()->create();
     $admin->assignRole(Role::Admin->value);
 
@@ -90,7 +89,7 @@ it('shows the curated administration group to admin and developer mode to root',
     $this->actingAs($root)
         ->get(route('dashboard'))
         ->assertOk()
-        ->assertSee('Developer Mode')
+        ->assertDontSee('Developer Mode')
         ->assertSee('Soporte')
         ->assertDontSee('Chat')
         ->assertSee(route('admin.settings.edit'));
@@ -109,7 +108,7 @@ it('renders the managed sidebar without leaking template directives', function (
 
 it('opens only the group that contains the current page', function () {
     $user = User::factory()->create();
-    $user->assignRole(Role::Root->value);
+    $user->assignRole(Role::Admin->value);
 
     $users = $this->actingAs($user)->get(route('admin.users.index'))->getContent();
     expect(preg_match_all('/open\s+data-flux-sidebar-group/', $users))->toBe(1);

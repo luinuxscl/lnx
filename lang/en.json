@@ -1232,5 +1232,18 @@
     "View sent emails": "View sent emails",
     "No emails sent in the last 7 days. Send a test email from the setup page to check delivery.": "No emails sent in the last 7 days. Send a test email from the setup page to check delivery.",
     "sent": "sent",
-    "{1} 1 failed|[2,*] :count failed": "{1} 1 failed|[2,*] :count failed"
+    "{1} 1 failed|[2,*] :count failed": "{1} 1 failed|[2,*] :count failed",
+    "People and access": "People and access",
+    "Assistants and limits": "Assistants and limits",
+    "Logs": "Logs",
+    "Knowledge": "Knowledge",
+    "AI tools": "AI tools",
+    "Development": "Development",
+    "Modules": "Modules",
+    "Restore recommended menu": "Restore recommended menu",
+    "The root menu is customized; use Restore recommended menu in Navigation.": "The root menu is customized; use Restore recommended menu in Navigation.",
+    "The Main and Bottom regions of the root menu will be rebuilt with the layout recommended by the kit. Package groups and your own links move to Modules; your other changes to those regions are lost.": "The Main and Bottom regions of the root menu will be rebuilt with the layout recommended by the kit. Package groups and your own links move to Modules; your other changes to those regions are lost.",
+    "Recommended menu restored.": "Recommended menu restored.",
+    "Navigation Menu Restored": "Navigation Menu Restored",
+    "Navigation_menu": "Navigation_menu"
 }

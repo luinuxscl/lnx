@@ -4,6 +4,8 @@ namespace App\Console\Commands;
 
 use App\Actions\NavigationSync;
 use App\Enums\NavigationAudience;
+use App\Models\NavigationMenu;
+use App\Support\Navigation\RootMenuLayout;
 use Illuminate\Console\Command;
 
 class NavigationSyncCommand extends Command
@@ -52,6 +54,21 @@ class NavigationSyncCommand extends Command
             ));
         }
 
+        if (($audience === null || $audience === NavigationAudience::Root) && $this->rootMenuIsCustomized()) {
+            $this->warn(__('The root menu is customized; use Restore recommended menu in Navigation.'));
+        }
+
         return self::SUCCESS;
+    }
+
+    /**
+     * Root still has the previous layout, changed by hand, so the upgrade did
+     * not replace it with the recommended one.
+     */
+    private function rootMenuIsCustomized(): bool
+    {
+        $menu = NavigationMenu::query()->where('audience', NavigationAudience::Root)->first();
+
+        return $menu !== null && RootMenuLayout::isLegacyCustomized($menu);
     }
 }

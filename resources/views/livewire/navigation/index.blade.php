@@ -6,6 +6,7 @@
     ];
     $regionLabels = [
         'main' => __('Main'),
+        'modules' => __('Modules'),
         'bottom' => __('Bottom'),
     ];
     $isBottom = $region === \App\Enums\NavigationRegion::Bottom;
@@ -19,6 +20,14 @@
         color="violet"
     >
         <x-slot:actions>
+            @if ($isRoot)
+                <flux:modal.trigger name="restore-recommended-menu">
+                    <flux:button variant="ghost" icon="arrow-path">
+                        {{ __('Restore recommended menu') }}
+                    </flux:button>
+                </flux:modal.trigger>
+            @endif
+
             @unless ($isBottom)
                 <flux:button variant="primary" icon="plus" wire:click="openGroupCreator">
                     {{ __('Add group') }}
@@ -233,6 +242,21 @@
             </div>
         </flux:card>
     @endunless
+
+    @if ($isRoot)
+        <flux:modal name="restore-recommended-menu" class="max-w-md space-y-6">
+            <flux:heading size="lg">{{ __('Restore recommended menu') }}</flux:heading>
+
+            <flux:text>{{ __('The Main and Bottom regions of the root menu will be rebuilt with the layout recommended by the kit. Package groups and your own links move to Modules; your other changes to those regions are lost.') }}</flux:text>
+
+            <div class="flex justify-end gap-3">
+                <flux:modal.close>
+                    <flux:button variant="ghost">{{ __('Cancel') }}</flux:button>
+                </flux:modal.close>
+                <flux:button variant="primary" wire:click="restoreRecommendedMenu" data-test="restore-recommended-menu">{{ __('Restore recommended menu') }}</flux:button>
+            </div>
+        </flux:modal>
+    @endif
 
     <flux:modal name="navigation-group" wire:model.self="showGroupModal" @close="closeGroupModal" class="max-w-md space-y-6">
         <flux:heading size="lg">{{ $editingGroupId === null ? __('Add group') : __('Edit group') }}</flux:heading>

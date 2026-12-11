@@ -27,6 +27,35 @@ versión en `.ai/kit-manifest.json`. Compruébalo con
 > `scripts/update-agent-kit.py`; el código de la aplicación, no. Si una entrada
 > de este archivo toca `app/`, `config/` o `composer.json`, es trabajo manual.
 
+## Menú del root con región `modules` (sin publicar, ADR 0005 corte 2)
+
+El menú de `root` pasa a un layout curado por el kit y a una región nueva,
+`modules`, para lo que publican los paquetes. Es código de `app/`, `database/`,
+`resources/` y `lang/`, así que se porta a mano (parche de tres vías desde la
+release de partida). Archivos principales: `App\Enums\NavigationRegion`,
+`App\Support\Navigation\RootMenuLayout`, `App\Actions\ApplyRootMenuLayout`,
+`NavigationSync`, `MenuResolver`, `NavigationSeeder`, `NavigationSyncCommand`,
+`App\Livewire\Navigation\Index` y las vistas del sidebar y del gestor.
+
+Qué pasa al actualizar (en cada despliegue corre `NavigationSeeder`):
+
+- **Layout anterior intacto** (`bottom` con un solo grupo «Developer Mode» con su
+  lista por defecto, con o sin Roles, sin ítems editados ni ocultos, y `main` sin
+  grupos de root): se sustituye por el nuevo. Los grupos de catálogo de `main`
+  con rutas de paquetes pasan a `modules`; los grupos que solo contienen rutas
+  del kit (los heredados ya ocultos) se eliminan.
+- **Layout personalizado por root:** no se toca. `php artisan navigation:sync`
+  avisa y root usa **Restaurar el menú recomendado** en `/admin/navigation`
+  (audiencia root), que reconstruye `main` y `bottom` y lleva a `modules` los
+  grupos de paquetes y sus enlaces propios.
+- **Instalación nueva:** recibe el layout nuevo directamente.
+- `admin` y `user` no cambian.
+
+Si tu app añade rutas de consola propias a `root`, no las pierdas: al restaurar
+se tratan como módulos (pasan a `modules`) salvo que estén en
+`RootMenuLayout::KIT_ROUTES`. Verifica con `php artisan db:seed --class=NavigationSeeder`
+y `php artisan navigation:sync`.
+
 ## Roles dinámicos y permisos declarados (sin publicar, ADR 0003)
 
 Cortes 1–3 del [ADR 0003](adr/0003-roles-dinamicos-y-permisos-declarados.md):
