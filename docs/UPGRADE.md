@@ -27,6 +27,52 @@ versión en `.ai/kit-manifest.json`. Compruébalo con
 > `scripts/update-agent-kit.py`; el código de la aplicación, no. Si una entrada
 > de este archivo toca `app/`, `config/` o `composer.json`, es trabajo manual.
 
+## Roles dinámicos y permisos declarados (sin publicar, ADR 0003)
+
+Cortes 1–3 del [ADR 0003](adr/0003-roles-dinamicos-y-permisos-declarados.md):
+roles personalizados en `/admin/roles`, núcleo autorizado por permisos `lnx.*` y
+ayuda visible por permiso. Es código de `app/`, así que se porta a mano.
+
+### 1. Porta el código del kit
+
+El cambio toca unos 90 archivos (políticas, Livewire de usuarios, roles y ayuda,
+rutas, vistas, traducciones, pruebas). Lo más simple es un parche de tres vías
+desde la release de partida:
+
+```bash
+git fetch <ruta-lnx> develop:refs/lnx/develop 'refs/tags/v2.2.0:refs/lnx/v2.2.0'
+git diff refs/lnx/v2.2.0 refs/lnx/develop -- . ':!CHANGELOG.md' ':!.ai/kit-manifest.json' > lnx.patch
+git apply --3way lnx.patch
+```
+
+Copia también `docs/adr/0003-roles-dinamicos-y-permisos-declarados.md`: lo enlaza
+`.ai/rules/general.md` y `check-agent-context.py` falla sin él. En `lang/*.json`
+conserva las claves de la app y añade las del kit; no reordenes el archivo.
+
+### 2. Revisa los chequeos de rol propios de la app
+
+`tests/Feature/AuthorizationArchitectureTest.php` falla si hay `hasRole` o
+`hasAnyRole` fuera de su lista permitida. Pasa cada uso a un permiso
+(`$user->can(...)`), a `$user->isRoot()` si es consola de root, o, si es una
+regla propia que aún no tiene permiso, añádelo a la lista con un comentario.
+
+### 3. Migra y sincroniza permisos
+
+```bash
+php artisan migrate          # metadata en roles y help_entries.permissions
+php artisan permissions:sync # concede lnx.* a admin
+```
+
+Sin `permissions:sync`, los admins pierden el acceso a usuarios, invitaciones y
+conocimiento. Hazlo también en producción tras desplegar (o deja que lo corra el
+arranque del contenedor si siembra al iniciar). `help:sync` avisará de entradas
+de ayuda con roles obsoletos: pásalas a `permissions`.
+
+### 4. Verifica
+
+`php artisan test --compact`, Pint y PHPStan. Entra como admin a Usuarios y como
+root a `/admin/roles`.
+
 ## API OAuth y webhooks firmados (2.2.0)
 
 El kit incorpora de fábrica `luinuxscl/lnx-oauth` (`^0.1`, Laravel Passport 13)
