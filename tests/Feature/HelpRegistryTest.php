@@ -214,3 +214,60 @@ it('receives entries from a package provider during boot', function () {
         ->and(array_slice($slugs, 0, 3))->toBe(['demo.getting-started', 'demo.users', 'demo.faq'])
         ->and($slugs[3])->toBe('lnx.getting-started');
 });
+
+it('accepts permissions as a string or a list and grants visibility with any match', function () {
+    $registry = new HelpRegistry;
+    $registry->register('demo', [
+        'demo.single' => helpEntry([
+            'permissions' => 'lnx.invite_users',
+            'order' => 1,
+        ]),
+        'demo.multi' => helpEntry([
+            'permissions' => ['lnx.manage_users', 'lnx.invite_users', 'lnx.manage_users'],
+            'order' => 2,
+        ]),
+        'demo.unknown' => helpEntry([
+            'permissions' => 'demo.non_existent_permission',
+            'order' => 3,
+        ]),
+    ]);
+
+    $declared = collect($registry->declared())->keyBy('slug');
+    expect($declared['demo.single']['permissions'])->toBe(['lnx.invite_users'])
+        ->and($declared['demo.multi']['permissions'])->toBe(['lnx.manage_users', 'lnx.invite_users']);
+
+    $role = Spatie\Permission\Models\Role::create([
+        'name' => 'inviter',
+        'guard_name' => 'web',
+        'is_system' => false,
+    ]);
+    $role->givePermissionTo('lnx.invite_users');
+
+    $inviter = User::factory()->create();
+    $inviter->assignRole($role);
+
+    $plain = User::factory()->create();
+    $root = User::factory()->create();
+    $root->assignRole(Role::Root);
+
+    expect(array_column($registry->all($inviter), 'slug'))->toBe(['demo.single', 'demo.multi'])
+        ->and($registry->all($plain))->toBe([])
+        ->and(array_column($registry->all($root), 'slug'))->toBe(['demo.single', 'demo.multi', 'demo.unknown']);
+});
+
+it('rejects empty or non-string permissions when registering', function (mixed $invalidPermissions) {
+    $registry = new HelpRegistry;
+
+    expect(fn () => $registry->register('demo', [
+        'demo.invalid' => helpEntry([
+            'permissions' => $invalidPermissions,
+        ]),
+    ]))->toThrow(InvalidArgumentException::class);
+})->with([
+    'empty string' => [''],
+    'empty array' => [[]],
+    'array with empty string' => [['']],
+    'array with integer' => [[123]],
+    'integer' => [123],
+    'null' => [null],
+]);

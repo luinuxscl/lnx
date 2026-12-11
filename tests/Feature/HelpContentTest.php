@@ -97,6 +97,8 @@ it('does not expose root-only guides to standard users or admins', function () {
     expect($userSlugs)->toContain('lnx.feedback-support')
         ->and($userSlugs)->not->toContain('lnx.general-settings')
         ->and($userSlugs)->not->toContain('lnx.activity')
+        ->and($userSlugs)->not->toContain('lnx.chat')
         ->and($adminSlugs)->toContain('lnx.users-invitations')
-        ->and($adminSlugs)->not->toContain('lnx.chat');
+        ->and($adminSlugs)->toContain('lnx.chat')
+        ->and($adminSlugs)->not->toContain('lnx.general-settings');
 });

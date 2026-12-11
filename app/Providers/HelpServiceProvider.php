@@ -33,10 +33,10 @@ class HelpServiceProvider extends ServiceProvider
             'lnx.dashboard' => $this->guide('dashboard', 'getting_started', 2, route: 'dashboard'),
             'lnx.profile-security' => $this->guide('profile_security', 'account', 3, route: 'profile.edit'),
             'lnx.notifications' => $this->guide('notifications', 'account', 4, route: 'notifications.index'),
-            'lnx.users-invitations' => $this->guide('users_invitations', 'collaboration', 5, [Role::Admin->value], 'admin.users.index'),
+            'lnx.users-invitations' => $this->guide('users_invitations', 'collaboration', 5, route: 'admin.users.index', permissions: ['lnx.invite_users']),
             'lnx.feedback-support' => $this->guide('feedback_support', 'support', 6, route: 'support.index'),
-            'lnx.chat' => $this->guide('chat', 'ai', 7, [Role::Root->value], 'chat'),
-            'lnx.knowledge' => $this->guide('knowledge', 'ai', 8, [Role::Root->value], 'knowledge.index'),
+            'lnx.chat' => $this->guide('chat', 'ai', 7, route: 'chat', permissions: ['lnx.configure_chat']),
+            'lnx.knowledge' => $this->guide('knowledge', 'ai', 8, route: 'knowledge.index', permissions: ['lnx.manage_knowledge']),
             'lnx.documents' => $this->guide('documents', 'ai', 9, [Role::Root->value], 'documents.index'),
             'lnx.emails' => $this->guide('emails', 'operations', 10, [Role::Root->value], 'admin.emails.index'),
             'lnx.packages' => $this->guide('packages', 'operations', 11, [Role::Root->value], 'admin.packages.index'),
@@ -66,18 +66,19 @@ class HelpServiceProvider extends ServiceProvider
             'lnx.faq.install-package' => $this->faq('install_package', 'packages', 111, [Role::Root->value]),
             'lnx.faq.package-permissions' => $this->faq('package_permissions', 'packages', 112, [Role::Root->value]),
             'lnx.faq.privacy' => $this->faq('privacy', 'support', 113),
-            'lnx.faq.invite-user' => $this->faq('invite_user', 'collaboration', 114, [Role::Admin->value]),
-            'lnx.faq.suspend-user' => $this->faq('suspend_user', 'collaboration', 115, [Role::Admin->value]),
+            'lnx.faq.invite-user' => $this->faq('invite_user', 'collaboration', 114, permissions: ['lnx.invite_users']),
+            'lnx.faq.suspend-user' => $this->faq('suspend_user', 'collaboration', 115, permissions: ['lnx.manage_users']),
         ];
     }
 
     /**
      * @param  list<string>  $roles
+     * @param  list<string>  $permissions
      * @return array<string, mixed>
      */
-    private function guide(string $key, string $group, int $order, array $roles = [], ?string $route = null): array
+    private function guide(string $key, string $group, int $order, array $roles = [], ?string $route = null, array $permissions = []): array
     {
-        return [
+        $entry = [
             'type' => 'article',
             'group' => 'help.groups.'.$group,
             'title' => 'help.guides.'.$key.'.title',
@@ -87,15 +88,22 @@ class HelpServiceProvider extends ServiceProvider
             'order' => $order,
             'route' => $route,
         ];
+
+        if ($permissions !== []) {
+            $entry['permissions'] = $permissions;
+        }
+
+        return $entry;
     }
 
     /**
      * @param  list<string>  $roles
+     * @param  list<string>  $permissions
      * @return array<string, mixed>
      */
-    private function faq(string $key, string $group, int $order, array $roles = []): array
+    private function faq(string $key, string $group, int $order, array $roles = [], array $permissions = []): array
     {
-        return [
+        $entry = [
             'type' => 'faq',
             'group' => 'help.groups.'.$group,
             'title' => 'help.faq.'.$key.'.title',
@@ -104,5 +112,11 @@ class HelpServiceProvider extends ServiceProvider
             'roles' => $roles,
             'order' => $order,
         ];
+
+        if ($permissions !== []) {
+            $entry['permissions'] = $permissions;
+        }
+
+        return $entry;
     }
 }
