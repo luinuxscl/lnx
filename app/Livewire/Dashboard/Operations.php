@@ -220,15 +220,13 @@ class Operations extends Component
                 .trans_choice('{0} No requests|{1} 1 request|[2,*] :count requests', $count, ['count' => Number::format($count)]);
         }
 
-        $locale = app()->getLocale();
-
         return [
             'series' => $series,
             'labels' => $labels,
             'titles' => $titles,
             'total' => array_sum($series),
-            'from' => $start->copy()->locale($locale)->isoFormat('LL'),
-            'to' => $start->copy()->addDays(self::AI_DAYS - 1)->locale($locale)->isoFormat('LL'),
+            'from' => $start->copy()->isoFormat('LL'),
+            'to' => $start->copy()->addDays(self::AI_DAYS - 1)->isoFormat('LL'),
         ];
     }
 
