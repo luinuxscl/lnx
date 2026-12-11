@@ -1,6 +1,6 @@
 <x-layouts::app.sidebar :title="$title ?? null">
     <flux:main class="flex flex-col">
-        <div class="mb-6 flex items-center gap-4 border-b border-zinc-200 pb-4 max-lg:hidden dark:border-zinc-700">
+        <div class="mb-6 flex items-center gap-4 border-b border-zinc-200 pb-4 max-lg:hidden dark:border-white/10">
             @php
                 $breadcrumbItems = app(\App\Support\Navigation\Breadcrumbs::class)->resolve($breadcrumbs ?? null, $title ?? null);
             @endphp
@@ -53,7 +53,10 @@
             @endif
         </div>
 
-        {{ $slot }}
+        {{-- Ancho de lectura de la maqueta root: el contenido no pasa de 1200px. --}}
+        <div class="flex w-full max-w-[75rem] flex-1 flex-col">
+            {{ $slot }}
+        </div>
 
         <footer class="mt-auto flex flex-col gap-3 pt-8 text-xs text-zinc-500 sm:flex-row sm:items-center sm:justify-between dark:text-zinc-400">
             @if (filled(($site ?? null)?->footer()))
