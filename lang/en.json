@@ -1245,5 +1245,6 @@
     "The Main and Bottom regions of the root menu will be rebuilt with the layout recommended by the kit. Package groups and your own links move to Modules; your other changes to those regions are lost.": "The Main and Bottom regions of the root menu will be rebuilt with the layout recommended by the kit. Package groups and your own links move to Modules; your other changes to those regions are lost.",
     "Recommended menu restored.": "Recommended menu restored.",
     "Navigation Menu Restored": "Navigation Menu Restored",
-    "Navigation_menu": "Navigation_menu"
+    "Navigation_menu": "Navigation_menu",
+    "Access control": "Access"
 }

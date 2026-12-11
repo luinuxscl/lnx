@@ -57,7 +57,7 @@ class RootMenuLayout
             ['label_key' => null, 'icon' => null, 'items' => [
                 ['route_name' => 'dashboard', 'label_key' => 'Operations center'],
             ]],
-            ['label_key' => 'Access', 'icon' => 'key', 'items' => [
+            ['label_key' => 'Access control', 'icon' => 'key', 'items' => [
                 ['route_name' => 'admin.users.index', 'label_key' => 'People and access'],
                 ['route_name' => 'support.index'],
             ]],
