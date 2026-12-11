@@ -34,4 +34,5 @@ enum AdministrativeAction: string
     case RoleCreated = 'role_created';
     case RoleUpdated = 'role_updated';
     case RoleDeleted = 'role_deleted';
+    case RoleRestored = 'role_restored';
 }

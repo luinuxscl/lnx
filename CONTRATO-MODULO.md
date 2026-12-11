@@ -73,6 +73,32 @@ public function boot(): void
 - **Root.** No nombres el rol en el paquete: lo que pasa por el Gate ya lo cubre `Gate::before`; en un *scope* de consulta usa `$user->isRoot()`.
 - Nada se concede por estar el paquete en `vendor/`: la declaración es explícita. Una identidad sin la concesión no pasa `$user->can('luz.view_patient')`.
 
+#### Plantillas de rol
+
+Un paquete (o la propia app, con fuente `app`) puede declarar plantillas de rol en `RoleTemplateRegistry::register()` desde el `boot()` de su provider ([ADR 0004](docs/adr/0004-plantillas-de-rol-y-gestion-delegada.md)). Las claves **deben** llevar el prefijo `<fuente>.` y no pueden chocar con `root` ni `admin`.
+
+```php
+use App\Support\Permissions\RoleTemplateRegistry;
+
+public function boot(): void
+{
+    app(RoleTemplateRegistry::class)->register('crm', [
+        'crm.sales' => [
+            'label' => 'crm::roles.sales',               // clave de traducción
+            'description' => 'crm::roles.sales_desc',    // opcional (?string)
+            'permissions' => ['crm.view_contact', 'sam.use'],
+        ],
+    ]);
+}
+```
+
+- Una plantilla puede incluir permisos de otras fuentes (por ejemplo `sam.use`); si alguno no existe aún en base de datos, `permissions:sync` lo omite e informa sin fallar.
+- `permissions:sync` materializa y mantiene cada plantilla según su estado (`App\Enums\RoleTemplateState`):
+  - **`auto`:** sincronizada con la declaración; `permissions:sync` actualiza etiqueta, descripción y permisos (concede y retira).
+  - **`edited`:** root modificó sus permisos en `/admin/roles`; el sync no la toca y solo informa las diferencias (`missing` / `extra`). Si vuelve a coincidir con la declaración, regresa a `auto`.
+  - **`retired`:** root eliminó el rol (registrado en `retired_role_templates`); el sync no lo recrea.
+- Desde `/admin/roles`, root puede **restaurar** cualquier plantilla editada o retirada a su definición declarada. Si un paquete deja de declarar una plantilla, el rol se desliga (`template=null`, pasa a personalizado) y el sync lo informa.
+
 ### 3.2 Aplicaciones de IA del módulo (implementado)
 
 Un paquete declara sus aplicaciones de IA, cada una con su cuota, en el `boot()` de su provider. La app las usa con el `AiGateway` y el consumo se registra y se limita bajo esa aplicación, sin editar `config/lnx_ai.php`.

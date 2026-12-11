@@ -922,7 +922,7 @@
     "Navigation group": "Grupo de navegación",
     "Navigation item": "Ítem de navegación",
     "Add": "Añadir",
-    "Auto": "Auto",
+    "Auto": "Automática",
     "Available": "Disponible",
     "Edited by root": "Editado por root",
     "Restore default": "Restaurar por defecto",
@@ -1165,5 +1165,13 @@
     "Manage users": "Gestionar usuarios",
     "Set the system prompt and model for AI chat conversations.": "Definir el prompt del sistema y el modelo para conversaciones del chat de IA.",
     "View the users list, export it, and see the dashboard users widget.": "Ver el listado de usuarios, exportarlo y ver el widget de usuarios en el panel.",
-    "An account sees the entry if it holds at least one selected permission or role; leave all unchecked to make it visible to every authenticated account.": "Una cuenta ve la entrada si tiene al menos un permiso o rol seleccionado; deja todo desmarcado para que sea visible para cualquier cuenta autenticada."
+    "An account sees the entry if it holds at least one selected permission or role; leave all unchecked to make it visible to every authenticated account.": "Una cuenta ve la entrada si tiene al menos un permiso o rol seleccionado; deja todo desmarcado para que sea visible para cualquier cuenta autenticada.",
+    "Template": "Plantilla",
+    "Custom": "Personalizado",
+    "Edited": "Editada",
+    "Retired": "Retirada",
+    "Restore": "Restaurar",
+    "Retired role templates": "Plantillas retiradas",
+    "Role template restored.": "Plantilla de rol restaurada.",
+    "Role Restored": "Plantilla restaurada"
 }

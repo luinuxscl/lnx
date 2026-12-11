@@ -23,6 +23,7 @@ use App\Support\Help\HelpRegistry;
 use App\Support\Notifications\NotificationTypeRegistry;
 use App\Support\Packages\PackageRegistry;
 use App\Support\Permissions\PermissionRegistry;
+use App\Support\Permissions\RoleTemplateRegistry;
 use App\Support\RecordAccess\RecordAccessRegistry;
 use App\Support\Settings\IdentitySeederRegistry;
 use App\Support\SettingsSamSettings;
@@ -58,6 +59,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(NotificationTypeRegistry::class);
         $this->app->singleton(PackageRegistry::class);
         $this->app->singleton(PermissionRegistry::class);
+        $this->app->singleton(RoleTemplateRegistry::class);
         $this->app->singleton(RecordAccessRegistry::class);
         $this->app->singleton(IdentitySeederRegistry::class);
         $this->app->singleton(DashboardRegistry::class);

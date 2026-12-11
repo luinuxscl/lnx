@@ -26,7 +26,7 @@ class RecordAdministrativeActivity
         'help_entry' => ['source', 'slug', 'type', 'title_key', 'summary_key', 'body_key', 'title_es', 'title_en', 'summary_es', 'summary_en', 'body_es', 'body_en', 'roles', 'position', 'route_name', 'enabled', 'overridden'],
         'help_group' => ['source', 'group_key', 'position', 'enabled', 'overridden'],
         'sam_mode_ceiling' => ['role', 'mode'],
-        'role' => ['label', 'description', 'permissions'],
+        'role' => ['label', 'description', 'permissions', 'template', 'template_state'],
     ];
 
     /**
