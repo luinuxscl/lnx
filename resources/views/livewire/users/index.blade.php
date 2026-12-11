@@ -132,7 +132,6 @@
 
             <x-slot:actions>
                 <flux:button icon="arrow-down-tray" :href="$this->exportUrl()">{{ __('Export CSV') }}</flux:button>
-                <flux:button :href="route('admin.users.invitations')" wire:navigate>{{ __('Invitations') }}</flux:button>
                 @if (auth()->user()->isRoot())
                     <flux:modal.trigger name="create-user">
                         <flux:button icon="user-plus">{{ __('Create user') }}</flux:button>
