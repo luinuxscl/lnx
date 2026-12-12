@@ -10,7 +10,7 @@
 
 `lnx` es una plantilla: cada app copia su código al nacer. Un cambio de la base hay que portarlo a
 mano a cada una, y nada impide cambiar la base solo en una app. El porte del ADR 0005 a `crm-app`
-(2026-12-11) tuvo 16 archivos en conflicto y ya hubo unos 14 portes en cuatro días entre las dos apps.
+(2026-12-11) tuvo 16 archivos en conflicto.
 
 Luis quiere que **un cambio de la base se publique una vez y llegue a todas las apps sin copiarlo**,
 y que eso alcance a toda la base, por partes, empezando por el marco (header, menú y layouts).
@@ -84,6 +84,9 @@ Espacio de nombres: `Luinuxscl\LnxCore`.
 | Migraciones | las de `navigation_*`, con **el mismo nombre de archivo** |
 | Configuración, traducciones y pruebas | `config/navigation.php`, sus claves de `lang` y unas 1.470 líneas de pruebas |
 
+`RootMenuLayout` conoce pantallas que aún viven en la app solo por su nombre de ruta; una ruta que no
+exista se omite del menú, como hoy.
+
 Se quedan en la app: `User`, `Setting`, `app.css` con los colores, `NavigationSeeder` (decide el menú
 inicial de `admin` y `user`), el menú de usuario, el avatar y el aviso de contraseña de desarrollo.
 
@@ -115,10 +118,11 @@ app(ShellRegistry::class)->add(
 | `HeaderStart` | tras las migas | buscador de `crm-app` |
 | `HeaderActions` | derecha del header | contraseña de desarrollo, demo, ayuda, campana, Sam |
 | `MobileActions` | header móvil | los mismos, en versión compacta |
+| `UserMenu` | pie del menú lateral y header móvil | menú de la cuenta, que registra la app |
 | `ContentBefore` | sobre el contenido | aviso de demo |
 | `BodyEnd` | final de la página | buscador, panel de soporte, superficie de Sam |
 
-El paquete solo pinta por sí mismo las migas, el menú, el cambio de tema y el menú de usuario. El
+El paquete solo pinta por sí mismo las migas, el menú y el cambio de tema. El
 resto lo registra quien sea dueño de la pieza; mientras siga en el kit, la app. Así, cuando `support`
 salga, registrará su panel sin tocar el layout.
 
