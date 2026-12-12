@@ -1,6 +1,6 @@
 # Diseño — `lnx-core`: la base como paquete
 
-- **Estado:** pendiente de aprobación
+- **Estado:** aprobado por Luis (2026-12-12)
 - **Fecha:** 2026-12-12
 - **Autor:** Claude (Opus 5.5), a partir de la conversación con Luis
 - **Issue:** [lnx#99](https://github.com/luinuxscl/lnx/issues/99)
