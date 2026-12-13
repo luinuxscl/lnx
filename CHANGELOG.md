@@ -6,6 +6,9 @@ El kit sigue [SemVer](https://semver.org/lang/es/) y cada release se publica con
 
 ## [Sin publicar]
 
+### Corregido
+- **La suite pasa sobre PostgreSQL 17 ([#141](https://github.com/luinuxscl/lnx/issues/141)):** `Setting` vacía su caché al guardar o borrar la fila, `lnx-sam` 0.3.1 corrige el reintento del último turno y CI corre en SQLite y PostgreSQL.
+
 ## [3.0.0] - 2026-12-13
 
 Release mayor: los proyectos derivados deben migrar. Los pasos están en [`docs/UPGRADE.md`](docs/UPGRADE.md).
