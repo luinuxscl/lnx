@@ -3,6 +3,7 @@
 namespace App\Support\Dashboard\Widgets;
 
 use App\Models\User;
+use App\Support\Contact\ContactRegistry;
 use App\Support\Dashboard\ActionData;
 use App\Support\Dashboard\DashboardSection;
 use App\Support\Dashboard\Widget;
@@ -47,7 +48,7 @@ class AccountWidget extends Widget
 
     public function resolve(User $actor): ?WidgetData
     {
-        return new ActionData([
+        $items = [
             new WidgetItem(
                 __('Profile'),
                 __('Update your personal information.'),
@@ -62,13 +63,20 @@ class AccountWidget extends Widget
                 icon: 'lock-closed',
                 color: 'emerald',
             ),
-            new WidgetItem(
+        ];
+
+        $contact = app(ContactRegistry::class)->current();
+
+        if ($contact !== null && $contact['requests_url'] !== null) {
+            $items[] = new WidgetItem(
                 __('Support'),
                 __('Review your own support requests.'),
-                href: route('support.index'),
+                href: $contact['requests_url'],
                 icon: 'inbox',
                 color: 'rose',
-            ),
-        ]);
+            );
+        }
+
+        return new ActionData($items);
     }
 }

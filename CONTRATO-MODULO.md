@@ -838,6 +838,22 @@ public function boot(WebhookHandlerRegistry $handlers): void
 - `Webhooks::dispatch()` crea las entregas en `webhook_deliveries` y encola `DeliverWebhook` dentro de `DB::afterCommit()`.
 - Las recepciones en `POST /webhooks/in/{slug}` verifican la firma HMAC-SHA256, deduplican por `[source_id, message_id]` y encolan `ProcessWebhookReceipt`.
 
+### 3.14 Canal de contacto (implementado)
+
+El kit no asume que exista soporte. Quien ofrezca un canal de contacto (un módulo o la app) lo registra en `App\Support\Contact\ContactRegistry` con `register(string $source, array $channel)`. Hay un solo canal activo: **gana el último registro**, así la app puede sustituir al del módulo.
+
+```php
+$this->app->make(ContactRegistry::class)->register('support', [
+    'label' => 'Contact support',          // clave de traducción
+    'icon' => 'lifebuoy',                  // ícono Flux
+    'event' => 'support-open',             // o 'url' => fn (): string => ..., nunca ambos
+    'component' => 'support.panel',        // opcional: Livewire que monta el layout
+    'requests_url' => fn (): string => route('support.index', ['mine' => 1]), // opcional: «Mis solicitudes»
+]);
+```
+
+Una declaración inválida lanza `InvalidArgumentException`. Con `event`, los botones despachan ese evento de navegador (con `{help_topic}` desde una guía); con `url`, enlazan a ella. Lo consumen el menú lateral, el centro de ayuda y la tarjeta de cuenta; **sin canal no se muestra nada**.
+
 ## 4. Escritura por MCP (implementado)
 
 ### 4.1 Principios

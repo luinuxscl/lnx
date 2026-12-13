@@ -13,6 +13,7 @@ use App\Mcp\McpToolRegistry;
 use App\Models\User;
 use App\Support\Api\McpPersonalTokenResolver;
 use App\Support\AppVersion;
+use App\Support\Contact\ContactRegistry;
 use App\Support\Dashboard\DashboardHomeRegistry;
 use App\Support\Dashboard\DashboardRegistry;
 use App\Support\Dashboard\Widgets\AccountWidget;
@@ -54,6 +55,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(OpenRouterStreamCosts::class);
         $this->app->singleton(StreamCostParser::class);
         $this->app->singleton(HelpRegistry::class);
+        $this->app->singleton(ContactRegistry::class);
         $this->app->singleton(McpToolRegistry::class);
         $this->app->singleton(NotificationTypeRegistry::class);
         $this->app->singleton(PackageRegistry::class);
@@ -69,6 +71,14 @@ class AppServiceProvider extends ServiceProvider
         $this->app->make(DashboardRegistry::class)->register('lnx', [
             AccountWidget::class,
             UsersWidget::class,
+        ]);
+
+        $this->app->make(ContactRegistry::class)->register('lnx', [
+            'label' => 'Contact support',
+            'icon' => 'lifebuoy',
+            'event' => 'support-open',
+            'component' => 'support.panel',
+            'requests_url' => fn (): string => route('support.index', ['mine' => 1]),
         ]);
 
         $this->app->make(IdentitySeederRegistry::class)

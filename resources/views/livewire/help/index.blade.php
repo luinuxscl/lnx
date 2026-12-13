@@ -5,19 +5,25 @@
         icon="lifebuoy"
         color="cyan"
     >
-        <x-slot:actions>
-            <flux:button icon="lifebuoy" variant="primary" x-data x-on:click="$dispatch('support-open')">
-                {{ __('Contact support') }}
-            </flux:button>
-        </x-slot:actions>
+        @if ($contact !== null)
+            <x-slot:actions>
+                @include('partials.contact-button', ['contact' => $contact])
+            </x-slot:actions>
+        @endif
     </x-lnx-ui::page-header>
 
     <nav class="flex flex-wrap gap-1 border-b border-zinc-200 dark:border-zinc-700" aria-label="{{ __('Help sections') }}">
-        @foreach ([
-            'guides' => ['label' => __('Guides'), 'icon' => 'book-open', 'count' => $articleCount],
-            'faq' => ['label' => __('FAQ'), 'icon' => 'question-mark-circle', 'count' => $faqCount],
-            'support' => ['label' => __('Support'), 'icon' => 'lifebuoy', 'count' => null],
-        ] as $value => $tab)
+        @php
+            $tabs = [
+                'guides' => ['label' => __('Guides'), 'icon' => 'book-open', 'count' => $articleCount],
+                'faq' => ['label' => __('FAQ'), 'icon' => 'question-mark-circle', 'count' => $faqCount],
+            ];
+
+            if ($contact !== null) {
+                $tabs['support'] = ['label' => __('Support'), 'icon' => $contact['icon'], 'count' => null];
+            }
+        @endphp
+        @foreach ($tabs as $value => $tab)
             <a
                 href="{{ route('help.index', ['tab' => $value]) }}"
                 wire:navigate
@@ -80,44 +86,53 @@
                 </flux:button>
             </div>
 
-            <flux:callout icon="lifebuoy">
-                <flux:callout.heading>{{ __('Did this not answer your question?') }}</flux:callout.heading>
-                <flux:callout.text>{{ __('Open a support request and we will follow up with you.') }}</flux:callout.text>
-                <x-slot:actions>
-                    <flux:button size="sm" variant="primary" x-data x-on:click="$dispatch('support-open', { help_topic: @js($selected['slug']) })">
-                        {{ __('Contact support') }}
-                    </flux:button>
-                </x-slot:actions>
-            </flux:callout>
+            @if ($contact !== null)
+                <flux:callout :icon="$contact['icon']">
+                    <flux:callout.heading>{{ __('Did this not answer your question?') }}</flux:callout.heading>
+                    <flux:callout.text>{{ __('Open a support request and we will follow up with you.') }}</flux:callout.text>
+                    <x-slot:actions>
+                        @include('partials.contact-button', ['contact' => $contact, 'size' => 'sm', 'topic' => $selected['slug']])
+                    </x-slot:actions>
+                </flux:callout>
+            @endif
         </article>
 
-    @elseif ($this->tab === 'support')
+    @elseif ($this->tab === 'support' && $contact !== null)
         <div class="grid gap-4 lg:grid-cols-2">
             <flux:card class="space-y-3">
                 <div class="flex items-center gap-3">
                     <span class="flex size-10 items-center justify-center rounded-xl bg-cyan-100 text-cyan-600 dark:bg-cyan-500/15 dark:text-cyan-400" aria-hidden="true">
-                        <flux:icon icon="plus" class="size-5" />
+                        <flux:icon :icon="$contact['url'] !== null ? $contact['icon'] : 'plus'" class="size-5" />
                     </span>
                     <flux:heading level="2">{{ __('Create a support request') }}</flux:heading>
                 </div>
-                <flux:text>{{ __('Tell us what happened, attach a screenshot and we will help you from the support panel.') }}</flux:text>
-                <flux:button variant="primary" icon="plus" x-data x-on:click="$dispatch('support-open')">
-                    {{ __('Create request') }}
-                </flux:button>
+                @if ($contact['url'] !== null)
+                    <flux:text>{{ __('Contact our support team through the external support portal.') }}</flux:text>
+                    <flux:button variant="primary" :icon="$contact['icon']" :href="$contact['url']" target="_blank" rel="noopener noreferrer">
+                        {{ __($contact['label']) }}
+                    </flux:button>
+                @else
+                    <flux:text>{{ __('Tell us what happened, attach a screenshot and we will help you from the support panel.') }}</flux:text>
+                    <flux:button variant="primary" icon="plus" x-data x-on:click="$dispatch({{ Js::from($contact['event']) }})">
+                        {{ __('Create request') }}
+                    </flux:button>
+                @endif
             </flux:card>
 
-            <flux:card class="space-y-3">
-                <div class="flex items-center gap-3">
-                    <span class="flex size-10 items-center justify-center rounded-xl bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300" aria-hidden="true">
-                        <flux:icon icon="list-bullet" class="size-5" />
-                    </span>
-                    <flux:heading level="2">{{ __('My requests') }}</flux:heading>
-                </div>
-                <flux:text>{{ __('Follow the status of the requests you have already sent.') }}</flux:text>
-                <flux:button icon="list-bullet" :href="route('support.index', ['mine' => 1])" wire:navigate>
-                    {{ __('View my requests') }}
-                </flux:button>
-            </flux:card>
+            @if ($contact['requests_url'] !== null)
+                <flux:card class="space-y-3">
+                    <div class="flex items-center gap-3">
+                        <span class="flex size-10 items-center justify-center rounded-xl bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300" aria-hidden="true">
+                            <flux:icon icon="list-bullet" class="size-5" />
+                        </span>
+                        <flux:heading level="2">{{ __('My requests') }}</flux:heading>
+                    </div>
+                    <flux:text>{{ __('Follow the status of the requests you have already sent.') }}</flux:text>
+                    <flux:button icon="list-bullet" :href="$contact['requests_url']" wire:navigate>
+                        {{ __('View my requests') }}
+                    </flux:button>
+                </flux:card>
+            @endif
         </div>
     @else
         <div class="max-w-md">
@@ -133,10 +148,12 @@
             <flux:card class="space-y-3 text-center">
                 <flux:icon icon="book-open" class="mx-auto size-8 text-zinc-400" />
                 <flux:heading level="2">{{ __('No help content is available yet.') }}</flux:heading>
-                <flux:text>{{ __('Packages publish their guides here. In the meantime, you can contact support.') }}</flux:text>
-                <flux:button variant="primary" x-data x-on:click="$dispatch('support-open')">
-                    {{ __('Contact support') }}
-                </flux:button>
+                @if ($contact !== null)
+                    <flux:text>{{ __('Packages publish their guides here. In the meantime, you can contact support.') }}</flux:text>
+                    @include('partials.contact-button', ['contact' => $contact])
+                @else
+                    <flux:text>{{ __('Packages publish their guides here.') }}</flux:text>
+                @endif
             </flux:card>
         @elseif ($groups === [])
             <flux:card class="space-y-2 text-center">
