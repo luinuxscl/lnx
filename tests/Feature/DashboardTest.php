@@ -50,7 +50,6 @@ test('ordinary users see their account shortcuts without administrative data', f
         ->assertSee('Tu cuenta')
         ->assertSee(route('profile.edit'))
         ->assertSee(route('security.edit'))
-        ->assertSee(route('support.index'))
         ->assertDontSee('Usuarios totales')
         ->assertDontSee('Herramientas de root')
         ->assertDontSee(route('admin.users.index'));
@@ -89,7 +88,6 @@ test('admin sees actionable user metrics linked to filtered lists', function () 
         ->assertSee(route('admin.users.index', ['role' => 'admin']))
         ->assertSee(route('admin.users.invitations'))
         ->assertSee(route('admin.users.index', ['invite' => 1]))
-        ->assertSee(route('support.index'))
         ->assertDontSee('Herramientas de root')
         ->assertDontSee(route('admin.setup.index'))
         ->assertDontSee(route('admin.settings.edit'));

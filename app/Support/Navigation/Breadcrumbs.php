@@ -33,7 +33,6 @@ class Breadcrumbs
         'settings.' => ['label' => 'Settings', 'route' => 'profile.edit'],
         'knowledge.' => ['label' => 'Knowledge Base', 'route' => 'knowledge.index'],
         'documents.' => ['label' => 'Document extraction', 'route' => 'documents.index'],
-        'support.' => ['label' => 'Support requests', 'route' => 'support.index'],
         'admin.activity.' => ['label' => 'Administrative activity', 'route' => 'admin.activity.index'],
         'admin.sam.' => ['label' => 'Sam', 'route' => 'admin.sam.index'],
         'admin.setup.' => ['label' => 'Setup checklist', 'route' => 'admin.setup.index'],

@@ -5,7 +5,6 @@ return [
         'getting_started' => 'Primeros pasos',
         'account' => 'Cuenta y acceso',
         'collaboration' => 'Usuarios y colaboración',
-        'support' => 'Soporte',
         'ai' => 'IA y conocimiento',
         'operations' => 'Operación',
         'access' => 'Acceso',
@@ -27,7 +26,7 @@ Al iniciar sesión llegas al [Dashboard](/dashboard). El menú lateral concentra
 
 ## Ayuda y cuenta
 
-- El botón de **Ayuda** de la cabecera abre este centro, las preguntas frecuentes y el soporte.
+- El botón de **Ayuda** de la cabecera abre este centro y las preguntas frecuentes.
 - El selector de idioma cambia la interfaz sin cerrar la sesión.
 - El menú de usuario, al final del sidebar, lleva a ajustes y al cierre de sesión.
 
@@ -104,7 +103,6 @@ La página [Notificaciones](/notifications) conserva el historial completo.
 ## Qué genera una notificación
 
 - Cambios de rol y avisos administrativos.
-- Respuestas y cambios de estado en tus solicitudes de soporte.
 - Eventos de los módulos instalados que declaren su propio tipo de notificación.
 
 Si una notificación no abre el recurso esperado, el módulo que la envía aún no declaró su enlace; avisa a root.
@@ -137,33 +135,9 @@ Una cuenta suspendida conserva sus datos, pero no puede iniciar sesión. Reactí
 MD,
         ],
 
-        'feedback_support' => [
-            'title' => 'Feedback y soporte',
-            'summary' => 'Envía una solicitud, adjunta una captura y sigue su estado.',
-            'body' => <<<'MD'
-## Crear una solicitud
-
-1. Abre el botón **Ayuda** de la cabecera y elige **Contactar soporte**.
-2. Indica el tipo: problema, idea de mejora o pregunta.
-3. Describe qué esperabas y qué ocurrió.
-4. Adjunta una captura si ayuda a entender el caso.
-5. Envía la solicitud.
-
-El panel registra la pantalla, la versión y el contexto técnico para facilitar el diagnóstico. Nunca incluyas contraseñas ni datos sensibles.
-
-## Seguir el estado
-
-En [Mis solicitudes](/support?mine=1) ves tus tickets y su estado: recibido, en progreso, esperando tu respuesta, resuelto o cerrado. Cuando soporte responda, recibirás una notificación.
-
-## Reabrir un caso
-
-Si un caso resuelto sigue afectándote, ábrelo y usa **Reabrir solicitud** para explicar qué falta.
-MD,
-        ],
-
         'chat' => [
             'title' => 'Chat y asistente de texto',
-            'summary' => 'Usa el chat para consultar el producto y redactar mejores solicitudes.',
+            'summary' => 'Usa el chat para consultar el producto y el asistente para mejorar textos.',
             'body' => <<<'MD'
 ## Abrir el chat
 
@@ -173,10 +147,10 @@ MD,
 
 ## Asistente de texto
 
-El asistente puede mejorar la redacción de una solicitud de soporte sin cambiar el significado. Solo se envía el texto de la descripción; las imágenes nunca se envían a la IA.
+El asistente puede mejorar, resumir o traducir un texto sin cambiar su significado. Solo se envía el texto explícito del campo.
 
-1. Escribe el borrador en el panel de soporte.
-2. Pulsa **Mejorar redacción con IA**.
+1. Escribe o pega el borrador en el campo correspondiente.
+2. Elige la acción deseada (mejorar, resumir o traducir).
 3. Revisa la propuesta y acéptala o descártala.
 
 ## Límites
@@ -402,18 +376,6 @@ MD,
             'body' => 'Abre [Notificaciones](/notifications) para confirmar que el evento se registró. Las notificaciones de la app son internas: si esperabas un correo, revisa que el correo saliente esté configurado y que tu dirección sea correcta.',
         ],
 
-        'contact_support' => [
-            'title' => '¿Cómo contacto a soporte?',
-            'summary' => 'Crea una solicitud desde el botón Ayuda.',
-            'body' => 'Abre **Ayuda → Contactar soporte**, describe el problema y adjunta una captura si es útil. El panel añade automáticamente la pantalla, la versión y el contexto técnico para acelerar el diagnóstico.',
-        ],
-
-        'request_status' => [
-            'title' => '¿Dónde veo el estado de mi solicitud?',
-            'summary' => 'Consulta tus tickets en Mis solicitudes.',
-            'body' => 'Entra en [Mis solicitudes](/support?mine=1). Cada ticket muestra su estado y la conversación. Cuando soporte responda o cambie el estado, recibirás una notificación.',
-        ],
-
         'ai_disabled' => [
             'title' => '¿Por qué aparece la IA deshabilitada?',
             'summary' => 'La función depende de la configuración y la cuota de la instalación.',
@@ -439,9 +401,9 @@ MD,
         ],
 
         'privacy' => [
-            'title' => '¿Qué datos se envían a la IA o al soporte?',
-            'summary' => 'Solo se envía el texto necesario y nunca las imágenes a la IA.',
-            'body' => 'El asistente de soporte envía únicamente la descripción que escribes; las imágenes se adjuntan al ticket y no se envían a la IA. El chat envía tu mensaje y el contexto de las bases de conocimiento asociadas. No incluyas contraseñas, tokens ni datos personales innecesarios.',
+            'title' => '¿Qué datos se envían a la IA?',
+            'summary' => 'Solo se envía el texto necesario y el contexto de conocimiento asociado.',
+            'body' => 'El asistente de texto envía únicamente el texto explícito que seleccionas para mejorar, resumir o traducir. El chat envía tu mensaje y el contexto de las bases de conocimiento asociadas. No incluyas contraseñas, tokens ni datos personales innecesarios.',
         ],
 
         'invite_user' => [

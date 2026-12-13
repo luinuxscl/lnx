@@ -46,7 +46,7 @@ it('paints the curated root menu with fixed headings and hides repository and do
         ->get(route('dashboard'))
         ->assertOk()
         ->assertDontSee('Developer Mode')
-        ->assertSee('Soporte')
+        ->assertDontSee('Soporte')
         ->assertSee(route('admin.settings.edit'))
         ->assertSee(route('admin.ai.index'))
         ->assertSeeInOrder(['Centro de operación', 'Acceso', 'Personas y acceso', 'Plataforma', 'Configuración', 'Registros', 'Herramientas de IA', 'Desarrollo', 'Paquetes', 'Centro de ayuda'])
@@ -112,7 +112,7 @@ it('shows the curated administration group to admin and the curated menu to root
         ->get(route('dashboard'))
         ->assertOk()
         ->assertDontSee('Developer Mode')
-        ->assertSee('Soporte')
+        ->assertDontSee('Soporte')
         ->assertDontSee('Chat')
         ->assertSee(route('admin.settings.edit'));
 });

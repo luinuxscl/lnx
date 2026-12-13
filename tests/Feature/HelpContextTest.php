@@ -2,7 +2,6 @@
 
 use App\Enums\Role;
 use App\Models\User;
-use App\Notifications\SupportTicketUpdated;
 use App\Support\Help\HelpRegistry;
 use App\Support\Notifications\NotificationTypeRegistry;
 use Database\Seeders\RolePermissionSeeder;
@@ -128,16 +127,6 @@ it('hides the notification help link when the entry is restricted', function () 
         ->get(route('notifications.index'))
         ->assertOk()
         ->assertDontSee('topic=demo.users', false);
-});
-
-it('links the kit support notifications to the support guide', function () {
-    $user = helpContextUser();
-    $user->notify(new SupportTicketUpdated(1, 'reply'));
-
-    $this->actingAs($user)
-        ->get(route('notifications.index'))
-        ->assertOk()
-        ->assertSee('topic=lnx.feedback-support', false);
 });
 
 it('rejects a help declaration that is not callable', function () {
