@@ -6,6 +6,10 @@ El kit sigue [SemVer](https://semver.org/lang/es/) y cada release se publica con
 
 ## [Sin publicar]
 
+## [3.0.0] - 2026-12-13
+
+Release mayor: los proyectos derivados deben migrar. Los pasos están en [`docs/UPGRADE.md`](docs/UPGRADE.md).
+
 ### Cambiado (cambio incompatible)
 - **Soporte extraído del kit hacia `luinuxscl/support`:** se retiran del kit los modelos, `TicketService`, controlador de adjuntos, eventos, `SupportTicketUpdated`, Livewire `Support/*` y sus vistas, rutas `support.*`, las cinco migraciones de soporte, las guías y FAQs de soporte (reescribiendo `lnx.faq.privacy` en el grupo `ai`), la acción `support` de `TextAssistant`, el gate `use-support-assistant`, el indicador de tickets en `Operations` y los registros transitorios `lnx` en `ContactRegistry` e `IndicatorRegistry`. Las migraciones de la antigua mensajería condicionan sus claves foráneas a `support_tickets`/`support_messages` con `Schema::hasTable`. Ver guía de dos caminos en [`docs/UPGRADE.md`](docs/UPGRADE.md).
 

@@ -6,7 +6,7 @@ orden exacto y la verificación que las cierra. Las releases sin entrada aquí s
 adoptan actualizando dependencias y `lnx_version` en `.ai/kit-manifest.json`
 (ver [«Versionado de lnx»](../README.md#versionado-de-lnx-semver)).
 
-## Extracción del soporte al módulo `luinuxscl/support` (sin publicar, cambio incompatible)
+## Extracción del soporte al módulo `luinuxscl/support` (3.0.0, cambio incompatible)
 
 El sistema de tickets y el panel de soporte salen del kit hacia el paquete
 `luinuxscl/support`. El kit conserva únicamente los puntos de enganche
@@ -80,7 +80,7 @@ versión en `.ai/kit-manifest.json`. Compruébalo con
 > `scripts/update-agent-kit.py`; el código de la aplicación, no. Si una entrada
 > de este archivo toca `app/`, `config/` o `composer.json`, es trabajo manual.
 
-## Menú del root con región `modules` (sin publicar, ADR 0005 corte 2)
+## Menú del root con región `modules` (3.0.0, ADR 0005 corte 2)
 
 El menú de `root` pasa a un layout curado por el kit y a una región nueva,
 `modules`, para lo que publican los paquetes. Es código de `app/`, `database/`,
@@ -109,7 +109,7 @@ se tratan como módulos (pasan a `modules`) salvo que estén en
 `RootMenuLayout::KIT_ROUTES`. Verifica con `php artisan db:seed --class=NavigationSeeder`
 y `php artisan navigation:sync`.
 
-## Roles dinámicos y permisos declarados (sin publicar, ADR 0003)
+## Roles dinámicos y permisos declarados (3.0.0, ADR 0003)
 
 Cortes 1–3 del [ADR 0003](adr/0003-roles-dinamicos-y-permisos-declarados.md):
 roles personalizados en `/admin/roles`, núcleo autorizado por permisos `lnx.*` y
