@@ -34,7 +34,8 @@ Elige uno de los dos caminos según si tu aplicación usa soporte:
 
 ### Camino A: con módulo (`luinuxscl/support`)
 
-1. Instala el paquete: `composer require luinuxscl/support`.
+1. Añade el repositorio VCS `https://github.com/luinuxscl/support.git` al
+   `composer.json` e instala el paquete: `composer require luinuxscl/support:^0.1`.
 2. Borra los archivos del kit listados arriba y aplica el parche del kit (rutas,
    `AppServiceProvider`, `HelpServiceProvider`, `TextAssistant`, `Notifications/Index`,
    `RootMenuLayout`, `Breadcrumbs`, traducciones y migraciones de mensajería interna).
