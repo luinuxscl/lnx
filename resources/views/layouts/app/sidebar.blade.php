@@ -15,6 +15,7 @@
                 $mainNavigation = array_values(array_filter($navigation, fn ($group) => $group['region'] === 'main'));
                 $modulesNavigation = array_values(array_filter($navigation, fn ($group) => $group['region'] === 'modules'));
                 $bottomNavigation = array_values(array_filter($navigation, fn ($group) => $group['region'] === 'bottom'));
+                $contact = app(\App\Support\Contact\ContactRegistry::class)->current();
             @endphp
 
             <flux:sidebar.nav>
@@ -28,9 +29,34 @@
 
             <flux:spacer />
 
-            @if ($bottomNavigation !== [])
+            @if ($bottomNavigation !== [] || $contact !== null)
                 <flux:sidebar.nav>
                     @include('partials.navigation-sidebar', ['groups' => $bottomNavigation])
+
+                    @if ($contact !== null)
+                        @if ($contact['url'] !== null)
+                            <flux:sidebar.item
+                                :icon="$contact['icon']"
+                                :href="$contact['url']"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                data-test="contact-sidebar-item"
+                            >
+                                {{ __($contact['label']) }}
+                            </flux:sidebar.item>
+                        @else
+                            <flux:sidebar.item
+                                as="button"
+                                type="button"
+                                :icon="$contact['icon']"
+                                x-data
+                                x-on:click="$dispatch({{ Js::from($contact['event']) }})"
+                                data-test="contact-sidebar-item"
+                            >
+                                {{ __($contact['label']) }}
+                            </flux:sidebar.item>
+                        @endif
+                    @endif
                 </flux:sidebar.nav>
             @endif
 
@@ -126,7 +152,9 @@
 
         {{ $slot }}
 
-        <livewire:support.panel />
+        @if ($contact !== null && $contact['component'] !== null)
+            @livewire($contact['component'])
+        @endif
 
         @php($samSurface = app(\Luinuxscl\LnxSam\SamRuntime::class)->surface())
         @if ($samSurface)
