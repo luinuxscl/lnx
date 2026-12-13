@@ -40,3 +40,15 @@ it('lets configured settings override the kit defaults', function () {
         ->and(Setting::current()->tagline())->toBe('Custom tagline')
         ->and(Setting::current()->footer())->toBe('Custom footer');
 });
+
+it('serves the new settings after a write that follows an earlier read', function () {
+    Setting::current();
+
+    $settings = Setting::factory()->create(['site_title' => 'Acme Portal']);
+
+    expect(Setting::current()->title())->toBe('Acme Portal');
+
+    $settings->delete();
+
+    expect(Setting::current()->exists)->toBeFalse();
+});
