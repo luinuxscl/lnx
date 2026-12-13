@@ -4,6 +4,7 @@ use App\Ai\Tools\ProductHelpSearchTool;
 use App\Enums\Role;
 use App\Livewire\Help\Index;
 use App\Models\User;
+use App\Support\Contact\ContactRegistry;
 use Database\Seeders\NavigationSeeder;
 use Database\Seeders\RolePermissionSeeder;
 use Laravel\Ai\Tools\Request;
@@ -128,14 +129,26 @@ it('shares search state through the component URL attribute', function () {
         ->assertDontSee('Gestión de usuarios');
 });
 
-it('renders the support tab without creating a second ticket flow', function () {
+it('falls back to guides on tab=support without a contact channel and renders the support tab when one is registered', function () {
     $user = helpPageUser();
+
+    $this->actingAs($user)->get(route('help.index', ['tab' => 'support']))
+        ->assertOk()
+        ->assertSee('Primeros pasos')
+        ->assertDontSee('Crear una solicitud de soporte');
+
+    app(ContactRegistry::class)->register('demo', [
+        'label' => 'Contactar soporte',
+        'icon' => 'lifebuoy',
+        'event' => 'demo-support-open',
+        'requests_url' => fn (): string => 'https://example.com/requests',
+    ]);
 
     $this->actingAs($user)->get(route('help.index', ['tab' => 'support']))
         ->assertOk()
         ->assertSee('Crear una solicitud de soporte')
         ->assertSee('Ver mis solicitudes')
-        ->assertSee(route('support.index', ['mine' => 1]), false);
+        ->assertSee('https://example.com/requests', false);
 });
 
 it('exposes the help entry in the bottom menu for every audience', function (?Role $role) {

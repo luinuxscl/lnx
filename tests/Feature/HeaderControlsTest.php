@@ -45,5 +45,5 @@ it('renders help as a plain button that links to the help center without a dropd
     $headerHtml = (string) $document->saveHTML($helpButton->parentNode);
 
     expect($headerHtml)->not->toContain(route('help.index', ['tab' => 'faq']))
-        ->not->toContain(route('support.index', ['mine' => 1]));
+        ->not->toContain('tab=support');
 });

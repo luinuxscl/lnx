@@ -102,7 +102,7 @@ function expectedMain(): array
 {
     return [
         [null, ['dashboard']],
-        ['Access control', ['admin.users.index', 'support.index']],
+        ['Access control', ['admin.users.index']],
         ['Platform', ['admin.settings.edit', 'admin.ai.index', 'admin.activity.index']],
         ['AI tools', ['knowledge.index', 'documents.index']],
         ['Development', ['admin.packages.index']],

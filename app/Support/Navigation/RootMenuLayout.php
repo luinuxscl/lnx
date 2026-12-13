@@ -28,7 +28,6 @@ class RootMenuLayout
      */
     public const KIT_ROUTES = [
         'dashboard',
-        'support.index',
         'admin.users.index',
         'admin.roles.index',
         'admin.activity.index',
@@ -59,7 +58,6 @@ class RootMenuLayout
             ]],
             ['label_key' => 'Access control', 'icon' => 'key', 'items' => [
                 ['route_name' => 'admin.users.index', 'label_key' => 'People and access'],
-                ['route_name' => 'support.index'],
             ]],
             ['label_key' => 'Platform', 'icon' => 'cog-6-tooth', 'items' => [
                 ['route_name' => 'admin.settings.edit', 'label_key' => 'Configuration'],

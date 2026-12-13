@@ -16,7 +16,10 @@ return new class extends Migration
             $table->string('type')->index(); // direct, group, announcement, support
             $table->string('title')->nullable();
             $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
-            $table->foreignId('support_ticket_id')->nullable()->unique()->constrained('support_tickets')->cascadeOnDelete();
+            $supportTicketColumn = $table->foreignId('support_ticket_id')->nullable()->unique();
+            if (Schema::hasTable('support_tickets')) {
+                $supportTicketColumn->constrained('support_tickets')->cascadeOnDelete();
+            }
             $table->timestamp('last_message_at')->nullable()->index();
             $table->timestamps();
         });
@@ -40,7 +43,10 @@ return new class extends Migration
             $table->string('sender_name')->nullable();
             $table->text('body');
             $table->string('request_key')->nullable()->index();
-            $table->foreignId('support_message_id')->nullable()->constrained('support_messages')->nullOnDelete();
+            $supportMessageColumn = $table->foreignId('support_message_id')->nullable();
+            if (Schema::hasTable('support_messages')) {
+                $supportMessageColumn->constrained('support_messages')->nullOnDelete();
+            }
             $table->timestamps();
         });
     }

@@ -6,6 +6,58 @@ orden exacto y la verificación que las cierra. Las releases sin entrada aquí s
 adoptan actualizando dependencias y `lnx_version` en `.ai/kit-manifest.json`
 (ver [«Versionado de lnx»](../README.md#versionado-de-lnx-semver)).
 
+## Extracción del soporte al módulo `luinuxscl/support` (sin publicar, cambio incompatible)
+
+El sistema de tickets y el panel de soporte salen del kit hacia el paquete
+`luinuxscl/support`. El kit conserva únicamente los puntos de enganche
+(`ContactRegistry` e `IndicatorRegistry`), sin registrar ningún canal ni
+indicador por defecto.
+
+Archivos del kit que debes borrar en tu proyecto derivado al portar este cambio:
+
+- `app/Events/SupportPublicReplyAdded.php`, `SupportTicketCreated.php`, `SupportTicketStatusChanged.php`
+- `app/Http/Controllers/SupportAttachmentController.php`
+- `app/Livewire/Support/Index.php`, `Panel.php`, `Show.php`
+- `app/Models/SupportAttachment.php`, `SupportMessage.php`, `SupportTicket.php`
+- `app/Notifications/SupportTicketUpdated.php`
+- `app/Support/TicketService.php`
+- `database/factories/SupportTicketFactory.php`
+- `database/migrations/2026_10_04_163922_create_support_tickets_table.php`
+- `database/migrations/2026_10_04_163923_create_support_messages_table.php`
+- `database/migrations/2026_10_04_163924_create_support_attachments_table.php`
+- `database/migrations/2026_10_04_165750_create_support_status_changes_table.php`
+- `database/migrations/2026_10_20_210651_add_help_topic_to_support_tickets_table.php`
+- `resources/views/livewire/support/index.blade.php`, `panel.blade.php`, `show.blade.php`
+- `tests/Feature/HelpSupportTest.php`, `tests/Feature/SupportTicketTest.php`
+
+Elige uno de los dos caminos según si tu aplicación usa soporte:
+
+### Camino A: con módulo (`luinuxscl/support`)
+
+1. Instala el paquete: `composer require luinuxscl/support`.
+2. Borra los archivos del kit listados arriba y aplica el parche del kit (rutas,
+   `AppServiceProvider`, `HelpServiceProvider`, `TextAssistant`, `Notifications/Index`,
+   `RootMenuLayout`, `Breadcrumbs`, traducciones y migraciones de mensajería interna).
+3. Ejecuta en orden:
+   - `php artisan migrate` (las cinco migraciones originales conservan su nombre y
+     Laravel las da por ejecutadas; la migración de datos del paquete actualiza
+     notificaciones y slugs de ayuda de forma idempotente)
+   - `php artisan permissions:sync` (crea `support.manage` y lo asigna a `admin`)
+   - `php artisan help:sync`
+   - `php artisan navigation:sync`
+
+### Camino B: sin módulo
+
+1. **Antes de desplegar**, cuenta las filas existentes en producción:
+   `SELECT COUNT(*) FROM support_tickets;`
+   Si hay datos, expórtalos y confirma con el mantenedor antes de continuar.
+2. Borra los archivos del kit listados arriba y aplica el parche del kit.
+3. **Conserva las tablas** (`support_tickets`, `support_messages`,
+   `support_attachments`, `support_status_changes`) en la base de datos: no las
+   elimines automáticamente.
+4. Ejecuta `php artisan help:sync` y `php artisan navigation:sync` (la entrada
+   huérfana de menú queda oculta sin romper la navegación).
+
 ## Mostrar la versión real en la imagen desplegada
 
 En `.github/workflows/publish.yml`: añade `fetch-depth: 0` al checkout, un paso

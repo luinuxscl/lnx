@@ -2,44 +2,13 @@
 
 use App\Ai\Tools\ProductHelpSearchTool;
 use App\Enums\Role;
-use App\Livewire\Support\Panel;
-use App\Models\SupportTicket;
 use App\Models\User;
 use App\Support\Help\HelpRegistry;
 use Database\Seeders\RolePermissionSeeder;
 use Laravel\Ai\Tools\Request;
-use Livewire\Livewire;
 
 beforeEach(function () {
     $this->seed(RolePermissionSeeder::class);
-});
-
-it('keeps the help topic as context when the request is sent', function () {
-    $owner = User::factory()->create();
-    $root = User::factory()->create();
-    $root->assignRole(Role::Root);
-
-    Livewire::actingAs($owner)->test(Panel::class)
-        ->call('open', ['help_topic' => 'demo.user-management'])
-        ->assertSet('helpTopic', 'demo.user-management')
-        ->set('type', 'question')
-        ->set('title', 'I need more detail')
-        ->set('description', 'The guide did not cover my case.')
-        ->call('submit')
-        ->assertHasNoErrors();
-
-    $ticket = SupportTicket::firstOrFail();
-
-    expect($ticket->help_topic)->toBe('demo.user-management');
-
-    $this->actingAs($owner)->get(route('support.show', $ticket))
-        ->assertOk()
-        ->assertDontSee('Tema de ayuda');
-
-    $this->actingAs($root)->get(route('support.show', $ticket))
-        ->assertOk()
-        ->assertSee('Tema de ayuda')
-        ->assertSee('demo.user-management');
 });
 
 it('searches the registry without leaking restricted entries to the chat tool', function () {

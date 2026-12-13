@@ -70,6 +70,13 @@ it('lets the last registered contact channel win', function () {
 });
 
 it('shows contact button, support tab, sidebar item and account widget card when a channel is registered', function () {
+    app(ContactRegistry::class)->register('demo', [
+        'label' => 'Contactar soporte',
+        'icon' => 'lifebuoy',
+        'event' => 'support-open',
+        'requests_url' => fn (): string => 'https://example.com/my-requests',
+    ]);
+
     $user = User::factory()->create();
 
     $this->actingAs($user)
@@ -82,7 +89,7 @@ it('shows contact button, support tab, sidebar item and account widget card when
         ->get(route('help.index', ['tab' => 'support']))
         ->assertOk()
         ->assertSee('Mis solicitudes')
-        ->assertSee(route('support.index', ['mine' => 1]));
+        ->assertSee('https://example.com/my-requests');
 
     $this->actingAs($user)
         ->get(route('dashboard'))
@@ -94,7 +101,7 @@ it('shows contact button, support tab, sidebar item and account widget card when
     $data = $widget->resolve($user);
 
     expect(collect($data->items)->pluck('href')->all())
-        ->toContain(route('support.index', ['mine' => 1]));
+        ->toContain('https://example.com/my-requests');
 });
 
 it('hides contact buttons, support tab, callouts and account widget support card when no channel is registered', function () {
@@ -169,6 +176,11 @@ it('links buttons and sidebar entry to the channel url and hides my requests whe
 });
 
 it('compiles the channel event and help topic into the click handlers', function () {
+    app(ContactRegistry::class)->register('demo', [
+        'label' => 'Contactar soporte',
+        'icon' => 'lifebuoy',
+        'event' => 'support-open',
+    ]);
     app()->register(HelpTestServiceProvider::class);
     $user = User::factory()->create();
 

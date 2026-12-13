@@ -37,8 +37,13 @@ class ApplyRootMenuLayout
                 ->values();
 
             foreach ($groups as $group) {
+                $legacyKitRoutes = $group->label_key === RootMenuLayout::LEGACY_GROUP
+                    ? RootMenuLayout::legacyRouteLists()[0]
+                    : [];
+
                 $foreign = $group->items->filter(fn ($item): bool => $item->type === NavigationItemType::Link
-                    || ! in_array($item->route_name, RootMenuLayout::KIT_ROUTES, true));
+                    || (! in_array($item->route_name, RootMenuLayout::KIT_ROUTES, true)
+                        && ! in_array($item->route_name, $legacyKitRoutes, true)));
 
                 if ($foreign->isEmpty()) {
                     $group->delete();

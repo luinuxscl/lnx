@@ -1,7 +1,9 @@
 <?php
 
 use App\Enums\NavigationAudience;
+use App\Enums\NavigationItemType;
 use App\Enums\NavigationRegion;
+use App\Enums\NavigationSource;
 use App\Enums\Role;
 use App\Models\NavigationItem;
 use App\Models\NavigationMenu;
@@ -69,7 +71,7 @@ it('resolves the curated root menu', function () {
 
     expect($labels)->toBe([
         'Operations center',
-        'People and access', 'Support',
+        'People and access',
         'Configuration', 'Assistants and limits', 'Logs',
         'Knowledge', 'Documents',
         'Packages',
@@ -97,6 +99,36 @@ it('lets the highest role win for multi-role users', function () {
     $user->assignRole(Role::Root->value);
 
     expect(NavigationAudience::forUser($user))->toBe(NavigationAudience::Root);
+});
+
+it('hides an orphaned support.index menu item without breaking navigation:sync or the menu', function () {
+    $root = navUser(Role::Root);
+    $menu = NavigationMenu::query()->where('audience', NavigationAudience::Root)->firstOrFail();
+    $group = $menu->groups()->where('region', NavigationRegion::Main)->firstOrFail();
+
+    $group->items()->create([
+        'type' => NavigationItemType::Route,
+        'route_name' => 'support.index',
+        'label_key' => 'Support',
+        'position' => 99,
+        'enabled' => true,
+        'source' => NavigationSource::Root,
+        'overridden' => false,
+    ]);
+
+    $this->artisan('navigation:sync')->assertSuccessful();
+
+    $routes = collect(app(MenuResolver::class)->resolve($root))
+        ->flatMap(fn (array $resolvedGroup): array => $resolvedGroup['items'])
+        ->pluck('route_name')
+        ->all();
+
+    expect($routes)->not->toContain('support.index');
+
+    $this->actingAs($root)
+        ->get(route('dashboard'))
+        ->assertOk()
+        ->assertDontSee('/support');
 });
 
 it('skips disabled groups and items', function () {
@@ -127,7 +159,7 @@ it('falls back to route tags when no menu row exists', function () {
     $labels = menuLabels(app(MenuResolver::class)->resolve(navUser(Role::Root)));
 
     expect($labels)->toContain('Dashboard');
-    expect($labels)->toContain('Support');
+    expect($labels)->toContain('Users');
     expect($labels)->not->toContain('Chat');
 });
 

@@ -6,7 +6,6 @@ use App\Http\Controllers\AiUsageExportController;
 use App\Http\Controllers\DocumentDownloadController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LocaleController;
-use App\Http\Controllers\SupportAttachmentController;
 use App\Livewire\Activity\Index as ActivityIndex;
 use App\Livewire\Ai\Status as AiStatus;
 use App\Livewire\Ai\TextAssistantDemo as AiTextAssistantDemo;
@@ -27,8 +26,6 @@ use App\Livewire\Packages\LnxUi;
 use App\Livewire\Roles\Index as RolesIndex;
 use App\Livewire\Sam\Index as SamIndex;
 use App\Livewire\Setup\Index as SetupIndex;
-use App\Livewire\Support\Index as SupportIndex;
-use App\Livewire\Support\Show as SupportShow;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
@@ -73,19 +70,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
     ]);
     Route::livewire('documents/{document}', DocumentsShow::class)->name('documents.show');
     Route::get('documents/{document}/download', [DocumentDownloadController::class, 'download'])->name('documents.download');
-});
-
-Route::middleware('auth')->group(function () {
-    Route::livewire('support', SupportIndex::class)->name('support.index')->menu([
-        'label' => 'Support',
-        'icon' => 'inbox',
-        'group' => 'Administration',
-        'group_icon' => 'cog-6-tooth',
-        'audiences' => ['root'],
-        'roles' => ['root'],
-    ]);
-    Route::livewire('support/{ticket}', SupportShow::class)->name('support.show');
-    Route::get('support/attachments/{attachment}', SupportAttachmentController::class)->name('support.attachments.show');
 });
 
 require __DIR__.'/settings.php';

@@ -10,7 +10,6 @@ use App\Ai\OpenRouter\UsageTrackingOpenRouterGateway;
 use App\Enums\Role;
 use App\Mail\RecordingMailManager;
 use App\Mcp\McpToolRegistry;
-use App\Models\SupportTicket;
 use App\Models\User;
 use App\Support\Api\McpPersonalTokenResolver;
 use App\Support\AppVersion;
@@ -74,47 +73,6 @@ class AppServiceProvider extends ServiceProvider
         $this->app->make(DashboardRegistry::class)->register('lnx', [
             AccountWidget::class,
             UsersWidget::class,
-        ]);
-
-        $this->app->make(ContactRegistry::class)->register('lnx', [
-            'label' => 'Contact support',
-            'icon' => 'lifebuoy',
-            'event' => 'support-open',
-            'component' => 'support.panel',
-            'requests_url' => fn (): string => route('support.index', ['mine' => 1]),
-        ]);
-
-        // Transiently registered by the kit until the support module is extracted.
-        $this->app->make(IndicatorRegistry::class)->register('lnx', [
-            'tickets' => [
-                'order' => 30,
-                'resolve' => static function (): array {
-                    $tickets = SupportTicket::query()
-                        ->whereNotIn('status', ['resolved', 'closed'])
-                        ->selectRaw('COUNT(*) AS open')
-                        ->selectRaw(
-                            'COALESCE(SUM(CASE WHEN created_at < ? AND NOT EXISTS ('
-                            .'SELECT 1 FROM support_messages WHERE support_messages.support_ticket_id = support_tickets.id '
-                            .'AND support_messages.internal = ? AND support_messages.user_id <> support_tickets.user_id'
-                            .') THEN 1 ELSE 0 END), 0) AS unanswered',
-                            [now()->subDay(), false],
-                        )
-                        ->first();
-
-                    $open = (int) ($tickets?->getAttribute('open') ?? 0);
-                    $unanswered = (int) ($tickets?->getAttribute('unanswered') ?? 0);
-
-                    return [
-                        'label' => __('Open tickets'),
-                        'value' => (string) Number::format($open),
-                        'description' => $open === 0
-                            ? __('No open tickets.')
-                            : __(':count without a reply for over 24 h', ['count' => $unanswered]),
-                        'tone' => $open > 0 && $unanswered > 0 ? 'warning' : 'muted',
-                        'href' => route('support.index'),
-                    ];
-                },
-            ],
         ]);
 
         $this->app->make(IdentitySeederRegistry::class)
@@ -251,7 +209,6 @@ class AppServiceProvider extends ServiceProvider
         // define their own ability (a Gate or a policy ability) and pass it to
         // the component; root bypasses this gate via Gate::before.
         Gate::define('use-text-assistant', fn (User $user): bool => $user->isRoot());
-        Gate::define('use-support-assistant', fn (User $user): bool => ! $user->isSuspended());
     }
 
     /**

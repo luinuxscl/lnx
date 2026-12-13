@@ -23,7 +23,7 @@ class TextAssistant
      *
      * @var list<string>
      */
-    public const ACTIONS = ['improve', 'summarize', 'translate', 'support'];
+    public const ACTIONS = ['improve', 'summarize', 'translate'];
 
     /**
      * Email drafting actions. They are kept out
@@ -179,7 +179,6 @@ class TextAssistant
         $instruction = match ($action) {
             'summarize' => 'Summarize the text concisely, preserving its key ideas.',
             'translate' => 'Translate the text into '.$this->languageLabel((string) $language).'.',
-            'support' => 'Improve this support request and suggest a short title. Return exactly two lines: Title: <title> and Description: <improved text>. Preserve the original language. Do not invent facts, steps, causes or outcomes.',
             'email_rewrite' => 'Rewrite this email to be clearer, more correct and professional, preserving its meaning. '.self::EMAIL_RULES,
             'email_shorten' => 'Shorten this email, keeping every key point and the call to action. '.self::EMAIL_RULES,
             'email_formal' => 'Rewrite this email in a more formal and respectful tone, preserving its meaning. '.self::EMAIL_RULES,

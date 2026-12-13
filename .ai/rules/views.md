@@ -29,7 +29,7 @@ Toda página que use `layouts.app` muestra breadcrumbs en escritorio: el bloque 
 - **Mapa de secciones** (`Breadcrumbs::SECTIONS`): prefijo del nombre de ruta → etiqueta (clave de traducción) y ruta raíz. Al añadir un área nueva, añade su entrada aquí; es la única fuente de la raíz.
 - **Página de primer nivel** (la ruta actual es la raíz de su sección): se colapsa a un único ítem raíz (p. ej. `Usuarios`, `Ajustes`).
 - **Página anidada**: cadena completa `raíz → ancestros → página actual`, con la raíz y los ancestros enlazados (`wire:navigate`) y la página actual sin enlace.
-- **Aporte del componente**: opcional, vía `->layout('layouts.app', ['breadcrumbs' => [...]])`. Los ítems con `href` son ancestros intermedios; un ítem final sin `href` sobrescribe la etiqueta de la página actual (necesario cuando el título es dinámico o no existe, p. ej. título de documento o de ticket). Si no se declara, la página actual usa `__($title)`.
+- **Aporte del componente**: opcional, vía `->layout('layouts.app', ['breadcrumbs' => [...]])`. Los ítems con `href` son ancestros intermedios; un ítem final sin `href` sobrescribe la etiqueta de la página actual (necesario cuando el título es dinámico o no existe, p. ej. título de documento). Si no se declara, la página actual usa `__($title)`.
 - El último ítem nunca lleva enlace y no se duplican etiquetas consecutivas iguales.
 
 ## Componentes UI compartidos (paquete `luinuxscl/lnx-ui`)

@@ -8,8 +8,6 @@ use App\Models\AdministrativeActivity;
 use App\Models\AiUsageEvent;
 use App\Models\OutboundEmail;
 use App\Models\Setting;
-use App\Models\SupportMessage;
-use App\Models\SupportTicket;
 use App\Models\User;
 use App\Support\Dashboard\DashboardHome;
 use App\Support\Dashboard\DashboardHomeRegistry;
@@ -258,38 +256,26 @@ it('summarizes the checks as in order versus needing action', function () {
         ->assertSee($summary['ok'].' en orden · '.$summary['action'].' requieren acción');
 });
 
-it('links the four indicators and computes their figures', function () {
+it('links the three kit indicators and computes their figures', function () {
     $root = operationsUser(Role::Root);
     operationsUser(Role::Admin);
     User::factory()->create()->forceFill(['suspended_at' => now()])->save();
 
     DB::table('roles')->insert(['name' => 'editor', 'guard_name' => 'web', 'is_system' => false, 'created_at' => now(), 'updated_at' => now()]);
 
-    $author = User::factory()->create();
-    $unanswered = SupportTicket::factory()->create(['user_id' => $author->id, 'created_at' => now()->subDays(2)]);
-    $answered = SupportTicket::factory()->create(['user_id' => $author->id, 'created_at' => now()->subDays(2)]);
-    SupportMessage::query()->create(['support_ticket_id' => $answered->id, 'user_id' => $root->id, 'body' => 'respuesta', 'internal' => false, 'request_key' => (string) str()->uuid()]);
-    SupportTicket::factory()->create(['user_id' => $author->id, 'status' => 'closed', 'created_at' => now()->subDays(5)]);
-    SupportTicket::factory()->create(['user_id' => $author->id, 'created_at' => now()]);
-
     AiUsageEvent::factory()->count(2)->create(['recorded_at' => now(), 'total_tokens' => 1500]);
 
     $component = Livewire::actingAs($root)->test(Operations::class);
     $indicators = collect($component->viewData('indicators'))->keyBy('key');
 
-    expect($indicators['users']['href'])->toBe(route('admin.users.index'))
+    expect($indicators->keys()->all())->toBe(['users', 'roles', 'ai'])
+        ->and($indicators['users']['href'])->toBe(route('admin.users.index'))
         ->and($indicators['users']['value'])->toBe((string) User::query()->whereNull('suspended_at')->count())
         ->and($indicators['roles']['href'])->toBe(route('admin.roles.index'))
         ->and($indicators['roles']['description'])->toContain('1 rol personalizado')
-        ->and($indicators['tickets']['href'])->toBe(route('support.index'))
-        ->and($indicators['tickets']['value'])->toBe('3')
-        ->and($indicators['tickets']['description'])->toContain('1 sin respuesta')
-        ->and($indicators['tickets']['tone'])->toBe('warning')
         ->and($indicators['users']['tone'])->toBe('muted')
         ->and($indicators['ai']['href'])->toBe(route('admin.ai.usage'))
         ->and($indicators['ai']['description'])->toContain('2 solicitudes');
-
-    expect($unanswered->exists)->toBeTrue();
 
     $component->assertSeeHtml('data-test="indicator-users"')->assertSeeHtml('data-test="indicator-ai"');
 });
@@ -477,17 +463,14 @@ it('mixes registered indicators with built-in ones, orders by order, and omits n
 
     $keys = array_column($component->viewData('indicators'), 'key');
 
-    expect($keys)->toBe(['users', 'between', 'roles', 'tickets', 'ai']);
+    expect($keys)->toBe(['users', 'between', 'roles', 'ai']);
 });
 
 it('renders cleanly with three indicators when no external indicator is registered', function () {
     $root = operationsUser(Role::Root);
 
-    app(IndicatorRegistry::class)->register('lnx', []);
-
     $component = Livewire::actingAs($root)->test(Operations::class)
-        ->assertSeeHtml('lg:grid-cols-3')
-        ->assertDontSeeHtml('data-test="indicator-tickets"');
+        ->assertSeeHtml('lg:grid-cols-3');
 
     $keys = array_column($component->viewData('indicators'), 'key');
 
