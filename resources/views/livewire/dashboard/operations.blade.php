@@ -57,18 +57,29 @@
     </x-lnx-ui::widget>
 
     {{-- Indicators --}}
-    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        @foreach ($indicators as $indicator)
-            <x-lnx-ui::kpi-tile
-                :href="$indicator['href']"
-                :label="$indicator['label']"
-                :value="$indicator['value']"
-                :note="$indicator['description']"
-                :note-tone="$indicator['tone']"
-                data-test="indicator-{{ $indicator['key'] }}"
-            />
-        @endforeach
-    </div>
+    @if ($indicators !== [])
+        @php
+            $indicatorColumns = match (count($indicators)) {
+                1 => 'grid-cols-1',
+                2 => 'sm:grid-cols-2',
+                3 => 'sm:grid-cols-2 lg:grid-cols-3',
+                default => 'sm:grid-cols-2 xl:grid-cols-4',
+            };
+        @endphp
+
+        <div class="grid gap-4 {{ $indicatorColumns }}">
+            @foreach ($indicators as $indicator)
+                <x-lnx-ui::kpi-tile
+                    :href="$indicator['href']"
+                    :label="$indicator['label']"
+                    :value="$indicator['value']"
+                    :note="$indicator['description']"
+                    :note-tone="$indicator['tone']"
+                    data-test="indicator-{{ $indicator['key'] }}"
+                />
+            @endforeach
+        </div>
+    @endif
 
     {{-- AI requests and packages --}}
     <div class="grid grid-cols-12 items-start gap-4">

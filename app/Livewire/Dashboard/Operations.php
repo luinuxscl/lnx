@@ -8,12 +8,12 @@ use App\Enums\Role;
 use App\Models\AdministrativeActivity;
 use App\Models\AiUsageEvent;
 use App\Models\OutboundEmail;
-use App\Models\SupportTicket;
 use App\Models\User;
 use App\Models\UserInvitation;
 use App\Support\Appearance;
 use App\Support\Dashboard\DashboardRegistry;
 use App\Support\Dashboard\DashboardSection;
+use App\Support\Dashboard\IndicatorRegistry;
 use App\Support\Packages\PackageRegistry;
 use App\Support\Packages\PackageVersion;
 use Illuminate\Support\Carbon;
@@ -56,7 +56,7 @@ class Operations extends Component
             'version' => (string) config('app.version'),
             'checks' => $checks,
             'summary' => $health->summarize($checks),
-            'indicators' => $this->indicators(),
+            'indicators' => $this->indicators($actor),
             'aiSeries' => $this->aiRequestsByDay(),
             'packages' => $this->packages(),
             'activity' => $this->activity($actor),
@@ -67,11 +67,11 @@ class Operations extends Component
     }
 
     /**
-     * The four clickable indicators.
+     * The clickable indicators, mixing the kit's own with those registered by packages.
      *
      * @return list<array{key: string, label: string, value: string, description: string, tone: string, href: string}>
      */
-    private function indicators(): array
+    private function indicators(User $actor): array
     {
         $users = User::query()
             ->selectRaw('COALESCE(SUM(CASE WHEN suspended_at IS NULL THEN 1 ELSE 0 END), 0) AS active')
@@ -88,18 +88,6 @@ class Operations extends Component
         $roles = SpatieRole::query()
             ->selectRaw('COUNT(*) AS total')
             ->selectRaw("COALESCE(SUM(CASE WHEN is_system = ? AND name NOT IN ({$placeholders}) THEN 1 ELSE 0 END), 0) AS custom", [false, ...$systemRoles])
-            ->first();
-
-        $tickets = SupportTicket::query()
-            ->whereNotIn('status', ['resolved', 'closed'])
-            ->selectRaw('COUNT(*) AS open')
-            ->selectRaw(
-                'COALESCE(SUM(CASE WHEN created_at < ? AND NOT EXISTS ('
-                .'SELECT 1 FROM support_messages WHERE support_messages.support_ticket_id = support_tickets.id '
-                .'AND support_messages.internal = ? AND support_messages.user_id <> support_tickets.user_id'
-                .') THEN 1 ELSE 0 END), 0) AS unanswered',
-                [now()->subDay(), false],
-            )
             ->first();
 
         $month = AiUsageEvent::query()
@@ -126,45 +114,52 @@ class Operations extends Component
             $aiNote = $this->aiQuotaDescription($aiRequests);
         }
 
-        $open = (int) ($tickets?->getAttribute('open') ?? 0);
-        $unanswered = (int) ($tickets?->getAttribute('unanswered') ?? 0);
+        $indicators = array_merge(
+            [
+                [
+                    'key' => 'users',
+                    'order' => 10,
+                    'label' => __('Active users'),
+                    'value' => (string) Number::format((int) ($users?->getAttribute('active') ?? 0)),
+                    'description' => trans_choice('{0} No pending invitations|{1} 1 pending invitation|[2,*] :count pending invitations', $pendingInvitations, ['count' => $pendingInvitations]),
+                    'tone' => 'muted',
+                    'href' => route('admin.users.index'),
+                ],
+                [
+                    'key' => 'roles',
+                    'order' => 20,
+                    'label' => __('Roles'),
+                    'value' => (string) Number::format($roleTotal),
+                    'description' => trans_choice('{0} No custom roles|{1} 1 custom role|[2,*] :count custom roles', $roleCustom, ['count' => $roleCustom]),
+                    'tone' => 'muted',
+                    'href' => route('admin.roles.index'),
+                ],
+                [
+                    'key' => 'ai',
+                    'order' => 40,
+                    'label' => __('AI usage this month'),
+                    'value' => $aiValue,
+                    'description' => $aiNote,
+                    'tone' => 'muted',
+                    'href' => route('admin.ai.usage'),
+                ],
+            ],
+            app(IndicatorRegistry::class)->resolvedFor($actor),
+        );
 
-        return [
-            [
-                'key' => 'users',
-                'label' => __('Active users'),
-                'value' => (string) Number::format((int) ($users?->getAttribute('active') ?? 0)),
-                'description' => trans_choice('{0} No pending invitations|{1} 1 pending invitation|[2,*] :count pending invitations', $pendingInvitations, ['count' => $pendingInvitations]),
-                'tone' => 'muted',
-                'href' => route('admin.users.index'),
+        usort($indicators, static fn (array $left, array $right): int => [$left['order'], $left['key']] <=> [$right['order'], $right['key']]);
+
+        return array_map(
+            static fn (array $indicator): array => [
+                'key' => $indicator['key'],
+                'label' => $indicator['label'],
+                'value' => $indicator['value'],
+                'description' => $indicator['description'],
+                'tone' => $indicator['tone'],
+                'href' => $indicator['href'],
             ],
-            [
-                'key' => 'roles',
-                'label' => __('Roles'),
-                'value' => (string) Number::format($roleTotal),
-                'description' => trans_choice('{0} No custom roles|{1} 1 custom role|[2,*] :count custom roles', $roleCustom, ['count' => $roleCustom]),
-                'tone' => 'muted',
-                'href' => route('admin.roles.index'),
-            ],
-            [
-                'key' => 'tickets',
-                'label' => __('Open tickets'),
-                'value' => (string) Number::format($open),
-                'description' => $open === 0
-                    ? __('No open tickets.')
-                    : __(':count without a reply for over 24 h', ['count' => $unanswered]),
-                'tone' => $open > 0 && $unanswered > 0 ? 'warning' : 'muted',
-                'href' => route('support.index'),
-            ],
-            [
-                'key' => 'ai',
-                'label' => __('AI usage this month'),
-                'value' => $aiValue,
-                'description' => $aiNote,
-                'tone' => 'muted',
-                'href' => route('admin.ai.usage'),
-            ],
-        ];
+            $indicators,
+        );
     }
 
     /**

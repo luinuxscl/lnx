@@ -15,6 +15,7 @@ use App\Support\Dashboard\DashboardHome;
 use App\Support\Dashboard\DashboardHomeRegistry;
 use App\Support\Dashboard\DashboardRegistry;
 use App\Support\Dashboard\DashboardSection;
+use App\Support\Dashboard\IndicatorRegistry;
 use App\Support\Dashboard\TextData;
 use App\Support\Dashboard\Widget;
 use App\Support\Dashboard\WidgetData;
@@ -447,4 +448,48 @@ it('does not run queries per row', function () {
     Livewire::actingAs($root)->test(Operations::class);
 
     expect(count(DB::getQueryLog()))->toBe($few);
+});
+
+it('mixes registered indicators with built-in ones, orders by order, and omits nulls', function () {
+    $root = operationsUser(Role::Root);
+
+    app(IndicatorRegistry::class)->register('extra', [
+        'between' => [
+            'order' => 15,
+            'resolve' => fn (User $actor): array => [
+                'label' => 'Indicador intermedio',
+                'value' => '42',
+                'description' => 'detalle intermedio',
+                'tone' => 'muted',
+                'href' => route('admin.settings.edit'),
+            ],
+        ],
+        'omitted' => [
+            'order' => 25,
+            'resolve' => fn (User $actor): ?array => null,
+        ],
+    ]);
+
+    $component = Livewire::actingAs($root)->test(Operations::class)
+        ->assertSeeHtml('data-test="indicator-between"')
+        ->assertSee('Indicador intermedio')
+        ->assertDontSeeHtml('data-test="indicator-omitted"');
+
+    $keys = array_column($component->viewData('indicators'), 'key');
+
+    expect($keys)->toBe(['users', 'between', 'roles', 'tickets', 'ai']);
+});
+
+it('renders cleanly with three indicators when no external indicator is registered', function () {
+    $root = operationsUser(Role::Root);
+
+    app(IndicatorRegistry::class)->register('lnx', []);
+
+    $component = Livewire::actingAs($root)->test(Operations::class)
+        ->assertSeeHtml('lg:grid-cols-3')
+        ->assertDontSeeHtml('data-test="indicator-tickets"');
+
+    $keys = array_column($component->viewData('indicators'), 'key');
+
+    expect($keys)->toBe(['users', 'roles', 'ai']);
 });
