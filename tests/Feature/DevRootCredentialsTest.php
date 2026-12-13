@@ -47,7 +47,7 @@ it('does not flag non-root users even with the development password', function (
     expect(DevRootCredentials::isActiveFor($user))->toBeFalse();
 });
 
-it('shows the warning banner to the root user with the development password', function () {
+it('shows the header pill to the root user with the development password', function () {
     $this->seed(RolePermissionSeeder::class);
 
     $root = User::where('email', 'root@example.com')->firstOrFail();
@@ -55,11 +55,13 @@ it('shows the warning banner to the root user with the development password', fu
     $this->actingAs($root)
         ->get('/dashboard')
         ->assertOk()
-        ->assertSee(__('Development credentials in use'))
-        ->assertSee(__('Dismiss'));
+        ->assertSee('data-test="dev-credentials-pill"', false)
+        ->assertSee(__('Development password'))
+        ->assertSee(route('security.edit'))
+        ->assertDontSee(__('Development credentials in use'));
 });
 
-it('hides the warning banner once the root password is changed', function () {
+it('hides the header pill once the root password is changed', function () {
     $this->seed(RolePermissionSeeder::class);
 
     $root = User::where('email', 'root@example.com')->firstOrFail();
@@ -68,14 +70,14 @@ it('hides the warning banner once the root password is changed', function () {
     $this->actingAs($root->fresh())
         ->get('/dashboard')
         ->assertOk()
-        ->assertDontSee(__('Development credentials in use'));
+        ->assertDontSee('data-test="dev-credentials-pill"', false);
 });
 
-it('hides the warning banner from non-root users', function () {
+it('hides the header pill from non-root users', function () {
     $user = User::factory()->create(['password' => DevRootCredentials::PASSWORD]);
 
     $this->actingAs($user)
         ->get('/dashboard')
         ->assertOk()
-        ->assertDontSee(__('Development credentials in use'));
+        ->assertDontSee('data-test="dev-credentials-pill"', false);
 });

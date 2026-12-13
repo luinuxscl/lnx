@@ -224,3 +224,51 @@ it('publishes an available entry before the next synchronization', function () {
         ->where('actor_id', $root->id)
         ->exists())->toBeTrue();
 });
+
+it('lets root edit permissions, preserves them across help:sync, validates declared permissions, and restores defaults', function () {
+    app(HelpSync::class)->handle();
+
+    $root = helpAdminUser(Role::Root);
+    $entry = HelpEntry::query()->where('slug', 'lnx.users-invitations')->firstOrFail();
+
+    expect($entry->permissionList())->toBe(['lnx.invite_users']);
+
+    Livewire::actingAs($root)->test(Index::class)
+        ->call('openEditor', $entry->id)
+        ->assertSet('permissions', ['lnx.invite_users'])
+        ->set('permissions', ['not.a.declared.permission'])
+        ->call('save')
+        ->assertHasErrors(['permissions.0']);
+
+    Livewire::actingAs($root)->test(Index::class)
+        ->call('openEditor', $entry->id)
+        ->set('permissions', ['lnx.manage_users'])
+        ->call('save')
+        ->assertHasNoErrors();
+
+    expect($entry->refresh()->permissionList())->toBe(['lnx.manage_users'])
+        ->and($entry->overridden)->toBeTrue();
+
+    app(HelpSync::class)->handle();
+
+    expect($entry->refresh()->permissionList())->toBe(['lnx.manage_users']);
+
+    $managerRole = Spatie\Permission\Models\Role::create([
+        'name' => 'user-manager',
+        'guard_name' => 'web',
+        'is_system' => false,
+    ]);
+    $managerRole->givePermissionTo('lnx.manage_users');
+    $manager = User::factory()->create();
+    $manager->assignRole($managerRole);
+
+    expect(app(HelpCatalog::class)->find('lnx.users-invitations', $manager))->not->toBeNull();
+
+    Livewire::actingAs($root)->test(Index::class)
+        ->call('restoreEntry', $entry->id)
+        ->assertHasNoErrors();
+
+    expect($entry->refresh()->permissionList())->toBe(['lnx.invite_users'])
+        ->and($entry->overridden)->toBeFalse()
+        ->and(app(HelpCatalog::class)->find('lnx.users-invitations', $manager))->toBeNull();
+});

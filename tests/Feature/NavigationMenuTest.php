@@ -1,7 +1,9 @@
 <?php
 
 use App\Enums\NavigationAudience;
+use App\Enums\NavigationItemType;
 use App\Enums\NavigationRegion;
+use App\Enums\NavigationSource;
 use App\Enums\Role;
 use App\Models\NavigationItem;
 use App\Models\NavigationMenu;
@@ -63,16 +65,19 @@ it('does not overwrite the existing main menu when seeded again', function () {
     )->toBe(0);
 });
 
-it('resolves the root menu with developer mode and kit ai tools', function () {
+it('resolves the curated root menu', function () {
     $groups = app(MenuResolver::class)->resolve(navUser(Role::Root));
-    $labels = menuLabels($groups);
+    $labels = menuLabels(array_values(array_filter($groups, fn (array $group): bool => $group['region'] !== NavigationRegion::Modules->value)));
 
-    expect($labels)->toContain('Dashboard');
-    expect($labels)->toContain('Support');
-    expect($labels)->toContain('Users');
-    expect($labels)->toContain('UI/UX components');
-    expect($labels)->not->toContain('Chat');
-    expect(collect($groups)->pluck('label')->all())->toContain('Developer Mode');
+    expect($labels)->toBe([
+        'Operations center',
+        'People and access',
+        'Configuration', 'Assistants and limits', 'Logs',
+        'Knowledge', 'Documents',
+        'Packages',
+        'Help center',
+    ]);
+    expect(collect($groups)->pluck('label')->all())->not->toContain('Developer Mode');
 });
 
 it('hides root-only tools from admin and standard users', function () {
@@ -96,6 +101,36 @@ it('lets the highest role win for multi-role users', function () {
     expect(NavigationAudience::forUser($user))->toBe(NavigationAudience::Root);
 });
 
+it('hides an orphaned support.index menu item without breaking navigation:sync or the menu', function () {
+    $root = navUser(Role::Root);
+    $menu = NavigationMenu::query()->where('audience', NavigationAudience::Root)->firstOrFail();
+    $group = $menu->groups()->where('region', NavigationRegion::Main)->firstOrFail();
+
+    $group->items()->create([
+        'type' => NavigationItemType::Route,
+        'route_name' => 'support.index',
+        'label_key' => 'Support',
+        'position' => 99,
+        'enabled' => true,
+        'source' => NavigationSource::Root,
+        'overridden' => false,
+    ]);
+
+    $this->artisan('navigation:sync')->assertSuccessful();
+
+    $routes = collect(app(MenuResolver::class)->resolve($root))
+        ->flatMap(fn (array $resolvedGroup): array => $resolvedGroup['items'])
+        ->pluck('route_name')
+        ->all();
+
+    expect($routes)->not->toContain('support.index');
+
+    $this->actingAs($root)
+        ->get(route('dashboard'))
+        ->assertOk()
+        ->assertDontSee('/support');
+});
+
 it('skips disabled groups and items', function () {
     $root = NavigationMenu::query()->where('audience', NavigationAudience::Root)->firstOrFail();
     $group = $root->groups()->firstOrFail();
@@ -104,12 +139,12 @@ it('skips disabled groups and items', function () {
 
     $labels = menuLabels(app(MenuResolver::class)->resolve(navUser(Role::Root)));
 
-    expect($labels)->not->toContain('Dashboard');
+    expect($labels)->not->toContain('Operations center');
 });
 
 it('skips items whose route no longer exists', function () {
     $root = NavigationMenu::query()->where('audience', NavigationAudience::Root)->firstOrFail();
-    $group = $root->groups()->skip(1)->firstOrFail();
+    $group = $root->groups()->where('region', NavigationRegion::Main)->skip(1)->firstOrFail();
 
     NavigationItem::query()->where('navigation_group_id', $group->id)->update(['route_name' => 'does.not.exist']);
 
@@ -124,7 +159,7 @@ it('falls back to route tags when no menu row exists', function () {
     $labels = menuLabels(app(MenuResolver::class)->resolve(navUser(Role::Root)));
 
     expect($labels)->toContain('Dashboard');
-    expect($labels)->toContain('Support');
+    expect($labels)->toContain('Users');
     expect($labels)->not->toContain('Chat');
 });
 
@@ -132,12 +167,12 @@ it('invalidates the cached menu after a change', function () {
     $resolver = app(MenuResolver::class);
     $before = menuLabels($resolver->resolve(navUser(Role::Root)));
 
-    expect($before)->toContain('Dashboard');
+    expect($before)->toContain('Operations center');
 
     $root = NavigationMenu::query()->where('audience', NavigationAudience::Root)->firstOrFail();
     $root->groups()->firstOrFail()->update(['enabled' => false]);
 
     $after = menuLabels($resolver->resolve(navUser(Role::Root)));
 
-    expect($after)->not->toContain('Dashboard');
+    expect($after)->not->toContain('Operations center');
 });

@@ -3,8 +3,10 @@
 namespace App\Livewire\Users;
 
 use App\Actions\IssueUserInvitation;
-use App\Enums\Role;
+use App\Models\User;
 use App\Models\UserInvitation;
+use App\Support\Roles\AssignableRoles;
+use Closure;
 use Flux\Flux;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -29,7 +31,17 @@ class Create extends Component
         $this->authorize('create', UserInvitation::class);
         $validated = $this->validate([
             'email' => ['required', 'email', 'max:255'],
-            'role' => ['nullable', Rule::in(Role::assignableValues())],
+            'role' => [
+                'nullable',
+                'string',
+                function (string $attribute, mixed $value, Closure $fail): void {
+                    $actor = auth()->user();
+
+                    if (! $actor instanceof User || ! app(AssignableRoles::class)->allows($actor, is_string($value) ? $value : null)) {
+                        $fail(__('Invalid role.'));
+                    }
+                },
+            ],
             'locale' => ['required', Rule::in(['es', 'en'])],
         ]);
 
@@ -43,8 +55,15 @@ class Create extends Component
         $this->redirect(route('admin.users.invitations'), navigate: true);
     }
 
-    public function render(): View
+    public function render(AssignableRoles $assignableRoles): View
     {
-        return view('livewire.users.create');
+        /** @var User $actor */
+        $actor = auth()->user();
+
+        return view('livewire.users.create', [
+            'roleOptions' => $assignableRoles->for($actor)
+                ->mapWithKeys(fn ($role): array => [$role->name => $assignableRoles->label($role)])
+                ->all(),
+        ]);
     }
 }

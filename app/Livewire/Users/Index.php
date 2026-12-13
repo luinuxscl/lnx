@@ -7,9 +7,9 @@ use App\Actions\RecordAdministrativeActivity;
 use App\Actions\SearchUsers;
 use App\Actions\SuspendUser;
 use App\Enums\AdministrativeAction;
-use App\Enums\Role;
 use App\Models\User;
 use App\Models\UserInvitation;
+use App\Support\Roles\AssignableRoles;
 use Flux\Flux;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -19,6 +19,7 @@ use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
+use Spatie\Permission\Models\Role as SpatieRole;
 
 #[Title('Users')]
 class Index extends Component
@@ -131,7 +132,7 @@ class Index extends Component
 
     private function normalizeRole(): void
     {
-        if (! in_array($this->role, SearchUsers::ROLES, true)) {
+        if (! in_array($this->role, SearchUsers::allowedRoles(), true)) {
             $this->role = 'all';
         }
     }
@@ -239,7 +240,7 @@ class Index extends Component
     public function confirmStatusChange(User $user, string $action): void
     {
         abort_unless(in_array($action, ['suspend', 'reactivate'], true), 404);
-        abort_if($user->is(auth()->user()) || $user->hasRole(Role::Root), 403);
+        abort_if($user->is(auth()->user()) || $user->isRoot(), 403);
         $this->authorize($action, $user);
 
         $this->pendingUserId = $user->id;
@@ -296,7 +297,7 @@ class Index extends Component
         $processed = 0;
 
         foreach ($targets as $user) {
-            if ($user->is(auth()->user()) || $user->hasRole(Role::Root)) {
+            if ($user->is(auth()->user()) || $user->isRoot()) {
                 continue;
             }
 
@@ -356,13 +357,13 @@ class Index extends Component
     private function destroyUser(User $user): void
     {
         abort_if($user->is(auth()->user()), 403, 'You cannot delete your own account.');
-        abort_if($user->hasRole(Role::Root), 403, 'Root accounts cannot be deleted.');
+        abort_if($user->isRoot(), 403, 'Root accounts cannot be deleted.');
 
         $this->authorize('delete', $user);
 
         DB::transaction(function () use ($user): void {
             $current = User::query()->whereKey($user->id)->firstOrFail();
-            abort_if($current->is(auth()->user()) || $current->hasRole(Role::Root), 403);
+            abort_if($current->is(auth()->user()) || $current->isRoot(), 403);
             $this->authorize('delete', $current);
             app(RecordAdministrativeActivity::class)->handle(auth()->user(), AdministrativeAction::UserDeleted, $current, ['name' => $current->name, 'email' => $current->email], []);
             $current->delete();
@@ -388,11 +389,20 @@ class Index extends Component
             sortDirection: $this->sortDirection,
         );
 
+        $assignableRoles = app(AssignableRoles::class);
+        $roleFilterOptions = SpatieRole::query()
+            ->orderBy('name')
+            ->get(['id', 'name', 'label'])
+            ->mapWithKeys(fn (SpatieRole $role): array => [$role->name => $assignableRoles->label($role)])
+            ->all();
+        $roleFilterOptions['none'] = __('Standard user');
+
         return view('livewire.users.index', [
             'users' => $users,
             'stats' => $this->stats(),
             'pageIds' => $this->selectableIds($users->getCollection()),
             'perPageOptions' => SearchUsers::PER_PAGE,
+            'roleFilterOptions' => $roleFilterOptions,
         ])->layout('layouts.app');
     }
 
@@ -426,7 +436,7 @@ class Index extends Component
     private function selectableIds(Collection $users): array
     {
         return $users
-            ->reject(fn (User $user) => $user->is(auth()->user()) || $user->hasRole(Role::Root))
+            ->reject(fn (User $user) => $user->is(auth()->user()) || $user->isRoot())
             ->pluck('id')
             ->all();
     }

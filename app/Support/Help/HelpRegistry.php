@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
+use Spatie\Permission\Exceptions\PermissionDoesNotExist;
 
 /**
  * In-memory registry of the help articles and FAQs declared by installed packages.
@@ -29,7 +30,7 @@ class HelpRegistry
     /**
      * Declared entries, keyed by their slug.
      *
-     * @var array<string, array{source: string, slug: string, type: string, group: string, title: string, summary: string, body: string, roles: list<string>, order: int, route: string|null}>
+     * @var array<string, array{source: string, slug: string, type: string, group: string, title: string, summary: string, body: string, roles: list<string>, permissions: list<string>, order: int, route: string|null}>
      */
     private array $entries = [];
 
@@ -85,6 +86,7 @@ class HelpRegistry
                 'summary' => $this->requiredString($slug, $entry, 'summary'),
                 'body' => $this->requiredString($slug, $entry, 'body'),
                 'roles' => $this->roles($slug, $entry['roles'] ?? []),
+                'permissions' => $this->permissions($slug, $entry),
                 'order' => $this->order($slug, $entry['order'] ?? 0),
                 'route' => $this->route($slug, $entry['route'] ?? null),
             ];
@@ -98,7 +100,7 @@ class HelpRegistry
      * their declared order. Within each source, entries keep their declared
      * order and then sort by slug.
      *
-     * @return list<array{source: string, slug: string, type: string, group: string, title: string, summary: string, body: string, roles: list<string>, order: int, route: string|null}>
+     * @return list<array{source: string, slug: string, type: string, group: string, title: string, summary: string, body: string, roles: list<string>, permissions: list<string>, order: int, route: string|null}>
      */
     public function all(User $user): array
     {
@@ -111,7 +113,7 @@ class HelpRegistry
     /**
      * Every declared entry, without filtering by identity, in catalog order.
      *
-     * @return list<array{source: string, slug: string, type: string, group: string, title: string, summary: string, body: string, roles: list<string>, order: int, route: string|null}>
+     * @return list<array{source: string, slug: string, type: string, group: string, title: string, summary: string, body: string, roles: list<string>, permissions: list<string>, order: int, route: string|null}>
      */
     public function declared(): array
     {
@@ -144,7 +146,7 @@ class HelpRegistry
     /**
      * A readable entry by slug, or null when it does not exist or is restricted.
      *
-     * @return array{source: string, slug: string, type: string, group: string, title: string, summary: string, body: string, roles: list<string>, order: int, route: string|null}|null
+     * @return array{source: string, slug: string, type: string, group: string, title: string, summary: string, body: string, roles: list<string>, permissions: list<string>, order: int, route: string|null}|null
      */
     public function find(string $slug, User $user): ?array
     {
@@ -160,7 +162,7 @@ class HelpRegistry
      * resolved to the current locale. A blank term returns every readable
      * entry.
      *
-     * @return list<array{source: string, slug: string, type: string, group: string, title: string, summary: string, body: string, roles: list<string>, order: int, route: string|null}>
+     * @return list<array{source: string, slug: string, type: string, group: string, title: string, summary: string, body: string, roles: list<string>, permissions: list<string>, order: int, route: string|null}>
      */
     public function search(string $term, User $user): array
     {
@@ -213,22 +215,36 @@ class HelpRegistry
     }
 
     /**
-     * A registered entry is visible when it has no role restriction, when the
-     * identity holds one of its roles, or when the identity is root.
+     * A registered entry is visible when it has no permission or role
+     * restriction, when the identity holds one of its permissions or roles, or
+     * when the identity is root.
      *
-     * @param  array{roles: list<string>}  $entry
+     * @param  array{roles?: list<string>, permissions?: list<string>}  $entry
      */
     public function visible(array $entry, User $user): bool
     {
-        if ($user->hasRole(Role::Root)) {
+        if ($user->isRoot()) {
             return true;
         }
 
-        if ($entry['roles'] === []) {
+        $permissions = $entry['permissions'] ?? [];
+        $roles = $entry['roles'] ?? [];
+
+        if ($permissions === [] && $roles === []) {
             return true;
         }
 
-        foreach ($entry['roles'] as $role) {
+        foreach ($permissions as $permission) {
+            try {
+                if ($user->can($permission)) {
+                    return true;
+                }
+            } catch (PermissionDoesNotExist) {
+                continue;
+            }
+        }
+
+        foreach ($roles as $role) {
             if ($user->hasRole($role)) {
                 return true;
             }
@@ -276,6 +292,51 @@ class HelpRegistry
 
             if (! in_array($value, $values, true)) {
                 $values[] = $value;
+            }
+        }
+
+        return $values;
+    }
+
+    /**
+     * Normalize the declared permissions to unique non-empty strings.
+     *
+     * @param  array<array-key, mixed>  $entry
+     * @return list<string>
+     */
+    private function permissions(string $slug, array $entry): array
+    {
+        if (! array_key_exists('permissions', $entry)) {
+            return [];
+        }
+
+        $raw = $entry['permissions'];
+
+        if (is_string($raw)) {
+            if ($raw === '') {
+                throw new InvalidArgumentException("Help entry [{$slug}] must declare non-empty permissions.");
+            }
+
+            return [$raw];
+        }
+
+        if (! is_array($raw) || $raw === []) {
+            throw new InvalidArgumentException(
+                "Help entry [{$slug}] must declare permissions as a non-empty string or list of strings."
+            );
+        }
+
+        $values = [];
+
+        foreach ($raw as $permission) {
+            if (! is_string($permission) || $permission === '') {
+                throw new InvalidArgumentException(
+                    "Help entry [{$slug}] must declare each permission as a non-empty string."
+                );
+            }
+
+            if (! in_array($permission, $values, true)) {
+                $values[] = $permission;
             }
         }
 

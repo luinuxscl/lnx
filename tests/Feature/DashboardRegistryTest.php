@@ -109,5 +109,6 @@ it('lists the widgets registered by the kit', function () {
         app(DashboardRegistry::class)->all(),
     );
 
-    expect($ids)->toContain('lnx.account', 'lnx.users', 'lnx.root_tools');
+    expect($ids)->toContain('lnx.account', 'lnx.users')
+        ->and($ids)->not->toContain('lnx.root_tools');
 });

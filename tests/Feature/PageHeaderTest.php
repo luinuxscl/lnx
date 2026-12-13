@@ -3,7 +3,6 @@
 use App\Enums\Role;
 use App\Models\DocumentExtraction;
 use App\Models\KnowledgeDocument;
-use App\Models\SupportTicket;
 use App\Models\User;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Support\Facades\Route;
@@ -102,8 +101,6 @@ it('renders breadcrumbs on every page', function () {
 
     $extraction = DocumentExtraction::factory()->create(['user_id' => $root->id]);
 
-    $ticket = SupportTicket::factory()->for($root)->create(['title' => 'Breadcrumb ticket']);
-
     $pages = [
         [route('dashboard'), $user],
         [route('admin.users.index'), $root],
@@ -117,8 +114,6 @@ it('renders breadcrumbs on every page', function () {
         [route('knowledge.show', $document), $root],
         [route('documents.index'), $root],
         [route('documents.show', $extraction), $root],
-        [route('support.index'), $root],
-        [route('support.show', $ticket), $root],
         [route('admin.activity.index'), $root],
         [route('admin.sam.index'), $root],
         [route('admin.setup.index'), $root],

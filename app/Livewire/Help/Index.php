@@ -3,6 +3,7 @@
 namespace App\Livewire\Help;
 
 use App\Models\User;
+use App\Support\Contact\ContactRegistry;
 use App\Support\Help\HelpCatalog;
 use Illuminate\View\View;
 use Livewire\Attributes\Title;
@@ -25,7 +26,7 @@ class Index extends Component
 
     public function mount(): void
     {
-        if (! in_array($this->tab, self::TABS, true)) {
+        if (! in_array($this->tab, $this->availableTabs(), true)) {
             $this->tab = 'guides';
         }
 
@@ -41,10 +42,20 @@ class Index extends Component
 
     public function setTab(string $tab): void
     {
-        if (in_array($tab, self::TABS, true)) {
+        if (in_array($tab, $this->availableTabs(), true)) {
             $this->tab = $tab;
             $this->topic = '';
         }
+    }
+
+    /**
+     * @return list<string>
+     */
+    protected function availableTabs(): array
+    {
+        return app(ContactRegistry::class)->current() !== null
+            ? self::TABS
+            : ['guides', 'faq'];
     }
 
     public function render(): View
@@ -53,6 +64,12 @@ class Index extends Component
         $user = auth()->user();
 
         abort_unless($user instanceof User, 401);
+
+        $contact = app(ContactRegistry::class)->current();
+
+        if ($this->tab === 'support' && $contact === null) {
+            $this->tab = 'guides';
+        }
 
         $registry = app(HelpCatalog::class);
         $all = $registry->all($user);
@@ -80,6 +97,7 @@ class Index extends Component
         }
 
         return view('livewire.help.index', [
+            'contact' => $contact,
             'selected' => $selected,
             'selectedHtml' => $selected === null ? null : $registry->bodyHtml($selected),
             'entryBodies' => $entryBodies,

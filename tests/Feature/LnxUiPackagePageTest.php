@@ -29,7 +29,7 @@ it('shows the installed package version and the design gallery for a root user',
     $this->actingAs($user)->get(route('admin.packages.lnx-ui'))
         ->assertOk()
         ->assertSee('lnx-ui')
-        ->assertSee('Packages')
+        ->assertSee('Paquetes')
         ->assertSee('Componentes UI/UX')
         ->assertSee('Versión instalada')
         ->assertSee('Sin comprobar')

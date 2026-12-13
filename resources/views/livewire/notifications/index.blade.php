@@ -47,9 +47,6 @@
                     <div class="space-y-2">
                         <flux:badge :color="$notification->read_at === null ? 'amber' : 'zinc'">{{ $notification->read_at === null ? __('Unread') : __('Read') }}</flux:badge>
                         <flux:text>{{ $this->message($notification) }}</flux:text>
-                        @if ($supportLink = $this->supportLink($notification))
-                            <flux:button size="sm" :href="$supportLink" wire:navigate>{{ __('View request') }}</flux:button>
-                        @endif
                         @if ($moduleLink = $this->moduleLink($notification))
                             <flux:button size="sm" :href="$moduleLink" wire:navigate>{{ __('View') }}</flux:button>
                         @endif

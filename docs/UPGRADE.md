@@ -6,6 +6,59 @@ orden exacto y la verificación que las cierra. Las releases sin entrada aquí s
 adoptan actualizando dependencias y `lnx_version` en `.ai/kit-manifest.json`
 (ver [«Versionado de lnx»](../README.md#versionado-de-lnx-semver)).
 
+## Extracción del soporte al módulo `luinuxscl/support` (3.0.0, cambio incompatible)
+
+El sistema de tickets y el panel de soporte salen del kit hacia el paquete
+`luinuxscl/support`. El kit conserva únicamente los puntos de enganche
+(`ContactRegistry` e `IndicatorRegistry`), sin registrar ningún canal ni
+indicador por defecto.
+
+Archivos del kit que debes borrar en tu proyecto derivado al portar este cambio:
+
+- `app/Events/SupportPublicReplyAdded.php`, `SupportTicketCreated.php`, `SupportTicketStatusChanged.php`
+- `app/Http/Controllers/SupportAttachmentController.php`
+- `app/Livewire/Support/Index.php`, `Panel.php`, `Show.php`
+- `app/Models/SupportAttachment.php`, `SupportMessage.php`, `SupportTicket.php`
+- `app/Notifications/SupportTicketUpdated.php`
+- `app/Support/TicketService.php`
+- `database/factories/SupportTicketFactory.php`
+- `database/migrations/2026_10_04_163922_create_support_tickets_table.php`
+- `database/migrations/2026_10_04_163923_create_support_messages_table.php`
+- `database/migrations/2026_10_04_163924_create_support_attachments_table.php`
+- `database/migrations/2026_10_04_165750_create_support_status_changes_table.php`
+- `database/migrations/2026_10_20_210651_add_help_topic_to_support_tickets_table.php`
+- `resources/views/livewire/support/index.blade.php`, `panel.blade.php`, `show.blade.php`
+- `tests/Feature/HelpSupportTest.php`, `tests/Feature/SupportTicketTest.php`
+
+Elige uno de los dos caminos según si tu aplicación usa soporte:
+
+### Camino A: con módulo (`luinuxscl/support`)
+
+1. Añade el repositorio VCS `https://github.com/luinuxscl/support.git` al
+   `composer.json` e instala el paquete: `composer require luinuxscl/support:^0.1`.
+2. Borra los archivos del kit listados arriba y aplica el parche del kit (rutas,
+   `AppServiceProvider`, `HelpServiceProvider`, `TextAssistant`, `Notifications/Index`,
+   `RootMenuLayout`, `Breadcrumbs`, traducciones y migraciones de mensajería interna).
+3. Ejecuta en orden:
+   - `php artisan migrate` (las cinco migraciones originales conservan su nombre y
+     Laravel las da por ejecutadas; la migración de datos del paquete actualiza
+     notificaciones y slugs de ayuda de forma idempotente)
+   - `php artisan permissions:sync` (crea `support.manage` y lo asigna a `admin`)
+   - `php artisan help:sync`
+   - `php artisan navigation:sync`
+
+### Camino B: sin módulo
+
+1. **Antes de desplegar**, cuenta las filas existentes en producción:
+   `SELECT COUNT(*) FROM support_tickets;`
+   Si hay datos, expórtalos y confirma con el mantenedor antes de continuar.
+2. Borra los archivos del kit listados arriba y aplica el parche del kit.
+3. **Conserva las tablas** (`support_tickets`, `support_messages`,
+   `support_attachments`, `support_status_changes`) en la base de datos: no las
+   elimines automáticamente.
+4. Ejecuta `php artisan help:sync` y `php artisan navigation:sync` (la entrada
+   huérfana de menú queda oculta sin romper la navegación).
+
 ## Mostrar la versión real en la imagen desplegada
 
 En `.github/workflows/publish.yml`: añade `fetch-depth: 0` al checkout, un paso
@@ -26,6 +79,85 @@ versión en `.ai/kit-manifest.json`. Compruébalo con
 > El kit para agentes (`.ai/`) se sincroniza con
 > `scripts/update-agent-kit.py`; el código de la aplicación, no. Si una entrada
 > de este archivo toca `app/`, `config/` o `composer.json`, es trabajo manual.
+
+## Menú del root con región `modules` (3.0.0, ADR 0005 corte 2)
+
+El menú de `root` pasa a un layout curado por el kit y a una región nueva,
+`modules`, para lo que publican los paquetes. Es código de `app/`, `database/`,
+`resources/` y `lang/`, así que se porta a mano (parche de tres vías desde la
+release de partida). Archivos principales: `App\Enums\NavigationRegion`,
+`App\Support\Navigation\RootMenuLayout`, `App\Actions\ApplyRootMenuLayout`,
+`NavigationSync`, `MenuResolver`, `NavigationSeeder`, `NavigationSyncCommand`,
+`App\Livewire\Navigation\Index` y las vistas del sidebar y del gestor.
+
+Qué pasa al actualizar (en cada despliegue corre `NavigationSeeder`):
+
+- **Layout anterior intacto** (`bottom` con un solo grupo «Developer Mode» con su
+  lista por defecto, con o sin Roles, sin ítems editados ni ocultos, y `main` sin
+  grupos de root): se sustituye por el nuevo. Los grupos de catálogo de `main`
+  con rutas de paquetes pasan a `modules`; los grupos que solo contienen rutas
+  del kit (los heredados ya ocultos) se eliminan.
+- **Layout personalizado por root:** no se toca. `php artisan navigation:sync`
+  avisa y root usa **Restaurar el menú recomendado** en `/admin/navigation`
+  (audiencia root), que reconstruye `main` y `bottom` y lleva a `modules` los
+  grupos de paquetes y sus enlaces propios.
+- **Instalación nueva:** recibe el layout nuevo directamente.
+- `admin` y `user` no cambian.
+
+Si tu app añade rutas de consola propias a `root`, no las pierdas: al restaurar
+se tratan como módulos (pasan a `modules`) salvo que estén en
+`RootMenuLayout::KIT_ROUTES`. Verifica con `php artisan db:seed --class=NavigationSeeder`
+y `php artisan navigation:sync`.
+
+## Roles dinámicos y permisos declarados (3.0.0, ADR 0003)
+
+Cortes 1–3 del [ADR 0003](adr/0003-roles-dinamicos-y-permisos-declarados.md):
+roles personalizados en `/admin/roles`, núcleo autorizado por permisos `lnx.*` y
+ayuda visible por permiso. Es código de `app/`, así que se porta a mano.
+
+### 1. Porta el código del kit
+
+El cambio toca unos 90 archivos (políticas, Livewire de usuarios, roles y ayuda,
+rutas, vistas, traducciones, pruebas). Lo más simple es un parche de tres vías
+desde la release de partida:
+
+```bash
+git fetch <ruta-lnx> develop:refs/lnx/develop 'refs/tags/v2.2.0:refs/lnx/v2.2.0'
+git diff refs/lnx/v2.2.0 refs/lnx/develop -- . ':!CHANGELOG.md' ':!.ai/kit-manifest.json' > lnx.patch
+git apply --3way lnx.patch
+```
+
+Copia también `docs/adr/0003-roles-dinamicos-y-permisos-declarados.md`: lo enlaza
+`.ai/rules/general.md` y `check-agent-context.py` falla sin él. En `lang/*.json`
+conserva las claves de la app y añade las del kit; no reordenes el archivo.
+
+### 2. Revisa los chequeos de rol propios de la app
+
+`tests/Feature/AuthorizationArchitectureTest.php` falla si hay `hasRole` o
+`hasAnyRole` fuera de su lista permitida. Pasa cada uso a un permiso
+(`$user->can(...)`), a `$user->isRoot()` si es consola de root, o, si es una
+regla propia que aún no tiene permiso, añádelo a la lista con un comentario.
+
+### 3. Migra y sincroniza permisos
+
+```bash
+php artisan migrate          # metadata en roles y help_entries.permissions
+php artisan permissions:sync # concede lnx.* a admin
+```
+
+Sin `permissions:sync`, los admins pierden el acceso a usuarios, invitaciones y
+conocimiento. Hazlo también en producción tras desplegar (o deja que lo corra el
+arranque del contenedor si siembra al iniciar). `help:sync` avisará de entradas
+de ayuda con roles obsoletos: pásalas a `permissions`.
+
+Para adoptar las plantillas de rol declaradas por paquetes ([ADR 0004](adr/0004-plantillas-de-rol-y-gestion-delegada.md) corte 1), ejecuta `php artisan migrate` (añade `template` y `template_state` en `roles` y crea `retired_role_templates`) y luego `php artisan permissions:sync` para materializar las plantillas registradas.
+
+Para la gestión delegada de roles ([ADR 0004](adr/0004-plantillas-de-rol-y-gestion-delegada.md) corte 2), ejecuta `php artisan permissions:sync` para conceder `lnx.manage_roles` a `admin`: la ruta `/admin/roles` pasa de `role:root` a `can:lnx.manage_roles` y sin el sync los admins pierden el acceso a la pantalla.
+
+### 4. Verifica
+
+`php artisan test --compact`, Pint y PHPStan. Entra como admin a Usuarios y como
+root a `/admin/roles`.
 
 ## API OAuth y webhooks firmados (2.2.0)
 

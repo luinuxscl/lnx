@@ -109,14 +109,14 @@ it('clears filters and validation errors together', function () {
         ->assertSet('status', '');
 });
 
-it('links the AI tools on the root dashboard without rendering the consumption summary', function () {
+it('links the AI tools on the root operations center without rendering the consumption summary', function () {
     $root = usageRoot();
     AiUsageEvent::factory()->reportedCost(1.25)->create(['user_id' => $root->id]);
 
     $this->actingAs($root)->get(route('dashboard'))
         ->assertOk()
         ->assertSee(route('admin.ai.index'))
-        ->assertDontSee(route('admin.ai.usage'))
+        ->assertSee(route('admin.ai.usage'))
         ->assertDontSee(__('AI consumption this month'));
 
     $admin = User::factory()->create();

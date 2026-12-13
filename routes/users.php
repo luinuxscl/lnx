@@ -1,6 +1,5 @@
 <?php
 
-use App\Enums\Role;
 use App\Http\Controllers\UsersExportController;
 use App\Livewire\Users\Edit;
 use App\Livewire\Users\Index;
@@ -9,15 +8,16 @@ use Illuminate\Support\Facades\Route;
 
 Route::middleware([
     'auth',
-    'role:'.Role::Root->value.'|'.Role::Admin->value,
+    'can:lnx.view_users',
 ])->prefix('admin/users')->name('admin.users.')->group(function () {
     Route::livewire('/', Index::class)->name('index')->menu([
         'label' => 'Users',
         'icon' => 'users',
         'group' => 'Administration',
         'group_icon' => 'cog-6-tooth',
-        'audiences' => ['root', 'admin'],
-        'roles' => ['root', 'admin'],
+        'audiences' => ['root', 'admin', 'user'],
+        'can' => 'lnx.view_users',
+        'auto' => true,
     ]);
     Route::livewire('invitations', Invitations::class)->name('invitations');
     Route::get('export', UsersExportController::class)->name('export');

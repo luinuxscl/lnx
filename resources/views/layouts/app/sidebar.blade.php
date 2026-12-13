@@ -3,8 +3,8 @@
     <head>
         @include('partials.head')
     </head>
-    <body class="min-h-screen bg-white dark:bg-zinc-800">
-        <flux:sidebar sticky collapsible class="border-e border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900">
+    <body class="min-h-screen bg-white dark:bg-zinc-900">
+        <flux:sidebar sticky collapsible class="border-e border-zinc-200 bg-zinc-50 dark:border-white/10 dark:bg-zinc-950">
             <flux:sidebar.header>
                 <x-app-logo :sidebar="true" href="{{ route('dashboard') }}" wire:navigate />
                 <flux:sidebar.collapse class="in-data-flux-sidebar-on-desktop:not-in-data-flux-sidebar-collapsed-desktop:-mr-2" />
@@ -13,18 +13,50 @@
             @php
                 $navigation = app(\App\Support\Navigation\MenuResolver::class)->resolve(auth()->user());
                 $mainNavigation = array_values(array_filter($navigation, fn ($group) => $group['region'] === 'main'));
+                $modulesNavigation = array_values(array_filter($navigation, fn ($group) => $group['region'] === 'modules'));
                 $bottomNavigation = array_values(array_filter($navigation, fn ($group) => $group['region'] === 'bottom'));
+                $contact = app(\App\Support\Contact\ContactRegistry::class)->current();
             @endphp
 
             <flux:sidebar.nav>
                 @include('partials.navigation-sidebar', ['groups' => $mainNavigation])
+
+                @if ($modulesNavigation !== [])
+                    @include('partials.navigation-sidebar-heading', ['heading' => __('Modules'), 'dataTest' => 'sidebar-modules'])
+                    @include('partials.navigation-sidebar', ['groups' => $modulesNavigation])
+                @endif
             </flux:sidebar.nav>
 
             <flux:spacer />
 
-            @if ($bottomNavigation !== [])
+            @if ($bottomNavigation !== [] || $contact !== null)
                 <flux:sidebar.nav>
                     @include('partials.navigation-sidebar', ['groups' => $bottomNavigation])
+
+                    @if ($contact !== null)
+                        @if ($contact['url'] !== null)
+                            <flux:sidebar.item
+                                :icon="$contact['icon']"
+                                :href="$contact['url']"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                data-test="contact-sidebar-item"
+                            >
+                                {{ __($contact['label']) }}
+                            </flux:sidebar.item>
+                        @else
+                            <flux:sidebar.item
+                                as="button"
+                                type="button"
+                                :icon="$contact['icon']"
+                                x-data
+                                x-on:click="$dispatch({{ Js::from($contact['event']) }})"
+                                data-test="contact-sidebar-item"
+                            >
+                                {{ __($contact['label']) }}
+                            </flux:sidebar.item>
+                        @endif
+                    @endif
                 </flux:sidebar.nav>
             @endif
 
@@ -36,6 +68,8 @@
             <flux:sidebar.toggle class="lg:hidden" icon="bars-2" inset="left" />
 
             <flux:spacer />
+
+            <x-dev-credentials-pill />
 
             <flux:button
                 variant="ghost"
@@ -49,18 +83,6 @@
                 :aria-label="__('Help')"
                 :title="__('Help')"
             />
-            @if (auth()->user()->hasRole(\App\Enums\Role::Root))
-                <flux:button
-                    variant="ghost"
-                    size="sm"
-                    square
-                    icon="envelope"
-                    :href="route('admin.emails.index')"
-                    wire:navigate
-                    :aria-label="__('Sent emails')"
-                    :title="__('Sent emails')"
-                />
-            @endif
             <livewire:notifications.bell />
 
             <flux:button
@@ -130,7 +152,9 @@
 
         {{ $slot }}
 
-        <livewire:support.panel />
+        @if ($contact !== null && $contact['component'] !== null)
+            @livewire($contact['component'])
+        @endif
 
         @php($samSurface = app(\Luinuxscl\LnxSam\SamRuntime::class)->surface())
         @if ($samSurface)

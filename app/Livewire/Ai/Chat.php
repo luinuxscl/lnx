@@ -4,7 +4,6 @@ namespace App\Livewire\Ai;
 
 use App\Ai\AiConfig;
 use App\Ai\ChatService;
-use App\Enums\Role;
 use App\Models\AiAssistant;
 use App\Models\AiConversation;
 use App\Models\KnowledgeBase;
@@ -180,7 +179,7 @@ class Chat extends Component
         /** @var User $user */
         $user = auth()->user();
 
-        if (! $user->hasRole([Role::Root, Role::Admin])) {
+        if (! $user->can('lnx.configure_chat')) {
             $this->errorMessage = __('You are not allowed to change the prompt or model.');
 
             return;
@@ -287,7 +286,7 @@ class Chat extends Component
             'isReady' => $chatService->isReady(),
             'bases' => KnowledgeBase::query()->visibleTo($user)->orderBy('name')->get(),
             'assistants' => AiAssistant::query()->visibleTo($user)->orderBy('name')->get(),
-            'canConfigure' => $user->hasRole([Role::Root, Role::Admin]),
+            'canConfigure' => $user->can('lnx.configure_chat'),
             'availableModels' => array_keys(app(AiConfig::class)->allowedModels()),
         ])->layout('layouts.app');
     }

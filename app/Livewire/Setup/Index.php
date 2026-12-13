@@ -3,7 +3,6 @@
 namespace App\Livewire\Setup;
 
 use App\Actions\DiagnoseSetup;
-use App\Enums\Role;
 use App\Models\Setting;
 use App\Notifications\SetupTestEmailNotification;
 use Flux\Flux;
@@ -107,7 +106,7 @@ class Index extends Component
 
     private function authorizeRoot(): void
     {
-        abort_unless(auth()->user()?->hasRole(Role::Root) && Gate::allows('viewAny', Setting::class), 403);
+        abort_unless(auth()->user()?->isRoot() && Gate::allows('viewAny', Setting::class), 403);
     }
 
     public function render(): View

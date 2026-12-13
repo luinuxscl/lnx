@@ -1,10 +1,26 @@
 # Roadmap de prioridades
 
-Última revisión: 2026-11-26. Priorización acordada con el mantenedor.
+Última revisión: 2026-12-12. Priorización acordada con el mantenedor.
 
 Este documento conserva el orden global de trabajo. GitHub es la fuente del estado y los criterios de aceptación de cada issue; los órdenes parciales escritos en ellas se concilian aquí. Las etapas no son compromisos de fecha. El esfuerzo es comparativo por alcance, no una estimación de duración.
 
 ## Próximo trabajo
+
+**La base llega a todas las apps
+([#99](https://github.com/luinuxscl/lnx/issues/99), prioritaria):** cada cambio
+de layout, menú o vistas del kit se porta a mano. El porte del ADR 0005 a
+`crm-app` tuvo 16 archivos en conflicto. Falta el diseño.
+
+**Vistas del rol root (ADR 0005):** entregado
+([#124](https://github.com/luinuxscl/lnx/issues/124)–[#126](https://github.com/luinuxscl/lnx/issues/126),
+[lnx-ui#7](https://github.com/luinuxscl/lnx-ui/issues/7)) y portado a
+`like-innovacion` y `crm-app` (2026-12-11). Sin comprobar en las demás apps
+derivadas. Pendiente de release en el kit.
+
+**Roles dinámicos y plantillas (ADR 0003 y 0004):** cortes entregados
+([#111](https://github.com/luinuxscl/lnx/issues/111)–[#113](https://github.com/luinuxscl/lnx/issues/113),
+[#119](https://github.com/luinuxscl/lnx/issues/119) y
+[#120](https://github.com/luinuxscl/lnx/issues/120)); detalle en CHANGELOG.
 
 **Sam — Fase 3b (análisis del filtro, 2026-11-08):** contrato
 `SamListSignals`, `SamRuntime::signalsForFilter()`, caché ambiental antes de

@@ -1,9 +1,11 @@
-<section class="w-full space-y-6">
-    <x-lnx-ui::page-header :title="__('Users')" icon="users" color="blue">
-        <x-slot:actions>
-            <x-help-topic slug="lnx.users-invitations" />
-        </x-slot:actions>
-    </x-lnx-ui::page-header>
+<x-root-view
+    :title="__('Users')"
+    icon="users"
+    color="blue"
+>
+    <x-slot:actions>
+        <x-help-topic slug="lnx.users-invitations" />
+    </x-slot:actions>
 
     <div class="grid grid-cols-12 gap-4">
         <x-lnx-ui::stat-card
@@ -95,11 +97,7 @@
                         name="role"
                         icon="user-group"
                         :label="__('Role')"
-                        :options="[
-                            'root' => __(\App\Enums\Role::Root->label()),
-                            'admin' => __(\App\Enums\Role::Admin->label()),
-                            'none' => __('Standard user'),
-                        ]"
+                        :options="$roleFilterOptions"
                         :any-label="__('All roles')"
                         :active="$role !== 'all'"
                     />
@@ -134,15 +132,16 @@
 
             <x-slot:actions>
                 <flux:button icon="arrow-down-tray" :href="$this->exportUrl()">{{ __('Export CSV') }}</flux:button>
-                <flux:button :href="route('admin.users.invitations')" wire:navigate>{{ __('Invitations') }}</flux:button>
-                @if (auth()->user()->hasRole(\App\Enums\Role::Root))
+                @if (auth()->user()->isRoot())
                     <flux:modal.trigger name="create-user">
                         <flux:button icon="user-plus">{{ __('Create user') }}</flux:button>
                     </flux:modal.trigger>
                 @endif
-                <flux:modal.trigger name="invite-user">
-                    <flux:button variant="primary" icon="plus">{{ __('Invite user') }}</flux:button>
-                </flux:modal.trigger>
+                @can('create', \App\Models\UserInvitation::class)
+                    <flux:modal.trigger name="invite-user">
+                        <flux:button variant="primary" icon="plus">{{ __('Invite user') }}</flux:button>
+                    </flux:modal.trigger>
+                @endcan
             </x-slot:actions>
 
             <flux:table.columns>
@@ -168,7 +167,7 @@
                             <flux:checkbox
                                 wire:model.live="selected"
                                 value="{{ $user->id }}"
-                                :disabled="$user->is(auth()->user()) || $user->hasRole(\App\Enums\Role::Root)"
+                                :disabled="$user->is(auth()->user()) || $user->isRoot()"
                                 :aria-label="__('Select :name', ['name' => $user->name])"
                             />
                         </flux:table.cell>
@@ -177,20 +176,15 @@
                                 <x-user-avatar :user="$user" size="sm" />
                                 <div class="min-w-0">
                                     <div class="truncate text-base font-semibold text-zinc-900 dark:text-white">
-                                        @if ($user->hasRole(\App\Enums\Role::Root))
+                                        @if ($user->isRoot())
                                             {{ $user->name }}
                                         @else
                                             <a href="{{ route('admin.users.edit', $user) }}" wire:navigate class="rounded hover:underline focus-visible:underline focus-visible:outline-none">{{ $user->name }}</a>
                                         @endif
                                     </div>
                                     <div class="truncate text-xs font-normal text-zinc-500 dark:text-zinc-400">
-                                        @if ($user->hasRole(\App\Enums\Role::Root))
-                                            {{ __(\App\Enums\Role::Root->label()) }}
-                                        @elseif ($user->hasRole(\App\Enums\Role::Admin))
-                                            {{ __(\App\Enums\Role::Admin->label()) }}
-                                        @else
-                                            {{ __('Standard user') }}
-                                        @endif
+                                        @php($userRole = $user->roleName())
+                                        {{ $userRole !== null ? ($roleFilterOptions[$userRole] ?? $userRole) : __('Standard user') }}
                                     </div>
                                     <div class="truncate text-xs text-zinc-500 lg:hidden dark:text-zinc-400">{{ $user->email }}</div>
                                 </div>
@@ -222,7 +216,7 @@
                         </flux:table.cell>
                         <flux:table.cell class="text-zinc-500 max-lg:hidden dark:text-zinc-400">{{ $user->created_at->format('d/m/Y') }}</flux:table.cell>
                         <flux:table.cell align="end">
-                            @if ($user->hasRole(\App\Enums\Role::Root))
+                            @if ($user->isRoot())
                                 <flux:text>{{ __('Managed outside the app') }}</flux:text>
                             @else
                                 <div class="flex items-center justify-end gap-1">
@@ -271,7 +265,7 @@
                                         <flux:modal.trigger name="invite-user">
                                             <flux:button size="sm" variant="primary" icon="plus">{{ __('Invite user') }}</flux:button>
                                         </flux:modal.trigger>
-                                        @if (auth()->user()->hasRole(\App\Enums\Role::Root))
+                                        @if (auth()->user()->isRoot())
                                             <flux:modal.trigger name="create-user">
                                                 <flux:button size="sm" icon="user-plus">{{ __('Create user') }}</flux:button>
                                             </flux:modal.trigger>
@@ -364,13 +358,15 @@
         </div>
     </flux:modal>
 
-    @if (request()->boolean('invite'))
+    @if (request()->boolean('invite') && auth()->user()->can('create', \App\Models\UserInvitation::class))
         <div x-data x-init="$nextTick(() => $dispatch('modal-show', { name: 'invite-user' }))"></div>
     @endif
 
-    <livewire:users.create />
+    @can('create', \App\Models\UserInvitation::class)
+        <livewire:users.create />
+    @endcan
 
-    @if (auth()->user()->hasRole(\App\Enums\Role::Root))
+    @if (auth()->user()->isRoot())
         <livewire:users.create-direct />
     @endif
-</section>
+</x-root-view>

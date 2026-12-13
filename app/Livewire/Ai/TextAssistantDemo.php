@@ -2,7 +2,6 @@
 
 namespace App\Livewire\Ai;
 
-use App\Enums\Role;
 use App\Models\Setting;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
@@ -37,7 +36,7 @@ class TextAssistantDemo extends Component
     private function authorizeRoot(): void
     {
         abort_unless(
-            auth()->user()?->hasRole(Role::Root) && Gate::allows('viewAny', Setting::class),
+            auth()->user()?->isRoot() && Gate::allows('viewAny', Setting::class),
             403,
         );
     }

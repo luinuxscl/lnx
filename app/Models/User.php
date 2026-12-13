@@ -66,6 +66,11 @@ class User extends Authenticatable implements PasskeyUser
             : Storage::disk('public')->url($this->avatar_path);
     }
 
+    public function isRoot(): bool
+    {
+        return $this->hasRole(Role::Root);
+    }
+
     public function isSuspended(): bool
     {
         return $this->suspended_at !== null;
@@ -123,5 +128,13 @@ class User extends Authenticatable implements PasskeyUser
         $name = $this->getRoleNames()->first();
 
         return $name === null ? null : Role::tryFrom($name);
+    }
+
+    /**
+     * Get the user's first assigned role name, if any.
+     */
+    public function roleName(): ?string
+    {
+        return $this->getRoleNames()->first();
     }
 }

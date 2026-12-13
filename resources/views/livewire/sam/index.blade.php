@@ -1,9 +1,8 @@
-<section class="w-full space-y-6">
-    <x-lnx-ui::page-header
-        :title="__('Sam')"
-        :subtitle="__('Ceiling, limits and role ceilings for Sam.')"
-        icon="sparkles"
-    />
+<x-root-view
+    :title="__('Sam')"
+    :subtitle="__('Ceiling, limits and role ceilings for Sam.')"
+    icon="sparkles"
+>
 
     <flux:card class="space-y-4">
         <div class="flex flex-col gap-1">
@@ -63,7 +62,7 @@
         <flux:callout variant="danger">{{ $message }}</flux:callout>
     @enderror
 
-    <div class="space-y-3">
+    <div class="grid gap-3 xl:grid-cols-2">
         @foreach ($rows as $row)
             <div wire:key="sam-ceiling-{{ $row['id'] }}" class="rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-700 dark:bg-zinc-900">
                 <div class="flex flex-col gap-3 sm:flex-row sm:items-end">
@@ -89,4 +88,4 @@
             </div>
         @endforeach
     </div>
-</section>
+</x-root-view>

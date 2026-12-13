@@ -10,6 +10,7 @@ use App\Models\HelpEntry;
 use App\Models\HelpGroup;
 use App\Support\Help\HelpCatalog;
 use App\Support\Help\HelpKnowledgeSync;
+use App\Support\Permissions\PermissionRegistry;
 use Flux\Flux;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -64,6 +65,9 @@ class Index extends Component
     /** @var list<string> */
     public array $roles = [];
 
+    /** @var list<string> */
+    public array $permissions = [];
+
     public function mount(): void
     {
         $this->authorizeRoot();
@@ -99,6 +103,10 @@ class Index extends Component
         $this->bodyEs = $entry->body_es ?? $this->translation($entry->body_key, 'es');
         $this->bodyEn = $entry->body_en ?? $this->translation($entry->body_key, 'en');
         $this->roles = array_values(array_intersect($entry->roleList(), Role::assignableValues()));
+        $this->permissions = array_values(array_intersect(
+            $entry->permissionList(),
+            app(PermissionRegistry::class)->all(),
+        ));
         $this->resetValidation();
         $this->showEditor = true;
     }
@@ -117,6 +125,8 @@ class Index extends Component
             'bodyEn' => ['required', 'string', 'max:20000'],
             'roles' => ['array'],
             'roles.*' => ['string', Rule::in(Role::assignableValues())],
+            'permissions' => ['array'],
+            'permissions.*' => ['string', Rule::in(app(PermissionRegistry::class)->all())],
         ]);
 
         if ($this->editingId === null) {
@@ -134,6 +144,7 @@ class Index extends Component
             'body_es' => $data['bodyEs'],
             'body_en' => $data['bodyEn'],
             'roles' => array_values($data['roles']),
+            'permissions' => array_values($data['permissions']),
             'enabled' => true,
             'overridden' => true,
         ]);
@@ -274,6 +285,7 @@ class Index extends Component
         $this->editingId = null;
         $this->editingSlug = '';
         $this->roles = [];
+        $this->permissions = [];
         $this->resetValidation();
     }
 
@@ -290,6 +302,7 @@ class Index extends Component
             'available' => $available,
             'sources' => $this->sourceOptions(),
             'roleOptions' => Role::assignable(),
+            'permissionGroups' => $this->permissionGroups(),
             'counts' => [
                 'auto' => HelpEntry::query()->where('overridden', false)->where('enabled', true)->count(),
                 'overridden' => HelpEntry::query()->where('overridden', true)->where('enabled', true)->count(),
@@ -332,7 +345,7 @@ class Index extends Component
     }
 
     /**
-     * @return list<array{source: string, slug: string, type: string, group: string, title: string, summary: string, body: string, roles: list<string>, order: int, route: string|null}>
+     * @return list<array{source: string, slug: string, type: string, group: string, title: string, summary: string, body: string, roles: list<string>, permissions: list<string>, order: int, route: string|null}>
      */
     private function available(): array
     {
@@ -447,5 +460,25 @@ class Index extends Component
     private function authorizeRoot(): void
     {
         abort_unless(auth()->user()?->hasRole(Role::Root), 403);
+    }
+
+    /**
+     * @return list<array{group: string, label: string, permissions: list<array{name: string, source: string, label: string, description: ?string, group: string}>}>
+     */
+    private function permissionGroups(): array
+    {
+        $grouped = [];
+
+        foreach (app(PermissionRegistry::class)->definitions() as $definition) {
+            $group = $definition['group'];
+            $grouped[$group] ??= [
+                'group' => $group,
+                'label' => (string) __($group),
+                'permissions' => [],
+            ];
+            $grouped[$group]['permissions'][] = $definition;
+        }
+
+        return array_values($grouped);
     }
 }

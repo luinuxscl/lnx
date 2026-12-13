@@ -24,6 +24,7 @@ enum AdministrativeAction: string
     case NavigationItemCreated = 'navigation_item_created';
     case NavigationItemUpdated = 'navigation_item_updated';
     case NavigationItemDeleted = 'navigation_item_deleted';
+    case NavigationMenuRestored = 'navigation_menu_restored';
     case HelpEntryCreated = 'help_entry_created';
     case HelpEntryUpdated = 'help_entry_updated';
     case HelpEntryHidden = 'help_entry_hidden';
@@ -31,4 +32,8 @@ enum AdministrativeAction: string
     case SamModeCeilingUpdated = 'sam_mode_ceiling_updated';
     case SamSettingsUpdated = 'sam_settings_updated';
     case SamKillSwitchEngaged = 'sam_kill_switch_engaged';
+    case RoleCreated = 'role_created';
+    case RoleUpdated = 'role_updated';
+    case RoleDeleted = 'role_deleted';
+    case RoleRestored = 'role_restored';
 }

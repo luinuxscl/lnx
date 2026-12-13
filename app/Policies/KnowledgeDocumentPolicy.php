@@ -2,7 +2,6 @@
 
 namespace App\Policies;
 
-use App\Enums\Role;
 use App\Models\KnowledgeDocument;
 use App\Models\User;
 
@@ -32,7 +31,7 @@ class KnowledgeDocumentPolicy
             return $document->base?->isVisibleTo($user) ?? false;
         }
 
-        if ($user->hasRole([Role::Root, Role::Admin])) {
+        if ($user->can('lnx.manage_knowledge')) {
             return true;
         }
 
@@ -89,7 +88,7 @@ class KnowledgeDocumentPolicy
             return false;
         }
 
-        if ($user->hasRole([Role::Root, Role::Admin])) {
+        if ($user->can('lnx.manage_knowledge')) {
             return true;
         }
 

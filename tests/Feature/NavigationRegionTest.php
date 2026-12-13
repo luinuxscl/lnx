@@ -34,20 +34,19 @@ function regionMenu(NavigationAudience $audience): NavigationMenu
     return NavigationMenu::query()->where('audience', $audience)->firstOrFail();
 }
 
-it('splits the root sidebar into main and bottom regions', function () {
+it('splits the root sidebar into the curated main and bottom regions', function () {
     $groups = collect(app(MenuResolver::class)->resolve(regionUser(Role::Root)));
 
-    $main = $groups->where('region', NavigationRegion::Main->value);
-    $bottom = $groups->where('region', NavigationRegion::Bottom->value);
+    $main = $groups->where('region', NavigationRegion::Main->value)->values();
+    $bottom = $groups->where('region', NavigationRegion::Bottom->value)->values();
 
-    expect($main)->toHaveCount(1)
-        ->and($main->first()['label'])->toBeNull()
-        ->and(collect($main->first()['items'])->pluck('label'))->toContain('Dashboard');
+    expect($main->pluck('label')->all())->toBe([null, 'Access', 'Platform', 'AI tools', 'Development'])
+        ->and(collect($main->first()['items'])->pluck('label')->all())->toBe(['Operations center'])
+        ->and($main->every(fn (array $group): bool => $group['expandable'] === false))->toBeTrue()
+        ->and($groups->where('region', NavigationRegion::Modules->value)->every(fn (array $group): bool => $group['expandable']))->toBeTrue();
 
-    expect($bottom->pluck('label')->all())->toContain('Developer Mode');
-
-    $developerItems = collect($bottom->first()['items'])->pluck('label');
-    expect($developerItems)->toContain('Support')->toContain('Installed packages')->not->toContain('Chat');
+    expect($bottom)->toHaveCount(1)
+        ->and(collect($bottom->first()['items'])->pluck('label')->all())->toBe(['Help center']);
 });
 
 it('gives admin a curated administration region and standard users the help entry', function () {
@@ -75,16 +74,16 @@ it('never autopublishes a route tagged for the bottom region', function () {
     expect(NavigationItem::query()->where('route_name', 'test.bottom-region')->exists())->toBeFalse();
 });
 
-it('autopublishes main region routes into the main region', function () {
+it('autopublishes main region routes into the main region for admin', function () {
     Route::get('/testing/main-region', fn (): string => 'ok')->name('test.main-region')->menu([
         'label' => 'Main thing',
-        'audiences' => ['root'],
+        'audiences' => ['admin'],
         'region' => 'main',
         'auto' => true,
     ]);
     Route::getRoutes()->refreshNameLookups();
 
-    app(NavigationSync::class)->handle(NavigationAudience::Root);
+    app(NavigationSync::class)->handle(NavigationAudience::Admin);
 
     $item = NavigationItem::query()->where('route_name', 'test.main-region')->firstOrFail();
 
@@ -113,8 +112,13 @@ it('ensures the curated bottom region idempotently', function () {
 
     $this->seed(NavigationSeeder::class);
 
-    expect($menu->fresh()->groups()->where('region', NavigationRegion::Bottom)->pluck('label_key')->all())
-        ->toBe(['Developer Mode']);
+    expect($menu->fresh()->groups()->where('region', NavigationRegion::Bottom)->count())->toBe(1);
+
+    $admin = regionMenu(NavigationAudience::Admin);
+    $this->seed(NavigationSeeder::class);
+
+    expect($admin->fresh()->groups()->where('region', NavigationRegion::Bottom)->pluck('label_key')->all())
+        ->toBe(['Administration']);
 });
 
 it('uses a panel icon for the dashboard item', function () {

@@ -37,14 +37,14 @@ Un **módulo** es un paquete Composer que aporta funcionalidad a cualquier app d
 | 6 | **Escritura por MCP declarable** | ✅ Implementado (§4) |
 | 7 | **Skills del módulo vía Boost** | ✅ Documentado (§3.3) |
 | 8 | **Identidad por defecto**: el paquete aporta sus defaults de marca con prioridad sobre el kit | ✅ Implementado (§3.7) |
-| 9 | **Documentación y FAQ**: el paquete publica guías y preguntas frecuentes en el Centro de ayuda, filtradas por rol | ✅ Implementado (§3.8) |
+| 9 | **Documentación y FAQ**: el paquete publica guías y preguntas frecuentes en el Centro de ayuda, filtradas por permiso | ✅ Implementado (§3.8) |
 | 10 | **Contribuciones al agente (Sam)**: el paquete declara conocimiento, lecturas, propuestas, contexto y sugerencias para Sam | 🟢 Runtime implementado (§3.9); capacidades unificadas en migración ([ADR 0002](docs/adr/0002-capacidades-y-empaquetado-del-runtime.md)) |
 | 11 | **Scopes de API**: el paquete declara scopes OAuth 2 y protege rutas con `lnx.api:<scope>` | ✅ Implementado (§3.12) |
 | 12 | **Eventos y manejadores de webhooks**: el paquete declara eventos salientes y manejadores entrantes firmados | ✅ Implementado (§3.13) |
 
 ### 3.1 Permisos propios (implementado)
 
-Un paquete registra sus permisos granulares en el `boot()` de su provider; el kit los siembra de forma idempotente y `admin` los recibe por defecto.
+Un paquete registra sus permisos granulares en el `boot()` de su provider. Los permisos se declaran en código; los roles que los agrupan se definen en datos ([ADR 0003](docs/adr/0003-roles-dinamicos-y-permisos-declarados.md)).
 
 ```php
 use App\Support\Permissions\PermissionRegistry;
@@ -52,17 +52,53 @@ use App\Support\Permissions\PermissionRegistry;
 public function boot(): void
 {
     app(PermissionRegistry::class)->register('luz', [
-        'luz.view_patient',
-        'luz.manage_patient',
+        'luz.view_patient' => [
+            'label' => 'luz::permissions.view_patient',        // clave de traducción
+            'description' => 'luz::permissions.view_patient_help',
+            'group' => 'luz::luz.menu.group',                   // agrupa en /admin/roles
+        ],
+        'luz.manage_patient',                                   // forma corta: sin metadata
     ]);
 }
 ```
 
-- Los nombres **deben** llevar el prefijo del paquete (`luz.`); registrar un nombre sin prefijo (o vacío) lanza `InvalidArgumentException`, para que un descuido sea un error detectable y no un permiso huérfano.
-- El comando `permissions:sync` crea cada permiso declarado con `findOrCreate` y lo concede al rol `admin`. `root` los omite por `Gate::before`.
-- `RolePermissionSeeder` ejecuta el mismo sync, de modo que `php artisan migrate --seed` deja los permisos listos en una instalación nueva.
-- Reejecutar la sincronización no duplica permisos ni concesiones.
-- Nada se concede por estar el paquete en `vendor/`: la declaración es explícita. Un token o usuario sin la concesión no pasa `$user->can('luz.view_patient')`.
+- Los nombres **deben** llevar el prefijo del paquete (`luz.`); registrar un nombre sin prefijo (o vacío) lanza `InvalidArgumentException`.
+- La metadata es opcional y se puede mezclar con la forma corta. Sin ella, la etiqueta es el nombre del permiso y el grupo es el `source`. `PermissionRegistry::definitions()` devuelve la metadata; `all()` sigue devolviendo solo los nombres.
+- `permissions:sync` crea cada permiso declarado con `findOrCreate` y lo concede **solo** al rol de sistema `admin`. Nunca toca roles personalizados: un permiso nuevo no llega a ellos hasta que root lo marque. `root` omite todo por `Gate::before`.
+- `RolePermissionSeeder` crea los roles de sistema (`root`, `admin`, con `is_system`) y ejecuta el mismo sync. Reejecutarlo no duplica permisos ni concesiones.
+- **Roles personalizados.** Root los crea en `/admin/roles` marcando permisos declarados. El nombre interno se deriva de la etiqueta al crear y no cambia (los techos de Sam lo usan); los roles de sistema son de solo lectura; un rol con usuarios no se elimina. Cada cambio queda en Actividad administrativa.
+- **Gestión delegada.** Quien tiene el permiso `lnx.manage_roles` (root lo es siempre por `Gate::before`; `admin` lo recibe por `permissions:sync`, y también puede ir en un rol personalizado) crea, edita, elimina y restaura roles personalizados y de plantilla en `/admin/roles` ([ADR 0004](docs/adr/0004-plantillas-de-rol-y-gestion-delegada.md) §3). La regla de subconjunto limita a quien no es root: solo concede permisos que él mismo tiene y solo toca roles cuyos permisos ya son un subconjunto de los suyos (`App\Support\Roles\RoleManagementPolicy`, validado en servidor), y no puede editar ni eliminar el rol que él mismo tiene asignado, así que nadie se escala a sí mismo. Los roles de sistema siguen sin editarse.
+- **Asignación.** Un usuario tiene un rol. Nadie asigna `root`; quien no es root solo asigna roles cuyos permisos ya tiene (`App\Support\Roles\AssignableRoles`), validado en servidor. No hay permisos directos a usuarios.
+- **Menú.** Para que una entrada solo aparezca a quien puede usarla, declara `can` en el tag `menu` de la ruta (permiso o lista).
+- **Permisos retirados.** `permissions:sync` avisa de los permisos que hay en base de datos y ningún paquete declara; `permissions:sync --prune` los elimina (y con ello los quita de todos los roles). Revisa la lista antes de podar: un permiso creado fuera del registro también aparece como huérfano.
+- **Root.** No nombres el rol en el paquete: lo que pasa por el Gate ya lo cubre `Gate::before`; en un *scope* de consulta usa `$user->isRoot()`.
+- Nada se concede por estar el paquete en `vendor/`: la declaración es explícita. Una identidad sin la concesión no pasa `$user->can('luz.view_patient')`.
+
+#### Plantillas de rol
+
+Un paquete (o la propia app, con fuente `app`) puede declarar plantillas de rol en `RoleTemplateRegistry::register()` desde el `boot()` de su provider ([ADR 0004](docs/adr/0004-plantillas-de-rol-y-gestion-delegada.md)). Las claves **deben** llevar el prefijo `<fuente>.` y no pueden chocar con `root` ni `admin`.
+
+```php
+use App\Support\Permissions\RoleTemplateRegistry;
+
+public function boot(): void
+{
+    app(RoleTemplateRegistry::class)->register('crm', [
+        'crm.sales' => [
+            'label' => 'crm::roles.sales',               // clave de traducción
+            'description' => 'crm::roles.sales_desc',    // opcional (?string)
+            'permissions' => ['crm.view_contact', 'sam.use'],
+        ],
+    ]);
+}
+```
+
+- Una plantilla puede incluir permisos de otras fuentes (por ejemplo `sam.use`); si alguno no existe aún en base de datos, `permissions:sync` lo omite e informa sin fallar.
+- `permissions:sync` materializa y mantiene cada plantilla según su estado (`App\Enums\RoleTemplateState`):
+  - **`auto`:** sincronizada con la declaración; `permissions:sync` actualiza etiqueta, descripción y permisos (concede y retira).
+  - **`edited`:** root modificó sus permisos en `/admin/roles`; el sync no la toca y solo informa las diferencias (`missing` / `extra`). Si vuelve a coincidir con la declaración, regresa a `auto`.
+  - **`retired`:** root eliminó el rol (registrado en `retired_role_templates`); el sync no lo recrea.
+- Desde `/admin/roles`, root puede **restaurar** cualquier plantilla editada o retirada a su definición declarada. Si un paquete deja de declarar una plantilla, el rol se desliga (`template=null`, pasa a personalizado) y el sync lo informa.
 
 ### 3.2 Aplicaciones de IA del módulo (implementado)
 
@@ -264,7 +300,7 @@ public function boot(): void
             'title' => 'luz::help.getting_started.title',
             'summary' => 'luz::help.getting_started.summary',
             'body' => 'luz::help.getting_started.body',   // Markdown traducido
-            'roles' => ['admin'],                         // vacío = toda identidad autenticada
+            'permissions' => 'luz.view_patient',         // string o lista; omitido = toda identidad autenticada
             'order' => 1,
             'route' => 'luz.dashboard',                   // opcional: enlace «Ir a la función»
         ],
@@ -281,14 +317,14 @@ public function boot(): void
 ```
 
 - **Slug obligatorio y propio.** Cada entrada se indexa por un slug con el prefijo del paquete (`luz.`). Un slug vacío, sin prefijo o duplicado lanza `InvalidArgumentException`.
-- **Campos obligatorios.** `type` (`article` o `faq`), `group`, `title`, `summary` y `body` son claves de traducción no vacías; `roles` es un array de valores de `App\Enums\Role`, `order` un entero y `route` una ruta nombrada existente o `null`.
-- **Visibilidad.** `root` ve todo lo declarado. El resto ve las entradas sin `roles` y las que coinciden con alguno de sus roles. Nada restringido aparece en el listado, la búsqueda, un enlace profundo ni en `ProductHelpSearchTool`.
+- **Campos obligatorios.** `type` (`article` o `faq`), `group`, `title`, `summary` y `body` son claves de traducción no vacías; `permissions` (opcional) es un string no vacío o una lista de strings no vacíos (basta con tener uno); `roles` (opcional, obsoleto salvo `['root']` para consola de root) es un array de valores de `App\Enums\Role`; `order` un entero y `route` una ruta nombrada existente o `null`.
+- **Visibilidad.** `root` (`isRoot()`) ve todo lo declarado. El resto ve las entradas sin `permissions` ni `roles` y las que coinciden con alguno de sus permisos (`$user->can()`) o de sus roles (compatibilidad). Un permiso inexistente en base de datos no lanza excepción: la entrada queda oculta. Nada restringido aparece en el listado, la búsqueda, un enlace profundo ni en `ProductHelpSearchTool`.
 - **Prioridad de la customización.** Toda entrada de un `source` distinto de `lnx` se muestra **siempre por encima** del contenido del starterkit, con independencia de su `order`. Dentro de cada source se respeta `order` y, en empate, el slug. La regla aplica al listado, la búsqueda y `ProductHelpSearchTool`.
 - **Contenido localizado.** El cuerpo se resuelve al idioma actual y se renderiza con `Str::markdown(..., ['html_input' => 'strip', 'allow_unsafe_links' => false])`; nunca se ejecuta HTML crudo ni se permiten enlaces inseguros.
-- **Persistencia y precedencia de root.** `php artisan help:sync` materializa los grupos y entradas declaradas en `help_groups` y `help_entries`; se ejecuta también al sembrar. Es idempotente y clasifica cada entrada en **auto** (intacta del paquete), **editado por root** (`overridden`: textos es/en, roles, orden o visibilidad propios) o **disponible** (declarada pero aún sin fila, por ejemplo antes de sincronizar tras instalar el paquete). La sincronización actualiza las claves de traducción del paquete sin pisar un override, y oculta —nunca borra— las entradas cuya declaración desaparece. El editor `/admin/help` (solo `root`) permite editar, reordenar, ocultar/publicar y restaurar al valor del paquete, con cada cambio registrado en Actividad administrativa. `HelpCatalog` es el lector que combina declaración y persistencia.
+- **Persistencia y precedencia de root.** `php artisan help:sync` materializa los grupos y entradas declaradas en `help_groups` y `help_entries`; se ejecuta también al sembrar, y avisa (`warn`) si una entrada usa un rol obsoleto (cualquiera distinto de `root`) o un permiso no declarado en `PermissionRegistry`. Es idempotente y clasifica cada entrada en **auto** (intacta del paquete), **editado por root** (`overridden`: textos es/en, permisos, roles, orden o visibilidad propios) o **disponible** (declarada pero aún sin fila, por ejemplo antes de sincronizar tras instalar el paquete). La sincronización actualiza las claves de traducción del paquete sin pisar un override, y oculta —nunca borra— las entradas cuya declaración desaparece. El editor `/admin/help` (solo `root`) permite editar textos, permisos (agrupados desde `PermissionRegistry::definitions()`), roles, reordenar, ocultar/publicar y restaurar al valor del paquete, con cada cambio registrado en Actividad administrativa. `HelpCatalog` es el lector que combina declaración y persistencia.
 - **Contenido del kit.** lnx declara sus propias guías desde `App\Providers\HelpServiceProvider` con Markdown bilingüe en `lang/es/help.php` y `lang/en/help.php`.
 - **Ayuda contextual.** El paquete usa `<x-help-topic slug="luz.primeros-pasos" />` en sus pantallas para enlazar al tema; si el slug no existe o el usuario no puede verlo, el componente no renderiza nada. En el registro de tipos de notificación (`App\Support\Notifications\NotificationTypeRegistry`) la clave opcional `help` declara un callable que devuelve el slug del tema; el centro de notificaciones solo muestra el enlace si la entrada es visible para la identidad.
-- **Búsqueda semántica.** El paquete **no declara nada adicional**: sus entradas publicadas se indexan automáticamente en la base de sistema `product_help`, un documento por entrada e idioma, al ejecutar `help:sync` o al guardar desde `/admin/help`. La búsqueda respeta el idioma actual y vuelve a comprobar los roles de la entrada antes de devolverla; el chat cita el título y enlaza a `/help?topic=<slug>`. La indexación usa `IndexKnowledgeDocumentJob`, por lo que requiere un worker de cola.
+- **Búsqueda semántica.** El paquete **no declara nada adicional**: sus entradas publicadas se indexan automáticamente en la base de sistema `product_help`, un documento por entrada e idioma, al ejecutar `help:sync` o al guardar desde `/admin/help`. La búsqueda respeta el idioma actual y vuelve a comprobar los permisos y roles de la entrada antes de devolverla; el chat cita el título y enlaza a `/help?topic=<slug>`. La indexación usa `IndexKnowledgeDocumentJob`, por lo que requiere un worker de cola.
 
 ### 3.9 Contribuciones al agente (Sam) (runtime implementado)
 
@@ -605,7 +641,7 @@ $this->app->make(DashboardRegistry::class)->register('crm', [
 | Método | Regla |
 | --- | --- |
 | `id()` | Único y prefijado con el `source`: `crm.contacts` |
-| `section()` | `Sam`, `Stats` o `Access`; son fijas |
+| `section()` | `Sam`, `Stats` o `Access`; son fijas. `Operations` aporta widgets al Centro de operación de root (el dashboard de root no pinta las otras tres) |
 | `type()` | `Stat`, `Stats`, `Series`, `List`, `Approvals`, `Action`, `Timeline` o `Text` |
 | `title()` / `description()` | Textos ya traducidos por el paquete |
 | `permission()` | Ability simple, o `null` |
@@ -801,6 +837,43 @@ public function boot(WebhookHandlerRegistry $handlers): void
 - Cada tipo sigue el formato `recurso.accion` (por ejemplo `contact.created`) (`^[a-z0-9_]+(\.[a-z0-9_]+)+$`) y pertenece a un único paquete.
 - `Webhooks::dispatch()` crea las entregas en `webhook_deliveries` y encola `DeliverWebhook` dentro de `DB::afterCommit()`.
 - Las recepciones en `POST /webhooks/in/{slug}` verifican la firma HMAC-SHA256, deduplican por `[source_id, message_id]` y encolan `ProcessWebhookReceipt`.
+
+### 3.14 Canal de contacto (implementado)
+
+El kit no asume que exista soporte. Quien ofrezca un canal de contacto (un módulo o la app) lo registra en `App\Support\Contact\ContactRegistry` con `register(string $source, array $channel)`. Hay un solo canal activo: **gana el último registro**, así la app puede sustituir al del módulo.
+
+```php
+$this->app->make(ContactRegistry::class)->register('support', [
+    'label' => 'Contact support',          // clave de traducción
+    'icon' => 'lifebuoy',                  // ícono Flux
+    'event' => 'support-open',             // o 'url' => fn (): string => ..., nunca ambos
+    'component' => 'support.panel',        // opcional: Livewire que monta el layout
+    'requests_url' => fn (): string => route('support.index', ['mine' => 1]), // opcional: «Mis solicitudes»
+]);
+```
+
+Una declaración inválida lanza `InvalidArgumentException`. Con `event`, los botones despachan ese evento de navegador (con `{help_topic}` desde una guía); con `url`, enlazan a ella. Lo consumen el menú lateral, el centro de ayuda y la tarjeta de cuenta; **sin canal no se muestra nada**.
+
+### 3.15 Indicadores del centro de operación (implementado)
+
+Un módulo añade indicadores al centro de operación de root en `App\Support\Dashboard\IndicatorRegistry`:
+
+```php
+$this->app->make(IndicatorRegistry::class)->register('support', [
+    'tickets' => [
+        'order' => 30,
+        'resolve' => fn (User $actor): ?array => [
+            'label' => __('Open tickets'),
+            'value' => '3',
+            'description' => __('No open tickets.'),
+            'tone' => 'muted',             // o 'warning'
+            'href' => route('support.index'),
+        ],
+    ],
+]);
+```
+
+`resolve` devuelve `null` para no mostrar el indicador; los cinco campos son cadenas. Se ordenan por `order` junto a los del kit (usuarios 10, roles 20, consumo de IA 40). Registrar dos veces el mismo origen reemplaza sus indicadores. Una declaración o un resultado inválidos lanzan `InvalidArgumentException`. Las consultas deben ser agregadas: se ejecutan en cada render.
 
 ## 4. Escritura por MCP (implementado)
 

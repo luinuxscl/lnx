@@ -3,10 +3,10 @@
 namespace App\Actions;
 
 use App\Enums\AdministrativeAction;
-use App\Enums\Role;
 use App\Models\User;
 use App\Models\UserInvitation;
 use App\Notifications\UserInvitationNotification;
+use App\Support\Roles\AssignableRoles;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
@@ -22,7 +22,7 @@ class IssueUserInvitation
         $email = Str::lower(trim($email));
         abort_unless($actor->can('create', UserInvitation::class), 403);
 
-        if ($role !== null && ! in_array($role, Role::assignableValues(), true)) {
+        if ($role !== null && ! app(AssignableRoles::class)->allows($actor, $role)) {
             throw ValidationException::withMessages(['role' => __('Invalid role.')]);
         }
 

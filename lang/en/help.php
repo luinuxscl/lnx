@@ -5,7 +5,6 @@ return [
         'getting_started' => 'Getting started',
         'account' => 'Account and access',
         'collaboration' => 'Users and collaboration',
-        'support' => 'Support',
         'ai' => 'AI and knowledge',
         'operations' => 'Operations',
         'access' => 'Access',
@@ -27,7 +26,7 @@ Signing in takes you to the [Dashboard](/dashboard). The sidebar holds the appli
 
 ## Help and account
 
-- The **Help** button in the header opens this center, the FAQ and support.
+- The **Help** button in the header opens this center and the FAQ.
 - The language switcher changes the interface without signing you out.
 - The user menu at the bottom of the sidebar opens settings and sign-out.
 
@@ -104,7 +103,6 @@ The [Notifications](/notifications) page keeps the full history.
 ## What sends a notification
 
 - Role changes and administrative alerts.
-- Replies and status changes on your support requests.
 - Events from installed modules that declare their own notification type.
 
 If a notification does not open the expected resource, the module that sends it has not declared its link yet; tell root.
@@ -137,33 +135,9 @@ A suspended account keeps its data but cannot sign in. Reactivate it from the sa
 MD,
         ],
 
-        'feedback_support' => [
-            'title' => 'Feedback and support',
-            'summary' => 'Send a request, attach a screenshot and follow its status.',
-            'body' => <<<'MD'
-## Create a request
-
-1. Open the **Help** button in the header and choose **Contact support**.
-2. Pick the type: problem, improvement idea or question.
-3. Describe what you expected and what happened.
-4. Attach a screenshot if it helps explain the case.
-5. Send the request.
-
-The panel records the screen, version and technical context to speed up diagnosis. Never include passwords or sensitive data.
-
-## Follow the status
-
-In [My requests](/support?mine=1) you can see your tickets and their status: received, in progress, waiting for you, resolved or closed. You will get a notification when support replies.
-
-## Reopen a case
-
-If a resolved case still affects you, open it and use **Reopen request** to explain what is missing.
-MD,
-        ],
-
         'chat' => [
             'title' => 'Chat and text assistant',
-            'summary' => 'Use chat to ask about the product and write better requests.',
+            'summary' => 'Use chat to ask about the product and the assistant to improve text.',
             'body' => <<<'MD'
 ## Open chat
 
@@ -173,10 +147,10 @@ MD,
 
 ## Text assistant
 
-The assistant can improve the wording of a support request without changing its meaning. Only the description text is sent; images are never sent to AI.
+The assistant can improve, summarize or translate text without changing its meaning. Only the explicit text from the field is sent.
 
-1. Write the draft in the support panel.
-2. Press **Improve writing with AI**.
+1. Write or paste the draft in the field.
+2. Pick the action you need (improve, summarize or translate).
 3. Review the suggestion and accept or discard it.
 
 ## Limits
@@ -402,18 +376,6 @@ MD,
             'body' => 'Open [Notifications](/notifications) to confirm the event was recorded. App notifications are internal: if you expected an email, check that outbound email is configured and that your address is correct.',
         ],
 
-        'contact_support' => [
-            'title' => 'How do I contact support?',
-            'summary' => 'Create a request from the Help button.',
-            'body' => 'Open **Help → Contact support**, describe the problem and attach a screenshot if useful. The panel automatically adds the screen, version and technical context to speed up diagnosis.',
-        ],
-
-        'request_status' => [
-            'title' => 'Where do I see my request status?',
-            'summary' => 'Check your tickets in My requests.',
-            'body' => 'Go to [My requests](/support?mine=1). Each ticket shows its status and the conversation. You will get a notification when support replies or changes the status.',
-        ],
-
         'ai_disabled' => [
             'title' => 'Why is AI disabled?',
             'summary' => 'The feature depends on the installation configuration and quota.',
@@ -439,9 +401,9 @@ MD,
         ],
 
         'privacy' => [
-            'title' => 'What data is sent to AI or support?',
-            'summary' => 'Only the necessary text is sent, and images never go to AI.',
-            'body' => 'The support assistant sends only the description you write; images stay attached to the ticket and are never sent to AI. Chat sends your message and the context of the attached knowledge bases. Do not include passwords, tokens or unnecessary personal data.',
+            'title' => 'What data is sent to AI?',
+            'summary' => 'Only the necessary text and attached knowledge context are sent.',
+            'body' => 'The text assistant sends only the explicit text you select to improve, summarize or translate. Chat sends your message and the context of the attached knowledge bases. Do not include passwords, tokens or unnecessary personal data.',
         ],
 
         'invite_user' => [

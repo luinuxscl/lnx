@@ -23,11 +23,12 @@ class MenuResolver
     public function __construct(private readonly NavigationCatalog $catalog) {}
 
     /**
-     * Resolve the sidebar tree for a user, in region order (main first, then
-     * bottom). Each group carries its region so the layout can render the two
-     * sidebar regions separately.
+     * Resolve the sidebar tree for a user, in region order (main, modules, then
+     * bottom). Each group carries its region so the layout can render the
+     * sidebar regions separately, and `expandable` tells whether a labelled
+     * group collapses (root's curated `main` groups are fixed headings instead).
      *
-     * @return array<int, array{region: string, label: ?string, icon: ?string, items: array<int, array{label: string, icon: ?string, href: ?string, current: bool, external: bool}>}>
+     * @return array<int, array{region: string, label: ?string, icon: ?string, expandable: bool, items: array<int, array{label: string, icon: ?string, href: ?string, current: bool, external: bool}>}>
      */
     public function resolve(User $user): array
     {
@@ -38,7 +39,7 @@ class MenuResolver
             $items = [];
 
             foreach ($group['items'] as $item) {
-                $resolved = $this->resolveItem($item, $user);
+                $resolved = $this->resolveItem($item, $user, $audience);
 
                 if ($resolved !== null) {
                     $items[] = $resolved;
@@ -50,10 +51,15 @@ class MenuResolver
                     'region' => $group['region'],
                     'label' => $this->resolveLabel($group),
                     'icon' => $group['icon'],
+                    'expandable' => ! ($audience === NavigationAudience::Root && $group['region'] === NavigationRegion::Main->value),
                     'items' => $items,
                 ];
             }
         }
+
+        $order = array_flip(array_map(fn (NavigationRegion $region): string => $region->value, NavigationRegion::sidebarOrder()));
+
+        usort($groups, fn (array $a, array $b): int => ($order[$a['region']] ?? 99) <=> ($order[$b['region']] ?? 99));
 
         return $groups;
     }
@@ -168,7 +174,7 @@ class MenuResolver
      * @param  array<string, mixed>  $item
      * @return array{label: string, icon: ?string, href: ?string, current: bool, external: bool}|null
      */
-    private function resolveItem(array $item, User $user): ?array
+    private function resolveItem(array $item, User $user, NavigationAudience $audience): ?array
     {
         if (($item['type'] ?? null) === NavigationItemType::Link->value) {
             $label = $this->resolveLabel($item);
@@ -233,9 +239,23 @@ class MenuResolver
             'label' => $label,
             'icon' => NavigationIcon::safeOrNull($icon, 'link'),
             'href' => route($routeName),
-            'current' => request()->routeIs($match),
+            'current' => request()->routeIs($match) || $this->isRootViewSibling($audience, $routeName),
             'external' => false,
         ];
+    }
+
+    /**
+     * Whether the current page is another tab of the merged view this root
+     * item opens, so the item stays active on every tab (ADR 0005). Only the
+     * root menu merges views; admin and user items keep their own matching.
+     */
+    private function isRootViewSibling(NavigationAudience $audience, string $routeName): bool
+    {
+        if ($audience !== NavigationAudience::Root) {
+            return false;
+        }
+
+        return in_array($routeName, RootViews::siblings(request()->route()?->getName()), true);
     }
 
     /**
@@ -244,6 +264,12 @@ class MenuResolver
      */
     private function resolveRouteLabel(array $tag, array $item): ?string
     {
+        // A label key stored on the menu item (the curated root layout) wins
+        // over the route tag, so other audiences keep the tag's own label.
+        if (($item['label_key'] ?? null) !== null) {
+            return __($item['label_key']);
+        }
+
         if (isset($tag['label'])) {
             return __($tag['label']);
         }

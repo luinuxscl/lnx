@@ -31,7 +31,19 @@ it('renders help as a plain button that links to the help center without a dropd
         ->assertSee('data-test="help-button"', false)
         ->getContent();
 
-    expect($html)->toContain('href="'.route('help.index').'"')
-        ->not->toContain(route('help.index', ['tab' => 'faq']))
-        ->not->toContain(route('support.index', ['mine' => 1]));
+    expect($html)->toContain('href="'.route('help.index').'"');
+
+    $document = new DOMDocument;
+    @$document->loadHTML($html);
+    $xpath = new DOMXPath($document);
+    $helpButton = $xpath->query('//*[@data-test="help-button"]')->item(0);
+
+    expect($helpButton)->not->toBeNull()
+        ->and($helpButton->nodeName)->toBe('a')
+        ->and($helpButton->getAttribute('href'))->toBe(route('help.index'));
+
+    $headerHtml = (string) $document->saveHTML($helpButton->parentNode);
+
+    expect($headerHtml)->not->toContain(route('help.index', ['tab' => 'faq']))
+        ->not->toContain('tab=support');
 });

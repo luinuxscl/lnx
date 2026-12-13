@@ -2,7 +2,6 @@
 
 namespace App\Livewire\Packages;
 
-use App\Enums\Role;
 use App\Support\Packages\PackageRegistry;
 use App\Support\Packages\PackageVersion;
 use Flux\Flux;
@@ -100,6 +99,6 @@ class Index extends Component
 
     private function authorizeRoot(): void
     {
-        abort_unless(auth()->user()?->hasRole(Role::Root), 403);
+        abort_unless(auth()->user()?->isRoot(), 403);
     }
 }

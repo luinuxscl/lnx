@@ -18,8 +18,8 @@ it('declares the minimum guides and faqs', function () {
     $guides = array_values(array_filter($entries, fn (array $entry): bool => $entry['type'] === 'article'));
     $faqs = array_values(array_filter($entries, fn (array $entry): bool => $entry['type'] === 'faq'));
 
-    expect($guides)->toHaveCount(15)
-        ->and($faqs)->toHaveCount(15);
+    expect($guides)->toHaveCount(14)
+        ->and($faqs)->toHaveCount(13);
 
     $guideSlugs = array_column($guides, 'slug');
 
@@ -29,7 +29,6 @@ it('declares the minimum guides and faqs', function () {
         'lnx.profile-security',
         'lnx.notifications',
         'lnx.users-invitations',
-        'lnx.feedback-support',
         'lnx.chat',
         'lnx.knowledge',
         'lnx.documents',
@@ -47,7 +46,7 @@ it('declares the minimum guides and faqs', function () {
 
     foreach ([
         'lnx.faq.reset-password',
-        'lnx.faq.contact-support',
+        'lnx.faq.privacy',
         'lnx.faq.ai-disabled',
         'lnx.faq.install-package',
         'lnx.faq.invite-user',
@@ -94,9 +93,12 @@ it('does not expose root-only guides to standard users or admins', function () {
     $userSlugs = array_column($registry->all($user), 'slug');
     $adminSlugs = array_column($registry->all($admin), 'slug');
 
-    expect($userSlugs)->toContain('lnx.feedback-support')
+    expect($userSlugs)->toContain('lnx.getting-started')
+        ->and($userSlugs)->toContain('lnx.faq.privacy')
         ->and($userSlugs)->not->toContain('lnx.general-settings')
         ->and($userSlugs)->not->toContain('lnx.activity')
+        ->and($userSlugs)->not->toContain('lnx.chat')
         ->and($adminSlugs)->toContain('lnx.users-invitations')
-        ->and($adminSlugs)->not->toContain('lnx.chat');
+        ->and($adminSlugs)->toContain('lnx.chat')
+        ->and($adminSlugs)->not->toContain('lnx.general-settings');
 });

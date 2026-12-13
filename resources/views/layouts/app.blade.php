@@ -1,6 +1,6 @@
 <x-layouts::app.sidebar :title="$title ?? null">
     <flux:main class="flex flex-col">
-        <div class="mb-6 flex items-center gap-4 border-b border-zinc-200 pb-4 max-lg:hidden dark:border-zinc-700">
+        <div class="mb-6 flex items-center gap-4 border-b border-zinc-200 pb-4 max-lg:hidden dark:border-white/10">
             @php
                 $breadcrumbItems = app(\App\Support\Navigation\Breadcrumbs::class)->resolve($breadcrumbs ?? null, $title ?? null);
             @endphp
@@ -15,6 +15,8 @@
 
             <flux:spacer />
 
+            <x-dev-credentials-pill />
+
             <flux:button
                 variant="ghost"
                 size="sm"
@@ -27,20 +29,6 @@
                 :aria-label="__('Help')"
                 :title="__('Help')"
             />
-
-            @if (auth()->user()->hasRole(\App\Enums\Role::Root))
-                <flux:button
-                    variant="ghost"
-                    size="sm"
-                    square
-                    icon="envelope"
-                    :href="route('admin.emails.index')"
-                    wire:navigate
-                    class="cursor-pointer"
-                    :aria-label="__('Sent emails')"
-                    :title="__('Sent emails')"
-                />
-            @endif
 
             <livewire:notifications.bell />
 
@@ -65,9 +53,10 @@
             @endif
         </div>
 
-        <x-dev-credentials-warning />
-
-        {{ $slot }}
+        {{-- Ancho de lectura de la maqueta root: el contenido no pasa de 1200px. --}}
+        <div class="flex w-full max-w-[75rem] flex-1 flex-col">
+            {{ $slot }}
+        </div>
 
         <footer class="mt-auto flex flex-col gap-3 pt-8 text-xs text-zinc-500 sm:flex-row sm:items-center sm:justify-between dark:text-zinc-400">
             @if (filled(($site ?? null)?->footer()))
@@ -82,7 +71,7 @@
                     <a href="https://like.cl" target="_blank" rel="noopener noreferrer" class="font-medium text-zinc-600 underline-offset-2 hover:underline focus-visible:underline dark:text-zinc-300">{{ __('Like Innovación') }}</a>
                 </span>
 
-                @if (auth()->user()->hasAnyRole([\App\Enums\Role::Admin, \App\Enums\Role::Root]) || ! app()->isProduction())
+                @if (auth()->user()->roles->isNotEmpty() || ! app()->isProduction())
                     <span>{{ __(':name :version', ['name' => config('app.name'), 'version' => config('app.version')]) }}</span>
                 @endif
             </div>

@@ -32,7 +32,7 @@ class DevRootCredentials
      */
     public static function isActiveFor(User $user): bool
     {
-        return $user->hasRole(Role::Root)
+        return $user->isRoot()
             && Hash::check(self::PASSWORD, $user->password);
     }
 }

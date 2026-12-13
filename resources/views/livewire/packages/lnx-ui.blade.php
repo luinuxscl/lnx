@@ -1,9 +1,8 @@
-<section class="w-full">
-    <x-lnx-ui::page-header
-        title="lnx-ui"
-        :subtitle="__('Check the installed version of the shared component package and update it when a newer one is available.')"
-        icon="cube"
-    />
+<x-root-view
+    title="lnx-ui"
+    :subtitle="__('Check the installed version of the shared component package and update it when a newer one is available.')"
+    icon="cube"
+>
 
     @php
         $badge = match (true) {
@@ -21,7 +20,7 @@
         };
     @endphp
 
-    <div class="mt-6 w-full space-y-6">
+    <div class="w-full space-y-6">
         <flux:card class="space-y-4">
             <div class="flex flex-wrap items-start justify-between gap-3">
                 <div class="min-w-0">
@@ -103,9 +102,48 @@
                 <livewire:mail-ui.preview />
             </section>
 
+            <section id="page-tabs" class="space-y-4" aria-label="{{ __('Page tabs') }}">
+                <div>
+                    <flux:heading level="2">{{ __('Page tabs') }}</flux:heading>
+                    <flux:text class="mt-1">{{ __('Page tabs link the routes of a merged view. The active tab carries aria-current; a vertical variant serves as side navigation.') }}</flux:text>
+                    <flux:text class="mt-1 font-mono text-xs">x-lnx-ui::page-tabs</flux:text>
+                </div>
+
+                <flux:card class="space-y-6">
+                    <div class="space-y-2">
+                        <flux:heading size="sm">{{ __('Horizontal') }}</flux:heading>
+                        <x-lnx-ui::page-tabs :items="[
+                            ['label' => __('Users'), 'href' => '#page-tabs', 'current' => true],
+                            ['label' => __('Invitations'), 'href' => '#page-tabs', 'current' => false],
+                            ['label' => __('Roles'), 'href' => '#page-tabs', 'current' => false],
+                        ]" />
+                    </div>
+
+                    <div class="space-y-2">
+                        <flux:heading size="sm">{{ __('Horizontal, with a badge') }}</flux:heading>
+                        <x-lnx-ui::page-tabs :items="[
+                            ['label' => __('Users'), 'href' => '#page-tabs', 'current' => false, 'icon' => 'users', 'badge' => '12'],
+                            ['label' => __('Invitations'), 'href' => '#page-tabs', 'current' => true, 'icon' => 'envelope', 'badge' => '3'],
+                            ['label' => __('Roles'), 'href' => '#page-tabs', 'current' => false, 'icon' => 'shield-check'],
+                        ]" />
+                    </div>
+
+                    <div class="space-y-2">
+                        <flux:heading size="sm">{{ __('Vertical') }}</flux:heading>
+                        <div class="max-w-56">
+                            <x-lnx-ui::page-tabs variant="vertical" :items="[
+                                ['label' => __('General'), 'href' => '#page-tabs', 'current' => true],
+                                ['label' => __('Setup'), 'href' => '#page-tabs', 'current' => false, 'badge' => '2'],
+                                ['label' => __('Navigation'), 'href' => '#page-tabs', 'current' => false],
+                            ]" />
+                        </div>
+                    </div>
+                </flux:card>
+            </section>
+
             <section aria-label="{{ __('Design gallery') }}">
                 @include('lnx-ui::design-gallery')
             </section>
         @endif
     </div>
-</section>
+</x-root-view>

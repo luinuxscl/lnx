@@ -3,11 +3,13 @@
 namespace App\Actions;
 
 use App\Enums\AdministrativeAction;
+use App\Enums\Role;
 use App\Models\HelpEntry;
 use App\Models\HelpGroup;
 use App\Models\User;
 use App\Support\Help\HelpKnowledgeSync;
 use App\Support\Help\HelpRegistry;
+use App\Support\Permissions\PermissionRegistry;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -153,7 +155,7 @@ class HelpSync
     }
 
     /**
-     * @return array<int, array{source: string, slug: string, type: string, group: string, title: string, summary: string, body: string, roles: list<string>, order: int, route: string|null}>
+     * @return array<int, array{source: string, slug: string, type: string, group: string, title: string, summary: string, body: string, roles: list<string>, permissions: list<string>, order: int, route: string|null}>
      */
     private function declared(): array
     {
@@ -161,7 +163,7 @@ class HelpSync
     }
 
     /**
-     * @return array{source: string, slug: string, type: string, group: string, title: string, summary: string, body: string, roles: list<string>, order: int, route: string|null}|null
+     * @return array{source: string, slug: string, type: string, group: string, title: string, summary: string, body: string, roles: list<string>, permissions: list<string>, order: int, route: string|null}|null
      */
     private function declaration(string $slug): ?array
     {
@@ -235,7 +237,7 @@ class HelpSync
     /**
      * Catalog-owned attributes, including content keys, visibility and order.
      *
-     * @param  array{type: string, group: string, title: string, summary: string, body: string, roles: list<string>, order: int, route: string|null}  $entry
+     * @param  array{type: string, group: string, title: string, summary: string, body: string, roles: list<string>, permissions: list<string>, order: int, route: string|null}  $entry
      * @return array<string, mixed>
      */
     private function attributes(array $entry): array
@@ -243,6 +245,7 @@ class HelpSync
         return [
             ...$this->catalogAttributes($entry),
             'roles' => $entry['roles'],
+            'permissions' => $entry['permissions'],
             'position' => $entry['order'],
             'enabled' => true,
         ];
@@ -335,8 +338,36 @@ class HelpSync
             'source', 'slug', 'type',
             'title_key', 'summary_key', 'body_key',
             'title_es', 'title_en', 'summary_es', 'summary_en', 'body_es', 'body_en',
-            'roles', 'position', 'route_name', 'enabled', 'overridden',
+            'roles', 'permissions', 'position', 'route_name', 'enabled', 'overridden',
         ]);
+    }
+
+    /**
+     * Deprecation and configuration warnings for declared help entries.
+     *
+     * @return list<string>
+     */
+    public function warnings(): array
+    {
+        $warnings = [];
+        $knownPermissions = app(PermissionRegistry::class)->all();
+
+        foreach ($this->registry->declared() as $entry) {
+            foreach ($entry['roles'] as $role) {
+                if ($role !== Role::Root->value) {
+                    $warnings[] = "Help entry [{$entry['slug']}] uses deprecated role restriction [{$role}]; migrate to permissions.";
+                    break;
+                }
+            }
+
+            foreach ($entry['permissions'] as $permission) {
+                if (! in_array($permission, $knownPermissions, true)) {
+                    $warnings[] = "Help entry [{$entry['slug']}] references undeclared permission [{$permission}].";
+                }
+            }
+        }
+
+        return $warnings;
     }
 
     /**

@@ -38,22 +38,43 @@ it('shows the administration group but not the repository to admin users', funct
         ->assertDontSee('Developer Mode');
 });
 
-it('prioritizes root tools inside developer mode and hides repository and documentation from root users', function () {
+it('paints the curated root menu with fixed headings and hides repository and documentation', function () {
     $user = User::factory()->create();
     $user->assignRole(Role::Root->value);
 
     $this->actingAs($user)
         ->get(route('dashboard'))
         ->assertOk()
-        ->assertSee('Developer Mode')
-        ->assertSee('Soporte')
+        ->assertDontSee('Developer Mode')
+        ->assertDontSee('Soporte')
         ->assertSee(route('admin.settings.edit'))
-        ->assertSee(route('admin.setup.index'))
         ->assertSee(route('admin.ai.index'))
-        ->assertSeeInOrder(['Dashboard', 'Developer Mode'])
+        ->assertSeeInOrder(['Centro de operación', 'Acceso', 'Personas y acceso', 'Plataforma', 'Configuración', 'Registros', 'Herramientas de IA', 'Desarrollo', 'Paquetes', 'Centro de ayuda'])
         ->assertDontSee('Repositorio')
         ->assertDontSee('https://github.com/luinuxscl/lnx')
         ->assertDontSee('Documentación');
+});
+
+it('keeps the root section items visible when the desktop sidebar is collapsed', function () {
+    $user = User::factory()->create();
+    $user->assignRole(Role::Root->value);
+
+    $html = $this->actingAs($user)->get(route('dashboard'))->assertOk()->getContent();
+
+    $document = new DOMDocument;
+    @$document->loadHTML($html);
+    $xpath = new DOMXPath($document);
+
+    // Flux hides any static `data-flux-sidebar-group` when the sidebar is collapsed,
+    // so the items of the fixed root sections must live outside of one.
+    foreach (['admin.users.index', 'admin.settings.edit', 'knowledge.index', 'admin.packages.index'] as $routeName) {
+        $href = route($routeName);
+        $links = $xpath->query('//*[@data-flux-sidebar]//a[@href="'.$href.'"]');
+        $hidden = $xpath->query('//*[@data-flux-sidebar]//*[@data-flux-sidebar-group and not(self::ui-disclosure)]//a[@href="'.$href.'"]');
+
+        expect($links->length)->toBeGreaterThan(0, $routeName)
+            ->and($hidden->length)->toBe(0, $routeName);
+    }
 });
 
 it('keeps the kit ai tools out of the standard user sidebar', function () {
@@ -71,7 +92,7 @@ it('keeps the kit ai tools out of the standard user sidebar', function () {
         ->assertDontSee('Developer Mode');
 });
 
-it('shows the curated administration group to admin and developer mode to root', function () {
+it('shows the curated administration group to admin and the curated menu to root', function () {
     $admin = User::factory()->create();
     $admin->assignRole(Role::Admin->value);
 
@@ -90,8 +111,8 @@ it('shows the curated administration group to admin and developer mode to root',
     $this->actingAs($root)
         ->get(route('dashboard'))
         ->assertOk()
-        ->assertSee('Developer Mode')
-        ->assertSee('Soporte')
+        ->assertDontSee('Developer Mode')
+        ->assertDontSee('Soporte')
         ->assertDontSee('Chat')
         ->assertSee(route('admin.settings.edit'));
 });
@@ -109,7 +130,7 @@ it('renders the managed sidebar without leaking template directives', function (
 
 it('opens only the group that contains the current page', function () {
     $user = User::factory()->create();
-    $user->assignRole(Role::Root->value);
+    $user->assignRole(Role::Admin->value);
 
     $users = $this->actingAs($user)->get(route('admin.users.index'))->getContent();
     expect(preg_match_all('/open\s+data-flux-sidebar-group/', $users))->toBe(1);

@@ -1,17 +1,15 @@
-<section class="w-full space-y-6">
-    <x-lnx-ui::page-header
-        :title="__('Invitations')"
-        :subtitle="__('Invite new users and manage the status of sent invitations.')"
-        icon="envelope"
-        color="blue"
-    >
-        <x-slot:actions>
-            <x-help-topic slug="lnx.users-invitations" />
-            <flux:modal.trigger name="invite-user">
-                <flux:button variant="primary" icon="plus">{{ __('Invite user') }}</flux:button>
-            </flux:modal.trigger>
-        </x-slot:actions>
-    </x-lnx-ui::page-header>
+<x-root-view
+    :title="__('Invitations')"
+    :subtitle="__('Invite new users and manage the status of sent invitations.')"
+    icon="envelope"
+    color="blue"
+>
+    <x-slot:actions>
+        <x-help-topic slug="lnx.users-invitations" />
+        <flux:modal.trigger name="invite-user">
+            <flux:button variant="primary" icon="plus">{{ __('Invite user') }}</flux:button>
+        </flux:modal.trigger>
+    </x-slot:actions>
 
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         <x-lnx-ui::stat-card
@@ -187,4 +185,4 @@
     </div>
 
     <livewire:users.create />
-</section>
+</x-root-view>

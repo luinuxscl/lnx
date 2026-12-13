@@ -25,7 +25,7 @@ class HelpCatalog
     /**
      * Every entry the identity may read, in catalog order.
      *
-     * @return list<array{source: string, slug: string, type: string, group: string, title: string, summary: string, body: string, roles: list<string>, order: int, route: string|null}>
+     * @return list<array{source: string, slug: string, type: string, group: string, title: string, summary: string, body: string, roles: list<string>, permissions: list<string>, order: int, route: string|null}>
      */
     public function all(User $user): array
     {
@@ -44,7 +44,7 @@ class HelpCatalog
      * A readable entry by slug, or null when it does not exist, is restricted
      * or root hid it.
      *
-     * @return array{source: string, slug: string, type: string, group: string, title: string, summary: string, body: string, roles: list<string>, order: int, route: string|null}|null
+     * @return array{source: string, slug: string, type: string, group: string, title: string, summary: string, body: string, roles: list<string>, permissions: list<string>, order: int, route: string|null}|null
      */
     public function find(string $slug, User $user): ?array
     {
@@ -60,7 +60,7 @@ class HelpCatalog
     /**
      * Readable entries whose title, summary or body contain the term.
      *
-     * @return list<array{source: string, slug: string, type: string, group: string, title: string, summary: string, body: string, roles: list<string>, order: int, route: string|null}>
+     * @return list<array{source: string, slug: string, type: string, group: string, title: string, summary: string, body: string, roles: list<string>, permissions: list<string>, order: int, route: string|null}>
      */
     public function search(string $term, User $user): array
     {
@@ -113,7 +113,7 @@ class HelpCatalog
      * Declared entries that have no stored row yet, offered to root as
      * "available" so they can be published before the next synchronization.
      *
-     * @return list<array{source: string, slug: string, type: string, group: string, title: string, summary: string, body: string, roles: list<string>, order: int, route: string|null}>
+     * @return list<array{source: string, slug: string, type: string, group: string, title: string, summary: string, body: string, roles: list<string>, permissions: list<string>, order: int, route: string|null}>
      */
     public function available(): array
     {
@@ -128,7 +128,7 @@ class HelpCatalog
     /**
      * Merge declarations with stored rows into renderable entries.
      *
-     * @return list<array{source: string, slug: string, type: string, group: string, title: string, summary: string, body: string, roles: list<string>, order: int, route: string|null}>
+     * @return list<array{source: string, slug: string, type: string, group: string, title: string, summary: string, body: string, roles: list<string>, permissions: list<string>, order: int, route: string|null}>
      */
     private function resolved(): array
     {
@@ -159,6 +159,7 @@ class HelpCatalog
                 $declaration['summary'] = $row->content('summary');
                 $declaration['body'] = $row->content('body');
                 $declaration['roles'] = $row->roleList();
+                $declaration['permissions'] = $row->permissionList();
             }
 
             if ($row !== null) {
@@ -189,7 +190,7 @@ class HelpCatalog
         return array_map(function (array $entry): array {
             unset($entry['group_position']);
 
-            /** @var array{source: string, slug: string, type: string, group: string, title: string, summary: string, body: string, roles: list<string>, order: int, route: string|null} $entry */
+            /** @var array{source: string, slug: string, type: string, group: string, title: string, summary: string, body: string, roles: list<string>, permissions: list<string>, order: int, route: string|null} $entry */
             return $entry;
         }, $entries);
     }
@@ -224,7 +225,7 @@ class HelpCatalog
     }
 
     /**
-     * @param  array{roles: list<string>}  $entry
+     * @param  array{roles: list<string>, permissions: list<string>}  $entry
      */
     private function visible(array $entry, User $user): bool
     {

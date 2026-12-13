@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Actions\ListAiUsage;
-use App\Enums\Role;
 use App\Models\AiUsageEvent;
 use App\Models\Setting;
 use App\Support\Appearance;
@@ -21,7 +20,7 @@ class AiUsageExportController extends Controller
     public function __invoke(): StreamedResponse
     {
         abort_unless(
-            auth()->user()?->hasRole(Role::Root) && Gate::allows('viewAny', Setting::class),
+            auth()->user()?->isRoot() && Gate::allows('viewAny', Setting::class),
             403,
         );
 

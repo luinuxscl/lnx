@@ -2,6 +2,11 @@
 
 Todas las modificaciones notables al kit para agentes se documentarán en este archivo.
 
+## [1.26.0] - 2026-12-13
+
+### Cambiado
+- **Reglas de autorización por permisos (ADR 0003):** `general.md` y `views.md` piden comprobar permisos declarados en `PermissionRegistry` en lugar de nombres de rol, con los permisos `lnx.*` del núcleo.
+
 ## [1.25.0] - 2026-11-26
 
 ### Añadido

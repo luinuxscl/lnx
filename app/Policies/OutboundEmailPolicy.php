@@ -2,7 +2,6 @@
 
 namespace App\Policies;
 
-use App\Enums\Role;
 use App\Models\OutboundEmail;
 use App\Models\User;
 
@@ -13,7 +12,7 @@ class OutboundEmailPolicy
      */
     public function viewAny(User $user): bool
     {
-        return $user->hasRole(Role::Root);
+        return $user->isRoot();
     }
 
     /**
@@ -21,6 +20,6 @@ class OutboundEmailPolicy
      */
     public function view(User $user, OutboundEmail $email): bool
     {
-        return $user->hasRole(Role::Root);
+        return $user->isRoot();
     }
 }

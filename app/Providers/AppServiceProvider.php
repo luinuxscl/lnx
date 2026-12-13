@@ -13,16 +13,18 @@ use App\Mcp\McpToolRegistry;
 use App\Models\User;
 use App\Support\Api\McpPersonalTokenResolver;
 use App\Support\AppVersion;
+use App\Support\Contact\ContactRegistry;
 use App\Support\Dashboard\DashboardHomeRegistry;
 use App\Support\Dashboard\DashboardRegistry;
+use App\Support\Dashboard\IndicatorRegistry;
 use App\Support\Dashboard\Widgets\AccountWidget;
-use App\Support\Dashboard\Widgets\RootToolsWidget;
 use App\Support\Dashboard\Widgets\UsersWidget;
 use App\Support\DevRootCredentials;
 use App\Support\Help\HelpRegistry;
 use App\Support\Notifications\NotificationTypeRegistry;
 use App\Support\Packages\PackageRegistry;
 use App\Support\Permissions\PermissionRegistry;
+use App\Support\Permissions\RoleTemplateRegistry;
 use App\Support\RecordAccess\RecordAccessRegistry;
 use App\Support\Settings\IdentitySeederRegistry;
 use App\Support\SettingsSamSettings;
@@ -54,21 +56,23 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(OpenRouterStreamCosts::class);
         $this->app->singleton(StreamCostParser::class);
         $this->app->singleton(HelpRegistry::class);
+        $this->app->singleton(ContactRegistry::class);
         $this->app->singleton(McpToolRegistry::class);
         $this->app->singleton(NotificationTypeRegistry::class);
         $this->app->singleton(PackageRegistry::class);
         $this->app->singleton(PermissionRegistry::class);
+        $this->app->singleton(RoleTemplateRegistry::class);
         $this->app->singleton(RecordAccessRegistry::class);
         $this->app->singleton(IdentitySeederRegistry::class);
         $this->app->singleton(DashboardRegistry::class);
         $this->app->singleton(DashboardHomeRegistry::class);
+        $this->app->singleton(IndicatorRegistry::class);
         $this->app->bind(SamSettings::class, SettingsSamSettings::class);
         $this->app->bind(PersonalTokenResolver::class, McpPersonalTokenResolver::class);
 
         $this->app->make(DashboardRegistry::class)->register('lnx', [
             AccountWidget::class,
             UsersWidget::class,
-            RootToolsWidget::class,
         ]);
 
         $this->app->make(IdentitySeederRegistry::class)
@@ -85,10 +89,50 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        $this->registerCorePermissions();
         $this->configureAuthorization();
         $this->configureAiStreamingCost();
         $this->guardAgainstDevRootCredentials();
         $this->configureSamLimits();
+    }
+
+    /**
+     * Declare the core permissions owned by the kit.
+     */
+    protected function registerCorePermissions(): void
+    {
+        $this->app->make(PermissionRegistry::class)->register('lnx', [
+            'lnx.view_users' => [
+                'label' => 'View users',
+                'description' => 'View the users list, export it, and see the dashboard users widget.',
+                'group' => 'Administration',
+            ],
+            'lnx.manage_users' => [
+                'label' => 'Manage users',
+                'description' => 'Edit, suspend, reactivate, delete users, and change their role.',
+                'group' => 'Administration',
+            ],
+            'lnx.invite_users' => [
+                'label' => 'Invite users',
+                'description' => 'Issue, renew, and revoke user invitations.',
+                'group' => 'Administration',
+            ],
+            'lnx.manage_knowledge' => [
+                'label' => 'Manage knowledge',
+                'description' => 'Create, edit, and delete knowledge bases and manage any knowledge document.',
+                'group' => 'Administration',
+            ],
+            'lnx.configure_chat' => [
+                'label' => 'Configure AI chat',
+                'description' => 'Set the system prompt and model for AI chat conversations.',
+                'group' => 'Administration',
+            ],
+            'lnx.manage_roles' => [
+                'label' => 'Manage roles',
+                'description' => 'Create, edit, delete, and restore roles using only permissions you hold.',
+                'group' => 'Administration',
+            ],
+        ]);
     }
 
     /**
@@ -158,14 +202,13 @@ class AppServiceProvider extends ServiceProvider
     protected function configureAuthorization(): void
     {
         Gate::before(function (User $user): ?bool {
-            return $user->hasRole(Role::Root) ? true : null;
+            return $user->isRoot() ? true : null;
         });
 
         // Extension point for the reusable text assistant. Derived projects
         // define their own ability (a Gate or a policy ability) and pass it to
         // the component; root bypasses this gate via Gate::before.
-        Gate::define('use-text-assistant', fn (User $user): bool => $user->hasRole(Role::Root));
-        Gate::define('use-support-assistant', fn (User $user): bool => ! $user->isSuspended());
+        Gate::define('use-text-assistant', fn (User $user): bool => $user->isRoot());
     }
 
     /**

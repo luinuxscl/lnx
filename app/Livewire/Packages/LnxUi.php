@@ -2,7 +2,6 @@
 
 namespace App\Livewire\Packages;
 
-use App\Enums\Role;
 use App\Support\Packages\PackageVersion;
 use Flux\Flux;
 use Illuminate\View\View;
@@ -79,6 +78,6 @@ class LnxUi extends Component
 
     private function authorizeRoot(): void
     {
-        abort_unless(auth()->user()?->hasRole(Role::Root), 403);
+        abort_unless(auth()->user()?->isRoot(), 403);
     }
 }
