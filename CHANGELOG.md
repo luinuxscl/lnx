@@ -29,6 +29,9 @@ El kit sigue [SemVer](https://semver.org/lang/es/) y cada release se publica con
 - **Sidebar colapsado del root:** las secciones fijas (Acceso, Plataforma, Herramientas de IA, Desarrollo, Módulos) ya no usan `flux:sidebar.group` con título, que oculta todo su contenido al colapsar; pintan su título con `partials/navigation-sidebar-heading` y los ítems sueltos, así que colapsado se ven los íconos con un separador entre secciones.
 - **`navigation:sync` duplicaba entradas automáticas ya colocadas fuera de la región principal** (p. ej. en la región inferior del menú de root); ahora reconoce la entrada en cualquier región.
 
+### Seguridad
+- **Dependencias con avisos de seguridad:** `laravel/framework` 13.46.0, `laravel/mcp` 1.4.0 y `laravel/pint` 1.32.3 (`composer audit` sin avisos). Las apps derivadas deben ejecutar `composer update laravel/framework laravel/mcp laravel/pint --with-dependencies`.
+
 ## [2.2.0] - 2026-12-10
 
 ### Añadido
