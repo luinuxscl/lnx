@@ -854,6 +854,27 @@ $this->app->make(ContactRegistry::class)->register('support', [
 
 Una declaración inválida lanza `InvalidArgumentException`. Con `event`, los botones despachan ese evento de navegador (con `{help_topic}` desde una guía); con `url`, enlazan a ella. Lo consumen el menú lateral, el centro de ayuda y la tarjeta de cuenta; **sin canal no se muestra nada**.
 
+### 3.15 Indicadores del centro de operación (implementado)
+
+Un módulo añade indicadores al centro de operación de root en `App\Support\Dashboard\IndicatorRegistry`:
+
+```php
+$this->app->make(IndicatorRegistry::class)->register('support', [
+    'tickets' => [
+        'order' => 30,
+        'resolve' => fn (User $actor): ?array => [
+            'label' => __('Open tickets'),
+            'value' => '3',
+            'description' => __('No open tickets.'),
+            'tone' => 'muted',             // o 'warning'
+            'href' => route('support.index'),
+        ],
+    ],
+]);
+```
+
+`resolve` devuelve `null` para no mostrar el indicador; los cinco campos son cadenas. Se ordenan por `order` junto a los del kit (usuarios 10, roles 20, consumo de IA 40). Registrar dos veces el mismo origen reemplaza sus indicadores. Una declaración o un resultado inválidos lanzan `InvalidArgumentException`. Las consultas deben ser agregadas: se ejecutan en cada render.
+
 ## 4. Escritura por MCP (implementado)
 
 ### 4.1 Principios
