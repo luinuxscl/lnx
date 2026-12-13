@@ -96,6 +96,16 @@ class Setting extends Model
     public const DEFAULT_APPLE_TOUCH_ICON = 'apple-touch-icon.png';
 
     /**
+     * Any write to the row drops the cached copy, so a value read before the
+     * write (for example while the application boots) is never served stale.
+     */
+    protected static function booted(): void
+    {
+        static::saved(fn () => self::forgetCache());
+        static::deleted(fn () => self::forgetCache());
+    }
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
