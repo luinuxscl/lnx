@@ -13,7 +13,7 @@ class Appearance
      *
      * @var list<string>
      */
-    public const THEMES = ['orange', 'teal', 'rose', 'violet', 'blue', 'emerald', 'like'];
+    public const THEMES = ['like', 'orange', 'teal', 'rose', 'violet', 'blue', 'emerald'];
 
     /**
      * The color schemes supported by the application.
