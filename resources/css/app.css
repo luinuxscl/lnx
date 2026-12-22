@@ -39,7 +39,7 @@
     }
 
     /* marca:like:inicio · Tema de marca LIKE: índigo en claro, lima en oscuro.
-       Copia de luinuxscl/like-marca (tokens/lnx-theme.css). No editar a mano: scripts/sync-marca.sh */
+       Copia del repositorio de marca (tokens/lnx-theme.css). No editar a mano: scripts/sync-marca.sh */
     .theme-like {
         --color-accent: #4B3BF5;
         --color-accent-content: #4B3BF5;

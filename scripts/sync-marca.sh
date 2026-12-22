@@ -1,28 +1,30 @@
 #!/usr/bin/env bash
-# Trae la marca LIKE desde luinuxscl/like-marca (la fuente única de la marca) al kit:
+# Trae la marca LIKE desde su repositorio de marca (privado) al kit:
 #   - el tema `like` de resources/css/app.css (bloque entre marca:like:inicio y marca:like:fin),
 #   - los favicons de public/ y el logo de public/branding/lnx-logo.png.
-# like-marca es privado: solo lo necesita quien mantiene la marca. El kit funciona sin él.
+# Solo lo necesita quien mantiene la marca. El kit funciona sin él.
 #
-# Uso: scripts/sync-marca.sh [ruta-a-like-marca]   (por defecto ../like-marca; si no existe, lo clona)
+# Uso: scripts/sync-marca.sh <ruta-al-repo-de-marca>
+#      (o MARCA_REPO=<ruta-o-url-git> scripts/sync-marca.sh)
 set -euo pipefail
 
 raiz="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-origen="${1:-$raiz/../like-marca}"
+origen="${1:-${MARCA_REPO:-}}"
+[ -n "$origen" ] || { echo "Uso: scripts/sync-marca.sh <ruta-al-repo-de-marca>" >&2; exit 1; }
 temporal=""
 
 if [ ! -f "$origen/tokens/lnx-theme.css" ]; then
   temporal="$(mktemp -d)"
   trap 'rm -rf -- "$temporal"' EXIT
-  git clone --depth 1 https://github.com/luinuxscl/like-marca.git "$temporal/like-marca" >/dev/null
-  origen="$temporal/like-marca"
+  git clone --depth 1 "$origen" "$temporal/marca" >/dev/null
+  origen="$temporal/marca"
 fi
 
 commit="$(git -C "$origen" rev-parse --short --verify -q HEAD 2>/dev/null || echo desconocido)"
 
-python3 - "$origen/tokens/lnx-theme.css" "$raiz/resources/css/app.css" "$commit" <<'PY'
+python3 - "$origen/tokens/lnx-theme.css" "$raiz/resources/css/app.css" <<'PY'
 import re, sys
-tema, app, commit = sys.argv[1], sys.argv[2], sys.argv[3]
+tema, app = sys.argv[1], sys.argv[2]
 fuente = open(tema, encoding='utf-8').read()
 cuerpo = re.search(r'@layer theme \{\n(.*)\n\}\s*$', fuente, re.S)
 if not cuerpo:
@@ -34,15 +36,14 @@ if not patron.search(css):
     sys.exit('No encuentro los marcadores marca:like:inicio / marca:like:fin en ' + app)
 bloque = (
     '    /* marca:like:inicio · Tema de marca LIKE: índigo en claro, lima en oscuro.\n'
-    '       Copia de luinuxscl/like-marca (tokens/lnx-theme.css). No editar a mano: scripts/sync-marca.sh */\n'
+    '       Copia del repositorio de marca (tokens/lnx-theme.css). No editar a mano: scripts/sync-marca.sh */\n'
     + reglas + '\n'
     '    /* marca:like:fin */'
 )
-nuevo = patron.sub(lambda m: bloque, css, count=1)
-open(app, 'w', encoding='utf-8').write(nuevo)
+open(app, 'w', encoding='utf-8').write(patron.sub(lambda m: bloque, css, count=1))
 print('Tema like actualizado en resources/css/app.css')
 PY
 
 cp "$origen/logos/favicon/favicon.ico" "$origen/logos/favicon/favicon.png" "$origen/logos/favicon/apple-touch-icon.png" "$raiz/public/"
 cp "$origen/logos/favicon/isotipo-512.png" "$raiz/public/branding/lnx-logo.png"
-echo "Marca LIKE sincronizada desde like-marca ($commit). Revisa el diff antes de hacer commit."
+echo "Marca LIKE sincronizada ($commit). Revisa el diff antes de hacer commit."

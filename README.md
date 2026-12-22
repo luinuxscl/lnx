@@ -262,7 +262,7 @@ El acento **no** se ofrece en **Settings → Appearance** a ningún rol (ni a `r
 
 Para añadir un nuevo color de acento: agrega el valor en la constante `App\Support\Appearance::THEMES` y define `.theme-{color}` (+ `.dark.theme-{color}`) en `resources/css/app.css`; aparecerá automáticamente en el selector de Configuración general.
 
-El tema `like` y los favicons del kit son una copia de [`luinuxscl/like-marca`](https://github.com/luinuxscl/like-marca), la fuente única de la marca LIKE (repositorio privado). No se editan a mano: quien mantiene la marca corre `scripts/sync-marca.sh [ruta-a-like-marca]`, que reemplaza el bloque entre `marca:like:inicio` y `marca:like:fin` de `resources/css/app.css` y copia `favicon.ico`, `favicon.png`, `apple-touch-icon.png` y `branding/lnx-logo.png` a `public/`. El kit no depende de ese repositorio para instalarse ni compilarse.
+El tema `like` y los favicons del kit son una copia del repositorio de marca de LIKE, que es privado. No se editan a mano: quien mantiene la marca corre `scripts/sync-marca.sh <ruta-al-repo-de-marca>`, que reemplaza el bloque entre `marca:like:inicio` y `marca:like:fin` de `resources/css/app.css` y copia `favicon.ico`, `favicon.png`, `apple-touch-icon.png` y `branding/lnx-logo.png` a `public/`. El kit no depende de ese repositorio para instalarse ni compilarse.
 
 ## Preferencias por usuario (idioma, zona horaria y modo)
 
