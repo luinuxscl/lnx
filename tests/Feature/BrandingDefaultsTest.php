@@ -128,3 +128,9 @@ it('shows the uploaded logo instead of LikePlatform on the home page', function 
         ->assertDontSee('LikePlatform')
         ->assertDontSee('likeplatform', false);
 })->with(['logo_path', 'logo_dark_path']);
+
+it('keeps the like accent swatch color in the build with a static theme block', function () {
+    $css = file_get_contents(resource_path('css/app.css'));
+
+    expect($css)->toMatch('/@theme static\s*\{[^}]*--color-like-500\s*:/');
+});

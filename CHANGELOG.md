@@ -6,6 +6,11 @@ El kit sigue [SemVer](https://semver.org/lang/es/) y cada release se publica con
 
 ## [Sin publicar]
 
+## [3.1.1] - 2026-12-30
+
+### Corregido
+- **Muestra del acento LIKE:** en Configuración general salía sin color porque Tailwind descartaba `--color-like-500` del build; ahora se declara en `@theme static` dentro de `resources/css/app.css`. Las apps que ya portaron el tema `like` deben portar también ese bloque.
+
 ## [3.1.0] - 2026-12-30
 
 Los proyectos derivados tienen los pasos en [`docs/UPGRADE.md`](docs/UPGRADE.md), y una aplicación con marca propia no debe adoptar el logo ni el tema LIKE.
