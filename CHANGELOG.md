@@ -6,6 +6,18 @@ El kit sigue [SemVer](https://semver.org/lang/es/) y cada release se publica con
 
 ## [Sin publicar]
 
+### Añadido
+- **Tema de acento `like`** (índigo en claro, lima en oscuro), disponible en Configuración general ([#145](https://github.com/luinuxscl/lnx/pull/145)).
+- **`scripts/sync-marca.sh`:** trae el tema `like`, los favicons y el logo desde el repositorio de marca, que es privado; el kit se instala y compila sin él ([#145](https://github.com/luinuxscl/lnx/pull/145), [#146](https://github.com/luinuxscl/lnx/pull/146)). Ahora copia también `lnx-logo-dark.svg`, `likeplatform.svg` y `likeplatform-dark.svg`.
+- **Logo para modo oscuro:** `Setting::DEFAULT_LOGO_DARK` (`public/branding/lnx-logo-dark.svg`). `logoDarkUrl()` resuelve logo oscuro subido → logo claro subido → `DEFAULT_LOGO_DARK`. El sidebar, el header y el login muestran el par claro/oscuro, y el login usa ahora también el logo subido.
+- **Logo LikePlatform** (`Setting::LIKEPLATFORM_LOGO` y `LIKEPLATFORM_LOGO_DARK`) en la portada cuando no hay logo subido y `APP_NAME` es `LNX`.
+
+### Cambiado
+- **Marca LIKE por defecto:** `like` reemplaza a Naranja como tema de acento predeterminado, Geist y Geist Mono son las fuentes del kit, y el logo (burbuja con check) y los favicons son nuevos ([#145](https://github.com/luinuxscl/lnx/pull/145), [#146](https://github.com/luinuxscl/lnx/pull/146)).
+- **Portada:** con otro nombre de aplicación y sin logo subido, la burbuja por defecto se muestra sin caja ni sombra. Con logo subido no cambia.
+- **Nombre visible de la empresa:** «LIKE» en lugar de «Like Innovación». El pie por defecto pasa a `Hecho por LIKE` y el enlace del pie dice LIKE y apunta a https://like.cl.
+- Los valores guardados en `settings` y las variables de entorno (como `APP_FOOTER_TEXT`) mandan sobre estos valores por defecto. Los pasos para proyectos derivados están en [`docs/UPGRADE.md`](docs/UPGRADE.md).
+
 ### Corregido
 - **La suite pasa sobre PostgreSQL 17 ([#141](https://github.com/luinuxscl/lnx/issues/141)):** `Setting` vacía su caché al guardar o borrar la fila, `lnx-sam` 0.3.1 corrige el reintento del último turno y CI corre en SQLite y PostgreSQL.
 
