@@ -23,8 +23,8 @@ Este procedimiento deja el paquete `luinuxscl/lnx-ui` publicado y consumible: pa
 
 ## Fuentes de verdad y checkout de desarrollo
 
-- **Edita siempre en el checkout de desarrollo del paquete**, por defecto `/home/luinux/Code/lnx-ui`. Compruébalo antes de tocar nada; si el árbol de trabajo es `vendor/luinuxscl/lnx-ui` dentro de una app, **detente**: ese directorio es una copia instalada, no la fuente. Cualquier cambio ahí se pierde en el siguiente `composer update`.
-- La ruta del checkout puede figurar en `.ai/rules/local.md` del proyecto; úsala si difiere del valor por defecto.
+- **Edita siempre en el checkout de desarrollo del paquete**: el clon local de `luinuxscl/lnx-ui` que indique la variable `LNX_UI_PATH`. Compruébalo antes de tocar nada; si el árbol de trabajo es `vendor/luinuxscl/lnx-ui` dentro de una app, **detente**: ese directorio es una copia instalada, no la fuente. Cualquier cambio ahí se pierde en el siguiente `composer update`.
+- Si `LNX_UI_PATH` no está definida, usa la ruta que figure en `.ai/rules/local.md` del proyecto y expórtala antes de seguir (`export LNX_UI_PATH=<ruta-lnx-ui>`); si tampoco figura ahí, pregunta al usuario.
 - El repositorio es `git@github.com:luinuxscl/lnx-ui.git`; el flujo usa las ramas `develop` y `main` (Git-Flow sin PR), y los tags anotados `vX.Y.Z`.
 
 ## Guardarraíles
@@ -40,7 +40,7 @@ Este procedimiento deja el paquete `luinuxscl/lnx-ui` publicado y consumible: pa
 ### Paso 0: Comprobar estado
 
 ```sh
-cd /home/luinux/Code/lnx-ui
+cd "$LNX_UI_PATH"
 git status --short --branch
 git fetch origin --tags
 git checkout develop

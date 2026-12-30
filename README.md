@@ -76,23 +76,23 @@ Criterio de salto:
 
 ### Saber si un proyecto derivado está al día
 
-Con un clon local de lnx actualizado:
+Con un clon local de lnx actualizado (`<ruta-lnx>`):
 
 ```bash
-python3 scripts/update-agent-kit.py --source-kit ~/Code/lnx --check-version
+python3 scripts/update-agent-kit.py --source-kit <ruta-lnx> --check-version
 ```
 
 Si el proyecto aún no tiene esta versión de `scripts/update-agent-kit.py` (porque viene de una release anterior), ejecuta el del clon de lnx indicando el proyecto:
 
 ```bash
-python3 ~/Code/lnx/scripts/update-agent-kit.py --root ~/Code/<app> --source-kit ~/Code/lnx --check-version
+python3 <ruta-lnx>/scripts/update-agent-kit.py --root <ruta-app> --source-kit <ruta-lnx> --check-version
 ```
 
 Compara el `lnx_version` del proyecto con el del clon, imprime el estado y devuelve código 1 si el proyecto está desactualizado o no registra versión (útil en CI). Alternativa manual:
 
 ```bash
 python3 -c 'import json;print(json.load(open(".ai/kit-manifest.json"))["lnx_version"])'
-git -C ~/Code/lnx describe --tags --abbrev=0
+git -C <ruta-lnx> describe --tags --abbrev=0
 ```
 
 Un proyecto sin `lnx_version` es anterior a este esquema y se considera desactualizado. Al adoptar una release del kit, actualiza `lnx_version` en su manifiesto.
@@ -1143,7 +1143,7 @@ Los componentes presentacionales reutilizables viven en el paquete Composer púb
 
 En cada aplicación:
 
-- `composer.json`: repositorio VCS público (`https://github.com/luinuxscl/lnx-ui.git`) y `composer require luinuxscl/lnx-ui`. Para desarrollo local en vivo, superpón temporalmente un repositorio `path` a `../lnx-ui`. El `LnxUiServiceProvider` se autodescubre (`extra.laravel.providers`); no hay que registrarlo a mano. Al ser un repositorio público, CI y despliegue no necesitan deploy key ni token.
+- `composer.json`: repositorio VCS público (`https://github.com/luinuxscl/lnx-ui.git`) y `composer require luinuxscl/lnx-ui`. Para desarrollo local en vivo, superpón temporalmente un repositorio `path` al clon local del paquete. El `LnxUiServiceProvider` se autodescubre (`extra.laravel.providers`); no hay que registrarlo a mano. Al ser un repositorio público, CI y despliegue no necesitan deploy key ni token.
 - `resources/css/app.css`: `@source '../../vendor/luinuxscl/lnx-ui/resources/views';`, porque Tailwind 4 no escanea `vendor/`.
 - Consumo con namespace: `<x-lnx-ui::trend-card ... />`.
 - Override de un componente: `resources/views/vendor/lnx-ui/components/*.blade.php`; Laravel lo resuelve antes que el paquete. `php artisan vendor:publish --tag=lnx-ui-views` publica todas las vistas para copiarlas.

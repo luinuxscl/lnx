@@ -2,6 +2,12 @@
 
 Todas las modificaciones notables al kit para agentes se documentarán en este archivo.
 
+## [1.26.2] - 2026-12-30
+
+### Corregido
+- Las skills enlazan los archivos del proyecto con rutas relativas en lugar de `file://` hacia una carpeta personal, así que funcionan en cualquier clon y `check-agent-context.py` las valida.
+- `lnx-ui-release` y `general.md` ubican el clon local de `lnx-ui` con `LNX_UI_PATH` o `.ai/rules/local.md`, sin rutas personales.
+
 ## [1.26.1] - 2026-12-30
 
 ### Corregido

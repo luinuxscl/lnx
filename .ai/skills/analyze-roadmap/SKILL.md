@@ -23,7 +23,7 @@ Este procedimiento contrasta el documento de prioridades del proyecto (`ROADMAP.
 
 ## Requisitos y entradas
 
-1. **Documento de prioridades**: por defecto [`ROADMAP.md`](file:///home/luinux/Code/lnx/ROADMAP.md). Si el proyecto usa otro, localízalo por el `README.md` (sección de trabajo con agentes) o `AGENTS.md`.
+1. **Documento de prioridades**: por defecto [`ROADMAP.md`](../../../ROADMAP.md). Si el proyecto usa otro, localízalo por el `README.md` (sección de trabajo con agentes) o `AGENTS.md`.
 2. **Acceso al tracker**: `gh` autenticado y con permiso de lectura sobre el repo (`gh repo view --json nameWithOwner`). Si no hay tracker accesible, indícalo y marca el análisis como «no verificado».
 3. **Estado de Git**: ramas, tags y qué está integrado en la rama principal (para comprobar las etapas que el roadmap declara «integradas» o «cerradas»).
 
