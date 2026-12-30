@@ -6,7 +6,7 @@
 
         <title>{{ __('Maintenance') }} - {{ ($site ?? null)?->title() ?? config('app.name', 'LNX') }}</title>
 
-        <link rel="icon" href="{{ ($site ?? null)?->faviconUrl() ?? asset(\App\Models\Setting::DEFAULT_FAVICON) }}">
+        <link rel="icon" href="{{ ($site ?? null)?->faviconUrl() ?? \App\Models\Setting::defaultAssetUrl(\App\Models\Setting::DEFAULT_FAVICON) }}">
 
         <style>
             :root {

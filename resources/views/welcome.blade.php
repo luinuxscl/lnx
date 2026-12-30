@@ -2,8 +2,8 @@
     $site = $site ?? null;
     $siteName = $site?->title() ?? config('app.name', 'LNX');
     $siteTagline = $site?->tagline();
-    $logoUrl = $site?->logoUrl() ?? asset(\App\Models\Setting::DEFAULT_LOGO);
-    $logoDarkUrl = $site?->logoDarkUrl() ?? asset(\App\Models\Setting::DEFAULT_LOGO_DARK);
+    $logoUrl = $site?->logoUrl() ?? \App\Models\Setting::defaultAssetUrl(\App\Models\Setting::DEFAULT_LOGO);
+    $logoDarkUrl = $site?->logoDarkUrl() ?? \App\Models\Setting::defaultAssetUrl(\App\Models\Setting::DEFAULT_LOGO_DARK);
     $hasDarkLogo = $logoDarkUrl !== $logoUrl;
     $hasUploadedLogo = filled($site?->logo_path) || filled($site?->logo_dark_path);
     $showsLikePlatform = ! $hasUploadedLogo && config('app.name') === 'LNX';
@@ -51,8 +51,8 @@
 
         <main class="flex flex-1 flex-col items-center justify-center px-6 text-center" aria-labelledby="landing-title">
             @if ($showsLikePlatform)
-                <img src="{{ asset(\App\Models\Setting::LIKEPLATFORM_LOGO) }}" alt="LikePlatform" class="mb-4 h-auto w-56 sm:mb-6 sm:w-72 dark:hidden" />
-                <img src="{{ asset(\App\Models\Setting::LIKEPLATFORM_LOGO_DARK) }}" alt="LikePlatform" class="mb-4 hidden h-auto w-56 sm:mb-6 sm:w-72 dark:block" />
+                <img src="{{ \App\Models\Setting::defaultAssetUrl(\App\Models\Setting::LIKEPLATFORM_LOGO) }}" alt="LikePlatform" class="mb-4 h-auto w-56 sm:mb-6 sm:w-72 dark:hidden" />
+                <img src="{{ \App\Models\Setting::defaultAssetUrl(\App\Models\Setting::LIKEPLATFORM_LOGO_DARK) }}" alt="LikePlatform" class="mb-4 hidden h-auto w-56 sm:mb-6 sm:w-72 dark:block" />
             @elseif (! $hasUploadedLogo)
                 <img src="{{ $logoUrl }}" alt="{{ $siteName }}" class="size-16 object-contain sm:size-20 dark:hidden" />
                 <img src="{{ $logoDarkUrl }}" alt="{{ $siteName }}" class="hidden size-16 object-contain sm:size-20 dark:block" />

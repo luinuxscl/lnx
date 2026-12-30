@@ -15,9 +15,9 @@
     <meta name="description" content="{{ $metaDescription }}">
 @endif
 
-<link rel="icon" href="{{ ($site ?? null)?->faviconUrl() ?? asset(\App\Models\Setting::DEFAULT_FAVICON) }}">
+<link rel="icon" href="{{ ($site ?? null)?->faviconUrl() ?? \App\Models\Setting::defaultAssetUrl(\App\Models\Setting::DEFAULT_FAVICON) }}">
 
-<link rel="apple-touch-icon" href="{{ ($site ?? null)?->appleTouchIconUrl() ?? asset(\App\Models\Setting::DEFAULT_APPLE_TOUCH_ICON) }}">
+<link rel="apple-touch-icon" href="{{ ($site ?? null)?->appleTouchIconUrl() ?? \App\Models\Setting::defaultAssetUrl(\App\Models\Setting::DEFAULT_APPLE_TOUCH_ICON) }}">
 
 @fonts
 

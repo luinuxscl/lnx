@@ -221,11 +221,23 @@ class Setting extends Model
     }
 
     /**
+     * Get the URL of a default asset, versioned by its content so that browsers
+     * drop the long-lived cached copy when the file changes.
+     */
+    public static function defaultAssetUrl(string $path): string
+    {
+        $file = public_path($path);
+        $hash = is_file($file) ? hash_file('xxh128', $file) : false;
+
+        return $hash === false ? asset($path) : asset($path).'?v='.substr($hash, 0, 8);
+    }
+
+    /**
      * Get the public URL of the logo, falling back to the default kit logo.
      */
     public function logoUrl(): ?string
     {
-        return $this->fileUrl($this->logo_path) ?? asset(self::DEFAULT_LOGO);
+        return $this->fileUrl($this->logo_path) ?? self::defaultAssetUrl(self::DEFAULT_LOGO);
     }
 
     /**
@@ -236,7 +248,7 @@ class Setting extends Model
     {
         return $this->fileUrl($this->logo_dark_path)
             ?? $this->fileUrl($this->logo_path)
-            ?? asset(self::DEFAULT_LOGO_DARK);
+            ?? self::defaultAssetUrl(self::DEFAULT_LOGO_DARK);
     }
 
     /**
@@ -244,7 +256,7 @@ class Setting extends Model
      */
     public function faviconUrl(): ?string
     {
-        return $this->fileUrl($this->favicon_path) ?? asset(self::DEFAULT_FAVICON);
+        return $this->fileUrl($this->favicon_path) ?? self::defaultAssetUrl(self::DEFAULT_FAVICON);
     }
 
     /**
@@ -252,7 +264,7 @@ class Setting extends Model
      */
     public function appleTouchIconUrl(): ?string
     {
-        return $this->fileUrl($this->apple_touch_icon_path) ?? asset(self::DEFAULT_APPLE_TOUCH_ICON);
+        return $this->fileUrl($this->apple_touch_icon_path) ?? self::defaultAssetUrl(self::DEFAULT_APPLE_TOUCH_ICON);
     }
 
     /**

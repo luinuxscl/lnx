@@ -5,8 +5,8 @@
 @php
     $siteName = ($site ?? null)?->title() ?? config('app.name', 'LNX');
     $siteTagline = ($site ?? null)?->tagline();
-    $logoUrl = ($site ?? null)?->logoUrl() ?? asset(\App\Models\Setting::DEFAULT_LOGO);
-    $logoDarkUrl = ($site ?? null)?->logoDarkUrl() ?? asset(\App\Models\Setting::DEFAULT_LOGO_DARK);
+    $logoUrl = ($site ?? null)?->logoUrl() ?? \App\Models\Setting::defaultAssetUrl(\App\Models\Setting::DEFAULT_LOGO);
+    $logoDarkUrl = ($site ?? null)?->logoDarkUrl() ?? \App\Models\Setting::defaultAssetUrl(\App\Models\Setting::DEFAULT_LOGO_DARK);
 @endphp
 
 @if($sidebar)

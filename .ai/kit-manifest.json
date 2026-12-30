@@ -1,9 +1,9 @@
 {
   "schema_version": "1.0",
   "kit_version": "1.26.1",
-  "lnx_version": "3.1.1",
+  "lnx_version": "3.1.2",
   "source": "https://github.com/luinuxscl/lnx",
-  "updated_at": "2026-12-30T04:30:31Z",
+  "updated_at": "2026-12-30T05:38:13Z",
   "stack_compatibility": {
     "php": ">=8.5",
     "laravel": "^13.0",
