@@ -13,8 +13,8 @@ Este procedimiento establece el flujo de verificación de calidad, evidencia y c
 
 ## Cuándo NO usar
 - Durante las fases iniciales o intermedias de codificación.
-- En lugar del procedimiento de construcción de pantallas (usar [design-screen](file:///home/luinux/Code/lnx/.ai/skills/design-screen/SKILL.md) durante la implementación de la UI).
-- En lugar del procedimiento de diseño de arquitectura (usar [implement-feature](file:///home/luinux/Code/lnx/.ai/skills/implement-feature/SKILL.md) o [expose-mcp-operation](file:///home/luinux/Code/lnx/.ai/skills/expose-mcp-operation/SKILL.md)).
+- En lugar del procedimiento de construcción de pantallas (usar [design-screen](../design-screen/SKILL.md) durante la implementación de la UI).
+- En lugar del procedimiento de diseño de arquitectura (usar [implement-feature](../implement-feature/SKILL.md) o [expose-mcp-operation](../expose-mcp-operation/SKILL.md)).
 
 ## Requisitos y entradas
 1. **Cambios completados**: Código implementado en la rama correspondiente (`feature/*` o `fix/*`).
@@ -27,7 +27,7 @@ Este procedimiento establece el flujo de verificación de calidad, evidencia y c
 - Validación del contexto de agentes y referencias de documentación sin enlaces ni referencias rotas.
 - Compilación de assets exitosa (`npm run build`) si se modificó el frontend.
 - Verificación visual bilingüe (es/en), en modos claro/oscuro y viewports móvil/desktop cuando afecte a la interfaz.
-- Documentación del proyecto ([README.md](file:///home/luinux/Code/lnx/README.md) y [.ai/rules](file:///home/luinux/Code/lnx/.ai/rules/index.md)) sincronizada en la misma entrega.
+- Documentación del proyecto ([README.md](../../../README.md) y [.ai/rules](../../rules/index.md)) sincronizada en la misma entrega.
 - Evidencia clara registrada en la descripción del PR.
 
 ## Límites de autorización y seguridad
@@ -64,14 +64,14 @@ Correr la secuencia de comandos de verificación del proyecto en orden:
    ```
 
 ### Paso 2: Verificación visual y bilingüe (si afectó a la interfaz)
-Si la entrega incluye elementos de UI, seguir las pautas de [design-screen](file:///home/luinux/Code/lnx/.ai/skills/design-screen/SKILL.md):
+Si la entrega incluye elementos de UI, seguir las pautas de [design-screen](../design-screen/SKILL.md):
 1. **Idiomas**: Probar en Español (idioma por defecto) e Inglés. Verificar que no existan cadenas sin traducir o sin envolver en `__()`.
 2. **Temas y Modos**: Verificar la pantalla en modo claro (`light`), oscuro (`dark`) y distintos colores de acento configurados.
 3. **Responsividad y Foco**: Probar la vista en pantalla de escritorio y en viewport móvil acotado, así como la navegación por teclado (`focus`).
 
 ### Paso 3: Verificación de documentación
-1. Comprobar que cualquier cambio de comportamiento, nuevo comando, nueva ruta o nueva configuración esté documentado en [README.md](file:///home/luinux/Code/lnx/README.md) en el mismo commit.
-2. Si se crearon o modificaron reglas del proyecto, verificar su registro en [.ai/rules/index.md](file:///home/luinux/Code/lnx/.ai/rules/index.md).
+1. Comprobar que cualquier cambio de comportamiento, nuevo comando, nueva ruta o nueva configuración esté documentado en [README.md](../../../README.md) en el mismo commit.
+2. Si se crearon o modificaron reglas del proyecto, verificar su registro en [.ai/rules/index.md](../../rules/index.md).
 
 ### Paso 4: Evidencia y Cierre del ciclo
 1. Revisar cada criterio de aceptación del issue correspondiente (`gh issue view {id}`).

@@ -5,7 +5,7 @@ description: Procedimiento de principio a fin para exponer y validar herramienta
 
 # Exponer una operación por MCP (expose-mcp-operation)
 
-Este procedimiento define el estándar de desarrollo para añadir o modificar herramientas en el servidor [Laravel MCP](file:///home/luinux/Code/lnx/README.md#servidor-mcp-lectura) de `lnx`, asegurando que todas las operaciones expuestas sean estrictamente de solo lectura, seguras, autorizadas, auditadas y probadas.
+Este procedimiento define el estándar de desarrollo para añadir o modificar herramientas en el servidor [Laravel MCP](../../../README.md#servidor-mcp-lectura) de `lnx`, asegurando que todas las operaciones expuestas sean estrictamente de solo lectura, seguras, autorizadas, auditadas y probadas.
 
 ## Cuándo usar
 - Al crear una nueva herramienta MCP en `app/Mcp/Tools/` para exponer consultas autorizadas a agentes externos.
@@ -19,7 +19,7 @@ Este procedimiento define el estándar de desarrollo para añadir o modificar he
 ## Requisitos y entradas
 1. **Contrato de la herramienta**: Nombre en kebab-case (`#[Name]`), descripción clara en inglés (`#[Description]`), argumentos requeridos y esquema de salida.
 2. **Regla de autorización**: Definición del rol (`root`, `admin`) o policy de Eloquent que autoriza la consulta.
-3. **Servidor de lectura activo**: Referencia a la arquitectura documentada en la sección **Servidor MCP (lectura)** de [README.md](file:///home/luinux/Code/lnx/README.md).
+3. **Servidor de lectura activo**: Referencia a la arquitectura documentada en la sección **Servidor MCP (lectura)** de [README.md](../../../README.md).
 
 ## Resultado esperado
 - Clase de herramienta en `app/Mcp/Tools/` extendiendo `ReadOnlyTool` (con la anotación `#[IsReadOnly]`).
