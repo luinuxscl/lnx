@@ -1,9 +1,9 @@
 {
   "schema_version": "1.0",
-  "kit_version": "1.26.0",
-  "lnx_version": "3.0.0",
+  "kit_version": "1.26.1",
+  "lnx_version": "3.1.0",
   "source": "https://github.com/luinuxscl/lnx",
-  "updated_at": "2026-12-13T11:55:55Z",
+  "updated_at": "2026-12-30T03:25:10Z",
   "stack_compatibility": {
     "php": ">=8.5",
     "laravel": "^13.0",
@@ -55,7 +55,7 @@
     "extensions": []
   },
   "file_hashes": {
-    ".ai/CHANGELOG.md": "1129fea383830cd57cf387bbfeed7060ccffb7e3bd1e2d15b98745ffe91dd33f",
+    ".ai/CHANGELOG.md": "38a75334b7d33b9575acd3142655d807bbad7493b053cd5788dfc18c58923418",
     ".ai/guidelines/project-entry.md": "4d0eb602ce5ddd3f24f8b96fe3dfa93eb5770f65c11becc3ecd7018a240080c2",
     ".ai/rules/general.md": "1707dbe70eaf9b3e909f31b47e7c8ff12dbfd63bb28c1810a29ed182a48365d0",
     ".ai/rules/index.md": "4a05d20fd0ac58f9a15633a42e09b051c58f8ed67d8ab732290d00d28238e667",
@@ -64,7 +64,7 @@
     ".ai/skills/analyze-roadmap/SKILL.md": "a08356d212907f2042828fd2f3244254535e032f07392c944e151c12ff977f45",
     ".ai/skills/brand-logos/SKILL.md": "2f3835f0d21a55ac3c90bcb1a1d08361ad6137df04a1b4dd9ea8a3c9f6c86ac5",
     ".ai/skills/create-ui-component/SKILL.md": "541bba3d5bc140d1ff2932b0f8e6508441875468033064f2839318fac926bad2",
-    ".ai/skills/create-ui-component/references/style-foundations.md": "e0f78d9f7bf82b254868735e878c68676158f9a10c358840395118b50ec9d8e5",
+    ".ai/skills/create-ui-component/references/style-foundations.md": "308dd1abaf50a97bb2c73648400c627492747a3eba198e8ce29b3e17716d077c",
     ".ai/skills/design-screen/SKILL.md": "5ddb99fcd051d9fc85512602057bbc8578b8268dbdb728fc95b7df3bd3ad26f3",
     ".ai/skills/expose-mcp-operation/SKILL.md": "7bdc92ffc6a221b309e85304ed7c1b74557a85c1618b8ba5f955c8ff86be4ae8",
     ".ai/skills/implement-feature/SKILL.md": "780a0650ddb6992fd71719e272b8feebca958c390f8e3cb6129f794ab45dac5c",

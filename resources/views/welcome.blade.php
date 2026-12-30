@@ -3,8 +3,10 @@
     $siteName = $site?->title() ?? config('app.name', 'LNX');
     $siteTagline = $site?->tagline();
     $logoUrl = $site?->logoUrl() ?? asset(\App\Models\Setting::DEFAULT_LOGO);
-    $logoDarkUrl = $site?->logoDarkUrl();
-    $hasDarkLogo = filled($logoDarkUrl) && $logoDarkUrl !== $logoUrl;
+    $logoDarkUrl = $site?->logoDarkUrl() ?? asset(\App\Models\Setting::DEFAULT_LOGO_DARK);
+    $hasDarkLogo = $logoDarkUrl !== $logoUrl;
+    $hasUploadedLogo = filled($site?->logo_path) || filled($site?->logo_dark_path);
+    $showsLikePlatform = ! $hasUploadedLogo && config('app.name') === 'LNX';
     $registrationOpen = \App\Models\Setting::registrationIsOpen();
     $footerText = $site?->footer();
 
@@ -48,14 +50,22 @@
         </div>
 
         <main class="flex flex-1 flex-col items-center justify-center px-6 text-center" aria-labelledby="landing-title">
-            <div class="flex size-16 items-center justify-center overflow-hidden rounded-2xl border border-zinc-200/80 bg-white/80 shadow-xl shadow-accent/15 backdrop-blur-sm sm:size-20 dark:border-white/10 dark:bg-white/5">
-                @if ($hasDarkLogo)
-                    <img src="{{ $logoUrl }}" alt="{{ $siteName }}" class="size-10 rounded-xl object-contain sm:size-12 dark:hidden" />
-                    <img src="{{ $logoDarkUrl }}" alt="{{ $siteName }}" class="hidden size-10 rounded-xl object-contain sm:size-12 dark:block" />
-                @else
-                    <img src="{{ $logoUrl }}" alt="{{ $siteName }}" class="size-10 rounded-xl object-contain sm:size-12" />
-                @endif
-            </div>
+            @if ($showsLikePlatform)
+                <img src="{{ asset(\App\Models\Setting::LIKEPLATFORM_LOGO) }}" alt="LikePlatform" class="mb-4 h-auto w-56 sm:mb-6 sm:w-72 dark:hidden" />
+                <img src="{{ asset(\App\Models\Setting::LIKEPLATFORM_LOGO_DARK) }}" alt="LikePlatform" class="mb-4 hidden h-auto w-56 sm:mb-6 sm:w-72 dark:block" />
+            @elseif (! $hasUploadedLogo)
+                <img src="{{ $logoUrl }}" alt="{{ $siteName }}" class="size-16 object-contain sm:size-20 dark:hidden" />
+                <img src="{{ $logoDarkUrl }}" alt="{{ $siteName }}" class="hidden size-16 object-contain sm:size-20 dark:block" />
+            @else
+                <div class="flex size-16 items-center justify-center overflow-hidden rounded-2xl border border-zinc-200/80 bg-white/80 shadow-xl shadow-accent/15 backdrop-blur-sm sm:size-20 dark:border-white/10 dark:bg-white/5">
+                    @if ($hasDarkLogo)
+                        <img src="{{ $logoUrl }}" alt="{{ $siteName }}" class="size-10 rounded-xl object-contain sm:size-12 dark:hidden" />
+                        <img src="{{ $logoDarkUrl }}" alt="{{ $siteName }}" class="hidden size-10 rounded-xl object-contain sm:size-12 dark:block" />
+                    @else
+                        <img src="{{ $logoUrl }}" alt="{{ $siteName }}" class="size-10 rounded-xl object-contain sm:size-12" />
+                    @endif
+                </div>
+            @endif
 
             @if ($showTagline)
                 <p class="mt-8 text-xs font-semibold tracking-[0.2em] text-accent-content uppercase">{{ $siteTagline }}</p>
@@ -122,7 +132,7 @@
                 {{ __('Coded with') }}
                 <flux:icon.heart variant="mini" class="size-3.5 text-rose-500" aria-hidden="true" />
                 {{ __('by') }}
-                <a href="https://like.cl" target="_blank" rel="noopener noreferrer" class="font-medium text-zinc-500 underline-offset-2 hover:underline focus-visible:underline dark:text-zinc-400">{{ __('Like Innovación') }}</a>
+                <a href="https://like.cl" target="_blank" rel="noopener noreferrer" class="font-medium text-zinc-500 underline-offset-2 hover:underline focus-visible:underline dark:text-zinc-400">LIKE</a>
             </span>
         </footer>
 

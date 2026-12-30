@@ -3240,16 +3240,16 @@
         },
         {
             "name": "luinuxscl/lnx-sam",
-            "version": "v0.3.0",
+            "version": "v0.3.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/luinuxscl/lnx-sam.git",
-                "reference": "4a88a2665fa21fd7d55509ebb63c104999d97c5f"
+                "reference": "005d6c1db01956221df8a2a565fdcbccc3f704b0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/luinuxscl/lnx-sam/zipball/4a88a2665fa21fd7d55509ebb63c104999d97c5f",
-                "reference": "4a88a2665fa21fd7d55509ebb63c104999d97c5f",
+                "url": "https://api.github.com/repos/luinuxscl/lnx-sam/zipball/005d6c1db01956221df8a2a565fdcbccc3f704b0",
+                "reference": "005d6c1db01956221df8a2a565fdcbccc3f704b0",
                 "shasum": ""
             },
             "require": {
@@ -3309,10 +3309,10 @@
                 "mcp"
             ],
             "support": {
-                "source": "https://github.com/luinuxscl/lnx-sam/tree/v0.3.0",
+                "source": "https://github.com/luinuxscl/lnx-sam/tree/v0.3.1",
                 "issues": "https://github.com/luinuxscl/lnx-sam/issues"
             },
-            "time": "2026-12-06T02:47:35+00:00"
+            "time": "2026-12-13T12:26:10+00:00"
         },
         {
             "name": "luinuxscl/lnx-ui",

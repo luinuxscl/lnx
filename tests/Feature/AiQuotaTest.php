@@ -150,7 +150,7 @@ it('groups retries under one logical correlation id and numbers the attempts', f
     $user = quotaUser();
     $this->actingAs($user);
     $recorder = app(RecordAiUsage::class);
-    $correlationId = 'corr-123';
+    $correlationId = '00000000-0000-4000-8000-000000000123';
 
     $first = $recorder->success($correlationId, $user, 'feature_a', 'test/model', usageResponse(), 10);
     $second = $recorder->failure($correlationId, $user, 'feature_a', 'test/model', 20, 'unavailable');
@@ -167,7 +167,7 @@ it('records a cost reported by the provider without estimating', function () {
     $user = quotaUser();
     $this->actingAs($user);
 
-    app(RecordAiUsage::class)->success('corr-1', $user, 'feature_a', 'test/model', usageResponse(100, 50, 0.001234), 10);
+    app(RecordAiUsage::class)->success('00000000-0000-4000-8000-000000000001', $user, 'feature_a', 'test/model', usageResponse(100, 50, 0.001234), 10);
 
     $event = AiUsageEvent::query()->firstOrFail();
 
@@ -184,7 +184,7 @@ it('estimates a cost from configured rates and records their version', function 
     $user = quotaUser();
     $this->actingAs($user);
 
-    app(RecordAiUsage::class)->success('corr-1', $user, 'feature_a', 'test/model', usageResponse(100, 50), 10);
+    app(RecordAiUsage::class)->success('00000000-0000-4000-8000-000000000001', $user, 'feature_a', 'test/model', usageResponse(100, 50), 10);
 
     $event = AiUsageEvent::query()->firstOrFail();
 
@@ -201,7 +201,7 @@ it('marks a missing cost as unknown instead of zero', function () {
     $user = quotaUser();
     $this->actingAs($user);
 
-    app(RecordAiUsage::class)->success('corr-1', $user, 'feature_a', 'test/model', usageResponse(), 10);
+    app(RecordAiUsage::class)->success('00000000-0000-4000-8000-000000000001', $user, 'feature_a', 'test/model', usageResponse(), 10);
 
     $event = AiUsageEvent::query()->firstOrFail();
 

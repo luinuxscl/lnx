@@ -28,7 +28,7 @@ function fakePresenter(): FakeProposalPresenter
     return $presenter;
 }
 
-function proposalFor(string $correlationId = 'corr-1', bool $canConfirm = true, ?CarbonInterface $expiresAt = null): SamProposal
+function proposalFor(string $correlationId = '00000000-0000-4000-8000-000000000001', bool $canConfirm = true, ?CarbonInterface $expiresAt = null): SamProposal
 {
     return new SamProposal(
         source: 'fake',
@@ -46,11 +46,11 @@ function proposalFor(string $correlationId = 'corr-1', bool $canConfirm = true, 
 
 it('returns the drafts of a correlation for the actor', function (): void {
     $presenter = fakePresenter();
-    $presenter->proposals['corr-1'] = [proposalFor()];
+    $presenter->proposals['00000000-0000-4000-8000-000000000001'] = [proposalFor()];
 
     grantSamPermission();
 
-    $proposals = app(SamRuntime::class)->proposals(User::factory()->create(), 'corr-1');
+    $proposals = app(SamRuntime::class)->proposals(User::factory()->create(), '00000000-0000-4000-8000-000000000001');
 
     expect($proposals)->toHaveCount(1)
         ->and($proposals[0]->id)->toBe('draft-1');
@@ -58,7 +58,7 @@ it('returns the drafts of a correlation for the actor', function (): void {
 
 it('returns the pending drafts of every module for the actor', function (): void {
     $presenter = fakePresenter();
-    $presenter->pending = [proposalFor('corr-1'), proposalFor('corr-2')];
+    $presenter->pending = [proposalFor('00000000-0000-4000-8000-000000000001'), proposalFor('00000000-0000-4000-8000-000000000002')];
 
     grantSamPermission();
 
@@ -69,7 +69,7 @@ it('returns the pending drafts of every module for the actor', function (): void
 
 it('bounds the pending queue to the requested limit', function (): void {
     $presenter = fakePresenter();
-    $presenter->pending = [proposalFor('corr-1'), proposalFor('corr-2'), proposalFor('corr-3')];
+    $presenter->pending = [proposalFor('00000000-0000-4000-8000-000000000001'), proposalFor('00000000-0000-4000-8000-000000000002'), proposalFor('00000000-0000-4000-8000-000000000003')];
 
     grantSamPermission();
 
@@ -87,9 +87,9 @@ it('returns no pending drafts to an unauthorized identity', function (): void {
 
 it('returns no drafts to an unauthorized identity', function (): void {
     $presenter = fakePresenter();
-    $presenter->proposals['corr-1'] = [proposalFor()];
+    $presenter->proposals['00000000-0000-4000-8000-000000000001'] = [proposalFor()];
 
-    expect(app(SamRuntime::class)->proposals(User::factory()->create(), 'corr-1'))->toBe([]);
+    expect(app(SamRuntime::class)->proposals(User::factory()->create(), '00000000-0000-4000-8000-000000000001'))->toBe([]);
 });
 
 it('delegates the confirmation in the module and audits it', function (): void {
@@ -101,7 +101,7 @@ it('delegates the confirmation in the module and audits it', function (): void {
     $runtime = app(SamRuntime::class);
     $proposal = proposalFor();
 
-    $presenter->proposals['corr-1'] = [$proposal];
+    $presenter->proposals['00000000-0000-4000-8000-000000000001'] = [$proposal];
     $presenter->result = SamProposalResult::confirmed('Confirmed.');
 
     $result = $runtime->confirm($user, $proposal, 'CONFIRM ABC12345');
@@ -111,7 +111,7 @@ it('delegates the confirmation in the module and audits it', function (): void {
     expect($result->succeeded())->toBeTrue()
         ->and($presenter->confirmCalls)->toBe(1)
         ->and($event->status)->toBe('confirmed')
-        ->and($event->correlation_id)->toBe('corr-1')
+        ->and($event->correlation_id)->toBe('00000000-0000-4000-8000-000000000001')
         ->and($event->context['action'])->toBe('confirm')
         ->and($event->context['proposal_id'])->toBe('draft-1');
 });
@@ -124,7 +124,7 @@ it('preserves a duplicate result without presenting it as success', function ():
     $user = User::factory()->create();
     $proposal = proposalFor();
 
-    $presenter->proposals['corr-1'] = [$proposal];
+    $presenter->proposals['00000000-0000-4000-8000-000000000001'] = [$proposal];
     $presenter->result = SamProposalResult::duplicate('Already confirmed.');
 
     $result = app(SamRuntime::class)->confirm($user, $proposal, 'CONFIRM ABC12345');
@@ -141,7 +141,7 @@ it('rejects an expired proposal before calling the module', function (): void {
     $user = User::factory()->create();
     $proposal = proposalFor(expiresAt: now()->subMinute());
 
-    $presenter->proposals['corr-1'] = [$proposal];
+    $presenter->proposals['00000000-0000-4000-8000-000000000001'] = [$proposal];
 
     $result = app(SamRuntime::class)->confirm($user, $proposal, 'CONFIRM ABC12345');
 
@@ -157,7 +157,7 @@ it('rejects a proposal that cannot be confirmed', function (): void {
     $user = User::factory()->create();
     $proposal = proposalFor(canConfirm: false);
 
-    $presenter->proposals['corr-1'] = [$proposal];
+    $presenter->proposals['00000000-0000-4000-8000-000000000001'] = [$proposal];
 
     $result = app(SamRuntime::class)->confirm($user, $proposal, 'CONFIRM ABC12345');
 
@@ -173,7 +173,7 @@ it('rejects a proposal that does not exist for the actor', function (): void {
 
     $result = app(SamRuntime::class)->confirm(
         User::factory()->create(),
-        proposalFor('missing'),
+        proposalFor('00000000-0000-4000-8000-000000000404'),
         'CONFIRM ABC12345',
     );
 
@@ -190,7 +190,7 @@ it('requires a phrase and the surface permission', function (): void {
     $runtime = app(SamRuntime::class);
     $proposal = proposalFor();
 
-    $presenter->proposals['corr-1'] = [$proposal];
+    $presenter->proposals['00000000-0000-4000-8000-000000000001'] = [$proposal];
     $presenter->result = SamProposalResult::confirmed('Confirmed.');
 
     expect($runtime->confirm($user, $proposal, ' ')->status)->toBe(SamProposalResult::FAILED)
@@ -216,7 +216,7 @@ it('relaxes the phrase only when the module declares that it may', function (): 
     $reversible = new SamProposal(
         source: 'fake',
         id: 'draft-1',
-        correlationId: 'corr-1',
+        correlationId: '00000000-0000-4000-8000-000000000001',
         title: 'Actualizar registro',
         summary: 'Cambia el nombre del registro.',
         changes: [['field' => 'name', 'label' => 'Nombre', 'old' => 'Ada', 'new' => 'Ada Lovelace']],
@@ -227,7 +227,7 @@ it('relaxes the phrase only when the module declares that it may', function (): 
         requiresPhrase: false,
     );
 
-    $presenter->proposals['corr-1'] = [$reversible];
+    $presenter->proposals['00000000-0000-4000-8000-000000000001'] = [$reversible];
     $presenter->result = SamProposalResult::confirmed('Confirmed.');
 
     expect($runtime->confirm($user, $reversible, '')->succeeded())->toBeTrue()
@@ -245,7 +245,7 @@ it('keeps the phrase for an irreversible draft', function (): void {
     $irreversible = new SamProposal(
         source: 'fake',
         id: 'draft-1',
-        correlationId: 'corr-1',
+        correlationId: '00000000-0000-4000-8000-000000000001',
         title: 'Archivar registro',
         summary: 'Archiva el registro.',
         changes: [['field' => 'archived', 'label' => 'Archivado', 'old' => 'No', 'new' => 'Sí']],
@@ -255,7 +255,7 @@ it('keeps the phrase for an irreversible draft', function (): void {
         risk: SamRisk::Irreversible,
     );
 
-    $presenter->proposals['corr-1'] = [$irreversible];
+    $presenter->proposals['00000000-0000-4000-8000-000000000001'] = [$irreversible];
     $presenter->result = SamProposalResult::confirmed('Confirmed.');
 
     expect($runtime->confirm($user, $irreversible, '')->status)->toBe(SamProposalResult::FAILED)
@@ -275,7 +275,7 @@ it('delegates the undo in the module and audits it', function (): void {
     $user = User::factory()->create();
     $proposal = proposalFor();
 
-    $presenter->proposals['corr-1'] = [$proposal];
+    $presenter->proposals['00000000-0000-4000-8000-000000000001'] = [$proposal];
 
     $result = app(SamRuntime::class)->undo($user, $proposal);
 
@@ -285,7 +285,7 @@ it('delegates the undo in the module and audits it', function (): void {
         ->and($presenter->undoCalls)->toBe(1)
         ->and($presenter->undoneId)->toBe('draft-1')
         ->and($event->status)->toBe('confirmed')
-        ->and($event->correlation_id)->toBe('corr-1')
+        ->and($event->correlation_id)->toBe('00000000-0000-4000-8000-000000000001')
         ->and($event->context['action'])->toBe('undo')
         ->and($event->context['proposal_id'])->toBe('draft-1');
 });
@@ -298,7 +298,7 @@ it('refuses the undo when the module cannot reverse the change', function (): vo
     $user = User::factory()->create();
     $proposal = proposalFor();
 
-    $presenter->proposals['corr-1'] = [$proposal];
+    $presenter->proposals['00000000-0000-4000-8000-000000000001'] = [$proposal];
 
     $result = app(SamRuntime::class)->undo($user, $proposal);
 
@@ -315,7 +315,7 @@ it('refuses the undo of a proposal that does not exist for the actor', function 
     $presenter = new FakeUndoablePresenter;
     app()->instance(FakeProposalPresenter::class, $presenter);
 
-    $result = app(SamRuntime::class)->undo(User::factory()->create(), proposalFor('missing'));
+    $result = app(SamRuntime::class)->undo(User::factory()->create(), proposalFor('00000000-0000-4000-8000-000000000404'));
 
     expect($result->status)->toBe(SamProposalResult::FAILED)
         ->and($presenter->undoCalls)->toBe(0);
@@ -328,7 +328,7 @@ it('preserves a duplicate undo without presenting it as success', function (): v
     $presenter = new FakeUndoablePresenter;
     app()->instance(FakeProposalPresenter::class, $presenter);
 
-    $presenter->proposals['corr-1'] = [proposalFor()];
+    $presenter->proposals['00000000-0000-4000-8000-000000000001'] = [proposalFor()];
     $presenter->undoResult = SamProposalResult::duplicate('Already undone.');
 
     $result = app(SamRuntime::class)->undo(User::factory()->create(), proposalFor());
@@ -344,7 +344,7 @@ it('requires the surface permission to undo', function (): void {
     $presenter = new FakeUndoablePresenter;
     app()->instance(FakeProposalPresenter::class, $presenter);
 
-    $presenter->proposals['corr-1'] = [proposalFor()];
+    $presenter->proposals['00000000-0000-4000-8000-000000000001'] = [proposalFor()];
 
     Gate::define('sam.use', fn (User $user): bool => false);
 

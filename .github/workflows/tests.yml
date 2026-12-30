@@ -12,7 +12,27 @@ permissions:
 
 jobs:
   ci:
+    name: ${{ matrix.db == 'sqlite' && 'ci' || 'ci (postgres)' }}
     runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        db: [sqlite, pgsql]
+
+    services:
+      postgres:
+        # Una imagen vacía omite el servicio en la pata de SQLite.
+        image: ${{ matrix.db == 'pgsql' && 'postgres:17' || '' }}
+        env:
+          POSTGRES_USER: lnx
+          POSTGRES_PASSWORD: lnx
+          POSTGRES_DB: lnx
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U lnx" --health-interval 5s
+          --health-timeout 5s --health-retries 10
 
     steps:
       - name: Checkout code
@@ -45,6 +65,18 @@ jobs:
           chmod 600 ~/.ssh/lnx_ui
           ssh-keyscan github.com >> ~/.ssh/known_hosts
           echo "GIT_SSH_COMMAND=ssh -i ~/.ssh/lnx_ui -o IdentitiesOnly=yes" >> "$GITHUB_ENV"
+
+      - name: Use PostgreSQL
+        if: matrix.db == 'pgsql'
+        run: |
+          {
+            echo "DB_CONNECTION=pgsql"
+            echo "DB_HOST=127.0.0.1"
+            echo "DB_PORT=5432"
+            echo "DB_DATABASE=lnx"
+            echo "DB_USERNAME=lnx"
+            echo "DB_PASSWORD=lnx"
+          } >> "$GITHUB_ENV"
 
       - name: Setup Application
         run: composer setup
