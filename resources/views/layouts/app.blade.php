@@ -68,7 +68,7 @@
                     {{ __('Coded with') }}
                     <flux:icon.heart variant="mini" class="size-4 text-rose-500" aria-hidden="true" />
                     {{ __('by') }}
-                    <a href="https://like.cl" target="_blank" rel="noopener noreferrer" class="font-medium text-zinc-600 underline-offset-2 hover:underline focus-visible:underline dark:text-zinc-300">{{ __('Like Innovación') }}</a>
+                    <a href="https://like.cl" target="_blank" rel="noopener noreferrer" class="font-medium text-zinc-600 underline-offset-2 hover:underline focus-visible:underline dark:text-zinc-300">LIKE</a>
                 </span>
 
                 @if (auth()->user()->roles->isNotEmpty() || ! app()->isProduction())

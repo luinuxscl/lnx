@@ -6,7 +6,7 @@ Esta referencia registra decisiones reutilizables al aprobar componentes de la b
 
 | Uso | Base existente | Ejemplo |
 | --- | --- | --- |
-| Fuente de interfaz | `--font-sans` usa Instrument Sans y fuentes de sistema como respaldo. | `resources/css/app.css` |
+| Fuente de interfaz | `--font-sans` usa Geist y `--font-mono` Geist Mono, con fuentes de sistema como respaldo. | `resources/css/app.css` |
 | Título de página | `x-lnx-ui::page-header`; rinde un único `flux:heading` con `level="1"`, el texto visible se traduce. No crear `<h1>` a mano. | `x-lnx-ui::page-header` |
 | Título de sección | `flux:heading` con `level="2"`. | `resources/views/livewire/dashboard.blade.php` |
 | Título dentro de tarjeta | `flux:heading` con `level="3"`. | `resources/views/livewire/dashboard.blade.php` |

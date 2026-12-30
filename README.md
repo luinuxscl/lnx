@@ -1,5 +1,10 @@
 # lnx — base de desarrollo para Laravel
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="public/branding/likeplatform-dark.svg">
+  <img src="public/branding/likeplatform.svg" alt="LikePlatform" width="320">
+</picture>
+
 [![Tests](https://github.com/luinuxscl/lnx/actions/workflows/tests.yml/badge.svg)](https://github.com/luinuxscl/lnx/actions/workflows/tests.yml)
 [![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-blue.svg)](LICENSE)
 
@@ -17,7 +22,7 @@ aplicaciones y, sobre ellas, los módulos de producto.
 > (el módulo CRM y su cáscara, y el agente del producto) se publican aparte bajo
 > AGPL-3.0-or-later. Las contribuciones externas requieren CLA.
 
-Mantenido por Like Innovación.
+Mantenido por [LIKE](https://like.cl).
 
 ## Stack
 
@@ -115,14 +120,17 @@ lnx define su identidad por defecto en capas, de modo que una instalación nueva
 |---|---|---|
 | Nombre de la app | `LNX` | `APP_NAME` (`config('app.name')`) |
 | Lema | `Base de desarrollo Laravel` | `APP_TAGLINE` (`config('app.tagline')`) |
-| Texto del footer | `Hecho por Like Innovación` | `APP_FOOTER_TEXT` (`config('app.footer_text')`) |
+| Texto del footer | `Hecho por LIKE` | `APP_FOOTER_TEXT` (`config('app.footer_text')`) |
 | Versión | `0.0.0-dev` hasta resolver Git | tags Git vía `app:version`; escape hatch `APP_VERSION` |
 | Zona horaria | `America/Santiago` | `APP_TIMEZONE` (`config('app.timezone')`) |
 | Idioma | Español (`es`); inglés (`en`) disponible | `APP_LOCALE` / `APP_FALLBACK_LOCALE` |
 | Logo | `public/branding/lnx-logo.png` | `App\Models\Setting::DEFAULT_LOGO` |
+| Logo en modo oscuro | `public/branding/lnx-logo-dark.svg` | `Setting::DEFAULT_LOGO_DARK` |
+| Logo de la portada (con `APP_NAME=LNX` y sin logo subido) | `public/branding/likeplatform.svg` / `likeplatform-dark.svg` | `Setting::LIKEPLATFORM_LOGO` / `Setting::LIKEPLATFORM_LOGO_DARK` |
 | Favicon / Apple touch icon | `public/favicon.png` / `public/apple-touch-icon.png` | `Setting::DEFAULT_FAVICON` / `Setting::DEFAULT_APPLE_TOUCH_ICON` |
 
 - La fila de `settings` **sobrescribe** estos valores: si el sitio define título, lema, footer, logo o favicon, se usan esos. Con los campos vacíos se aplican los defaults de arriba.
+- El logo del modo oscuro (`Setting::logoDarkUrl()`) se resuelve en este orden: logo oscuro subido → logo claro subido → `DEFAULT_LOGO_DARK`. Así, un sitio que solo sube su logo claro lo ve en ambos modos, nunca el del kit.
 - La **versión** (`config('app.version')`) la resuelve `App\Support\AppVersion`: si `APP_VERSION` está explícito en el entorno gana; si no, lee el cache `bootstrap/cache/app-version.php` que `php artisan app:version` escribe desde `git describe --tags --long --always --dirty` (corre en `post-autoload-dump`, así que cada `composer install` la refresca). Sin Git ni cache queda `0.0.0-dev`. Cada integración a `main` es un release: tag anotado `vX.Y.Z` sobre `main`, push y back-merge a `develop` (sin back-merge el tag no es alcanzable desde `develop`). El footer muestra la versión a admin/root y, fuera de producción, a cualquier usuario; la configuración pública y los módulos que consuman `config('app.version')` la reportan.
 - El **idioma** y la **zona horaria** del sitio también se guardan en la fila `settings` (`locale`, `timezone`) y se editan en **Configuración general**; sin valor se usa `APP_LOCALE` / `APP_TIMEZONE`. El idioma del sitio es el fallback de `SetLocale` (la preferencia por usuario sigue ganando) y la zona horaria alimenta `App\Support\Appearance::currentTimezone()`.
 - `App\Models\Setting` expone `title()`, `tagline()`, `footer()`, `logoUrl()`, `logoDarkUrl()`, `faviconUrl()` y `appleTouchIconUrl()` con esos fallbacks. `Setting::logoUrl()` siempre devuelve una URL (el logo del kit si no hay uno subido).
@@ -247,7 +255,7 @@ Route::livewire('reports', ReportsIndex::class)
 
 El **color de acento** es una decisión de **sitio** y el **modo claro/oscuro/sistema** una **preferencia por usuario**:
 
-- **Color de acento** (global, solo `root`): Naranja (por defecto), Teal, Rosa, Violeta, Azul, Esmeralda. Se edita en **Configuración general** (`/admin/settings`), se persiste en la fila `settings` y se aplica a **todos** los usuarios y visitantes.
+- **Color de acento** (global, solo `root`): LIKE (por defecto), Naranja, Teal, Rosa, Violeta, Azul, Esmeralda. Se edita en **Configuración general** (`/admin/settings`), se persiste en la fila `settings` y se aplica a **todos** los usuarios y visitantes.
 - **Modo** (por usuario): Light, Dark, System. Se edita en **Settings → Appearance**, se guarda en la cuenta y en `localStorage`.
 
 El acento **no** se ofrece en **Settings → Appearance** a ningún rol (ni a `root`): admin y usuario estándar no ven ninguna opción de tema. El modo sigue guardándose por cuenta y siguiendo al usuario entre dispositivos.
@@ -261,6 +269,8 @@ El acento **no** se ofrece en **Settings → Appearance** a ningún rol (ni a `r
 - Tras cada navegación SPA (`wire:navigate`), el tema y el modo claro/oscuro se re-aplican al escuchar `livewire:navigated` en `resources/views/partials/head.blade.php`. Esto evita que el servidor (que renderiza `class="dark"`) elimine las clases `theme-{color}` cuando sustituye los atributos del elemento `<html>` durante la navegación.
 
 Para añadir un nuevo color de acento: agrega el valor en la constante `App\Support\Appearance::THEMES` y define `.theme-{color}` (+ `.dark.theme-{color}`) en `resources/css/app.css`; aparecerá automáticamente en el selector de Configuración general.
+
+El tema `like` y los favicons del kit son una copia del repositorio de marca de LIKE, que es privado. No se editan a mano: quien mantiene la marca corre `scripts/sync-marca.sh <ruta-al-repo-de-marca>`, que reemplaza el bloque entre `marca:like:inicio` y `marca:like:fin` de `resources/css/app.css` y copia `favicon.ico`, `favicon.png` y `apple-touch-icon.png` a `public/`, y `lnx-logo.png`, `lnx-logo-dark.svg`, `likeplatform.svg` y `likeplatform-dark.svg` a `public/branding/`. El kit no depende de ese repositorio para instalarse ni compilarse.
 
 ## Preferencias por usuario (idioma, zona horaria y modo)
 
@@ -454,7 +464,13 @@ En **Configuración general**, root puede elegir **Registro abierto** o **Solo i
 
 ### Vista inicial (landing)
 
-`GET /` (ruta `home`) sirve `resources/views/welcome.blade.php`, una landing pública de una sola vista (sin scroll): aplica automáticamente la identidad del kit (logo `Setting::logoUrl()`/`logoDarkUrl()`, favicon, título `Setting::title()`, lema `Setting::tagline()`, descripción, footer y color de acento) y compone logo, título, descripción y llamadas a la acción centrados sobre un halo del color de acento. No incluye header, selector de idioma ni control de tema: el acceso se resuelve con los botones (registro solo con **Registro abierto**; “Log in” siempre, más “Go to dashboard” con sesión iniciada) y el modo claro/oscuro se toma de `flux.appearance`. La primera visita al sitio arranca en **modo claro**: `resources/views/partials/head.blade.php` siembra `light` una única vez (clave `lnx.appearance-initialized`) y `App\Support\Appearance::defaultColorScheme()` devuelve `light`; la opción **System** sigue disponible en los ajustes de cuenta. Al pie quedan una franja **Built with** compacta con los logos del stack (Laravel, Livewire, PHP, Tailwind CSS, Vite, Pest y PostgreSQL), oculta en viewports de menos de 640 px de alto, el footer configurado y el crédito del kit. El contenido es estático y traducible (`__()` y claves en `lang/es.json` y `lang/en.json`); no hay CMS ni bloques editables.
+`GET /` (ruta `home`) sirve `resources/views/welcome.blade.php`, una landing pública de una sola vista (sin scroll): aplica automáticamente la identidad del sitio (logo, favicon, título `Setting::title()`, lema `Setting::tagline()`, descripción, footer y color de acento) y compone logo, título, descripción y llamadas a la acción centrados sobre un halo del color de acento. El logo depende de la configuración:
+
+- **Con logo subido**: ese logo, en una caja con borde y sombra, con su variante oscura si se subió.
+- **Sin logo subido y con `APP_NAME=LNX`**: el logo horizontal de LikePlatform, en versión clara u oscura.
+- **Sin logo subido y con otro nombre**: la burbuja del kit, en versión clara u oscura, sin caja ni sombra.
+
+No incluye header ni control de tema; el selector de idioma está arriba a la derecha. El acceso se resuelve con los botones (registro solo con **Registro abierto**; “Log in” siempre, más “Go to dashboard” con sesión iniciada) y el modo claro/oscuro se toma de `flux.appearance`. La primera visita al sitio arranca en **modo claro**: `resources/views/partials/head.blade.php` siembra `light` una única vez (clave `lnx.appearance-initialized`) y `App\Support\Appearance::defaultColorScheme()` devuelve `light`; la opción **System** sigue disponible en los ajustes de cuenta. Al pie quedan una franja **Built with** compacta con los logos del stack (Laravel, Livewire, PHP, Tailwind CSS, Vite, Pest y PostgreSQL), oculta en viewports de menos de 640 px de alto, el footer configurado y el crédito del kit. El contenido es estático y traducible (`__()` y claves en `lang/es.json` y `lang/en.json`); no hay CMS ni bloques editables.
 
 Los logos de marca se vendorizan como componentes Blade en `resources/views/components/brand-logos/` y se consumen con `<x-brand-logo name="laravel" class="h-9 w-auto" />` (fuente: [SVGL](https://svgl.app); Livewire y Pest desde sus activos oficiales). No se enlazan en runtime.
 
@@ -477,7 +493,7 @@ Vista de configuración global del sitio en `/admin/settings` (`admin.settings.e
 | Identidad | Administration email | Destinatario del correo de prueba del checklist y validación de identidad; no altera el remitente de correo. |
 | Identidad | Language | Idioma del sitio; es el fallback de `SetLocale` (la preferencia por usuario sigue ganando). Sin valor usa `APP_LOCALE`. |
 | Identidad | Time zone | Zona horaria del sitio; alimenta `App\Support\Appearance::currentTimezone()`. Sin valor usa `APP_TIMEZONE`. |
-| Personalización | Logo / Dark mode logo | Logo del encabezado, sidebar y pantallas de autenticación; el logo personalizado se muestra sobre fondo transparente. Sin archivo se usa el logo del kit. |
+| Personalización | Logo / Dark mode logo | Logo del encabezado, sidebar y pantallas de autenticación; el logo personalizado se muestra sobre fondo transparente. Sin logo oscuro se usa el logo claro subido también en modo oscuro; sin ninguno, los dos del kit. |
 | Personalización | Favicon / Apple touch icon | Iconos del `<head>`. Sin archivo se usan `favicon.png` y `apple-touch-icon.png` del kit. |
 | Avanzado | Footer text | Texto mostrado en el footer del contenido de las páginas autenticadas. Vacío usa `APP_FOOTER_TEXT`. |
 | Avanzado | Analytics ID | ID de GA4 inyectado en el `<head>` (solo en producción). |
@@ -486,7 +502,7 @@ Vista de configuración global del sitio en `/admin/settings` (`admin.settings.e
 
 ### Cómo se aplica
 
-- El footer del contenido muestra el `footer_text` (por defecto `Hecho por Like Innovación`) y la marca Like Innovación. Solo `admin` y `root` ven la versión de LNX, definida con `APP_VERSION` (valor predeterminado `0.1.0`).
+- El footer del contenido muestra el `footer_text` (por defecto `Hecho por LIKE`) y la marca LIKE, que enlaza a [like.cl](https://like.cl). Solo `admin` y `root` ven la versión de LNX, resuelta desde los tags de Git o `APP_VERSION`.
 - `App\Http\Middleware\ApplySiteSettings` (grupo `web`) vuelca los settings en `config()` y comparte `$site` con todas las vistas; `resources/views/partials/head.blade.php`, `resources/views/components/app-logo.blade.php` y el sidebar lo consumen.
 - El remitente de los correos (`config('mail.from.address')`) proviene de `MAIL_FROM_ADDRESS` y debe pertenecer a un dominio verificado en el proveedor (por ejemplo, Resend). El email de administración es solo un destinatario y no lo sobrescribe.
 - `App\Http\Middleware\CheckMaintenanceMode` (grupo `web`) devuelve la vista `errors/maintenance.blade.php` (503) cuando el modo mantenimiento está activo. Los usuarios root y las rutas de autenticación quedan exentos para poder desactivarlo.
@@ -1024,7 +1040,7 @@ La instrucción explícita del usuario prevalece. Después se aplican las reglas
 
 ### Contrato visual
 
-La referencia de tokens es `resources/css/app.css`: Instrument Sans, escala de espaciado de Tailwind 4, superficies zinc y variables `--color-accent`, `--color-accent-content` y `--color-accent-foreground`. En las pantallas actuales, `flux:heading` y `flux:text` establecen la jerarquía tipográfica, `gap-4` separa acciones próximas y `mt-6` o `space-y-6` separan secciones y campos. Las seis variantes de acento se implementan en `resources/views/livewire/settings/general.blade.php` (selector de sitio, solo `root`) y la selección claro/oscuro/sistema en `resources/views/livewire/settings/appearance.blade.php`, ambas aplicadas por `resources/views/partials/head.blade.php`. El proyecto derivado puede sustituir la identidad y el acento predeterminado sin alterar los patrones de interacción del kit.
+La referencia de tokens es `resources/css/app.css`: Geist (Geist Mono para código), escala de espaciado de Tailwind 4, superficies zinc y variables `--color-accent`, `--color-accent-content` y `--color-accent-foreground`. En las pantallas actuales, `flux:heading` y `flux:text` establecen la jerarquía tipográfica, `gap-4` separa acciones próximas y `mt-6` o `space-y-6` separan secciones y campos. Las siete variantes de acento (`like`, la de la marca, es la predeterminada) se implementan en `resources/views/livewire/settings/general.blade.php` (selector de sitio, solo `root`) y la selección claro/oscuro/sistema en `resources/views/livewire/settings/appearance.blade.php`, ambas aplicadas por `resources/views/partials/head.blade.php`. El proyecto derivado puede sustituir la identidad y el acento predeterminado sin alterar los patrones de interacción del kit.
 
 **El kit entrega el shell neutro.** Lo que el kit entrega —sidebar, header, autenticación, páginas públicas y pantallas genéricas de administración— es una base neutra y sobria, sin flair de diseño, pensada para que cada app derivada la personalice: los valores por defecto (acento, logo, tipografía) no son una decisión de marca. La dirección visual de cada app (tipografía de display, jerarquía por radio, micro-interacciones, paleta semántica) la decide el proyecto derivado en su propio contrato de diseño, y ese contrato prevalece sobre este para todo lo que la app pinta. Las skills de diseño globales o personales solo llenan los vacíos que el contrato del proyecto no cubre.
 
@@ -1183,3 +1199,8 @@ AGPL). Guía completa, entorno de pruebas y convención de commits:
 
 MIT © Luis Sepúlveda. Ver [LICENSE](LICENSE). El kit es MIT; el producto construido sobre él se
 publica aparte bajo AGPL-3.0-or-later.
+
+El nombre y los logos LIKE y LikePlatform (los archivos de `public/branding/` y los favicons de
+`public/`) son marca de LIKE, © 2026 Luis Sepúlveda / LIKE, todos los derechos reservados, y no
+están cubiertos por la licencia MIT del código. Si derivas tu propia aplicación, reemplázalos por
+los tuyos.

@@ -6,6 +6,59 @@ orden exacto y la verificación que las cierra. Las releases sin entrada aquí s
 adoptan actualizando dependencias y `lnx_version` en `.ai/kit-manifest.json`
 (ver [«Versionado de lnx»](../README.md#versionado-de-lnx-semver)).
 
+## Marca LIKE por defecto y logo para modo oscuro (3.1.0)
+
+> **Si tu aplicación tiene marca propia, NO adoptes el logo, los favicons ni el
+> tema `like`.** Conserva los tuyos, porta solo el soporte de logo claro/oscuro y
+> define tu propio `DEFAULT_LOGO_DARK`.
+
+Las apps derivadas nacen de una copia del kit: porta los cambios, no sobrescribas
+los archivos. En `resources/css/app.css` conserva tus líneas `@source` y tus
+estilos propios.
+
+### Para cualquier app
+
+1. `app/Models/Setting.php`: añade `DEFAULT_LOGO_DARK` (con tu archivo, si tienes
+   marca propia) y haz que `logoDarkUrl()` resuelva logo oscuro subido → logo
+   claro subido → `DEFAULT_LOGO_DARK`.
+2. `app/Actions/ApplyIdentityDefaults.php`: porta el valor por defecto del logo
+   oscuro.
+3. `resources/views/components/app-logo.blade.php` y `app-logo-icon.blade.php`:
+   muestran el par claro/oscuro y el logo subido.
+4. `resources/views/welcome.blade.php`: porta el par claro/oscuro. Con marca
+   propia, omite la rama del logo LikePlatform y el cambio de nombre del pie.
+5. `resources/views/livewire/settings/general.blade.php`: porta la vista previa
+   del logo oscuro.
+
+### Solo para apps que llevan la marca LIKE
+
+- Tema `like`: `app/Support/Appearance.php`, `resources/css/app.css` (bloque entre
+  `marca:like:inicio` y `marca:like:fin`), `resources/views/partials/head.blade.php`,
+  las traducciones de `lang/es.json` y `lang/en.json`, y el selector de acento de
+  `resources/views/livewire/settings/general.blade.php`.
+- Geist y Geist Mono: `resources/css/app.css` y `vite.config.js`.
+- Favicons de `public/` y logos de `public/branding/`, incluidos las constantes
+  `LIKEPLATFORM_LOGO` y `LIKEPLATFORM_LOGO_DARK` de `Setting` y su uso en la
+  portada.
+- `scripts/sync-marca.sh`, solo si mantienes la marca.
+- Pie «LIKE»: `config/app.php`, `.env.example`, `resources/views/welcome.blade.php`,
+  `resources/views/layouts/app.blade.php` y las traducciones.
+
+### Valores guardados
+
+Las columnas `theme`, `footer_text`, `logo_path`, `logo_dark_path`,
+`favicon_path` y `apple_touch_icon_path` de `settings`, y la variable
+`APP_FOOTER_TEXT`, tienen prioridad sobre el código. Revísalos en cada
+instalación; no hay migración que los pise. Un `.env` creado desde el
+`.env.example` anterior puede conservar
+`APP_FOOTER_TEXT="Hecho por Like Innovación"`.
+
+### Cierre
+
+1. Actualiza `lnx_version` a `3.1.0` en `.ai/kit-manifest.json`.
+2. Ejecuta `composer ci:check` y `npm run build`.
+3. Revisa portada, login, dashboard y sidebar colapsado, en claro y en oscuro.
+
 ## Extracción del soporte al módulo `luinuxscl/support` (3.0.0, cambio incompatible)
 
 El sistema de tickets y el panel de soporte salen del kit hacia el paquete

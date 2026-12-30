@@ -88,7 +88,7 @@
                         <flux:heading size="sm" class="mb-2">{{ __('Theme') }}</flux:heading>
                         <flux:text class="mb-4">{{ __('Select the accent color used throughout the application.') }}</flux:text>
 
-                        <div class="grid grid-cols-3 gap-3 sm:grid-cols-6">
+                        <div class="grid grid-cols-4 gap-3 sm:grid-cols-7">
                             @foreach ($themes as $option)
                                 <button
                                     type="button"
@@ -146,6 +146,8 @@
                                     {{ __('Remove') }}
                                 </flux:button>
                             </div>
+                        @else
+                            <img src="{{ $settings->logoDarkUrl() }}" alt="{{ __('Dark mode logo preview') }}" class="h-10 w-auto rounded bg-zinc-800 p-1" />
                         @endif
                     </div>
 

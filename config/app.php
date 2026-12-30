@@ -30,7 +30,7 @@ return [
 
     'tagline' => env('APP_TAGLINE', 'Base de desarrollo Laravel'),
 
-    'footer_text' => env('APP_FOOTER_TEXT', 'Hecho por Like Innovación'),
+    'footer_text' => env('APP_FOOTER_TEXT', 'Hecho por LIKE'),
 
     /*
     |--------------------------------------------------------------------------

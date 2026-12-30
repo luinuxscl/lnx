@@ -166,7 +166,7 @@ it('seeds the site theme and the account color scheme for authenticated users', 
 it('seeds the site theme but not the account color scheme for guests', function () {
     $this->get(route('home'))
         ->assertOk()
-        ->assertSee("localStorage.setItem('flux.theme', \"orange\")", false)
+        ->assertSee("localStorage.setItem('flux.theme', \"like\")", false)
         ->assertSee("window.localStorage.setItem('flux.appearance', 'light')", false)
         ->assertDontSee("localStorage.setItem('flux.appearance', \"", false);
 });
