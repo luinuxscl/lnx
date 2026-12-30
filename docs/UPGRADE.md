@@ -33,7 +33,8 @@ estilos propios.
 ### Solo para apps que llevan la marca LIKE
 
 - Tema `like`: `app/Support/Appearance.php`, `resources/css/app.css` (bloque entre
-  `marca:like:inicio` y `marca:like:fin`), `resources/views/partials/head.blade.php`,
+  `marca:like:inicio` y `marca:like:fin`, más el bloque `@theme static` con
+  `--color-like-500`, desde 3.1.1), `resources/views/partials/head.blade.php`,
   las traducciones de `lang/es.json` y `lang/en.json`, y el selector de acento de
   `resources/views/livewire/settings/general.blade.php`.
 - Geist y Geist Mono: `resources/css/app.css` y `vite.config.js`.

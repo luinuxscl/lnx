@@ -25,10 +25,15 @@
     --color-zinc-950: #0a0a0a;
     --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
 
-    --color-like-500: #4B3BF5;
     --color-accent: var(--color-orange-500);
     --color-accent-content: var(--color-orange-600);
     --color-accent-foreground: var(--color-white);
+}
+
+/* Muestra del tema `like` en el selector de acento: su nombre se arma en la
+   vista, así que sin `static` Tailwind la descarta del build. */
+@theme static {
+    --color-like-500: #4B3BF5;
 }
 
 @layer theme {
