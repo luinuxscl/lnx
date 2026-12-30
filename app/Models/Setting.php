@@ -91,6 +91,15 @@ class Setting extends Model
      */
     public const DEFAULT_LOGO = 'branding/lnx-logo.png';
 
+    public const DEFAULT_LOGO_DARK = 'branding/lnx-logo-dark.svg';
+
+    /**
+     * Horizontal logo of the kit's own public home page, in both color schemes.
+     */
+    public const LIKEPLATFORM_LOGO = 'branding/likeplatform.svg';
+
+    public const LIKEPLATFORM_LOGO_DARK = 'branding/likeplatform-dark.svg';
+
     public const DEFAULT_FAVICON = 'favicon.png';
 
     public const DEFAULT_APPLE_TOUCH_ICON = 'apple-touch-icon.png';
@@ -220,11 +229,14 @@ class Setting extends Model
     }
 
     /**
-     * Get the public URL of the dark-mode logo, falling back to the logo.
+     * Get the public URL of the dark-mode logo, falling back to the uploaded
+     * logo and then to the default dark kit logo.
      */
     public function logoDarkUrl(): ?string
     {
-        return $this->fileUrl($this->logo_dark_path) ?? $this->logoUrl();
+        return $this->fileUrl($this->logo_dark_path)
+            ?? $this->fileUrl($this->logo_path)
+            ?? asset(self::DEFAULT_LOGO_DARK);
     }
 
     /**

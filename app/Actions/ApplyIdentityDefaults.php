@@ -33,7 +33,7 @@ class ApplyIdentityDefaults
             'footer_text' => config('app.footer_text'),
             'meta_description' => null,
             'logo_path' => Setting::DEFAULT_LOGO,
-            'logo_dark_path' => null,
+            'logo_dark_path' => Setting::DEFAULT_LOGO_DARK,
             'favicon_path' => Setting::DEFAULT_FAVICON,
             'apple_touch_icon_path' => Setting::DEFAULT_APPLE_TOUCH_ICON,
             'locale' => config('app.locale'),

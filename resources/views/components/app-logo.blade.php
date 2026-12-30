@@ -5,16 +5,18 @@
 @php
     $siteName = ($site ?? null)?->title() ?? config('app.name', 'LNX');
     $siteTagline = ($site ?? null)?->tagline();
-    $logoUrl = ($site ?? null)?->logoDarkUrl() ?? asset(\App\Models\Setting::DEFAULT_LOGO);
+    $logoUrl = ($site ?? null)?->logoUrl() ?? asset(\App\Models\Setting::DEFAULT_LOGO);
+    $logoDarkUrl = ($site ?? null)?->logoDarkUrl() ?? asset(\App\Models\Setting::DEFAULT_LOGO_DARK);
 @endphp
 
 @if($sidebar)
     <a {{ $attributes->class('flex h-10 min-w-0 items-center gap-2 px-2 in-data-flux-sidebar-collapsed-desktop:w-10 in-data-flux-sidebar-collapsed-desktop:justify-center in-data-flux-sidebar-collapsed-desktop:px-0 in-data-flux-sidebar-collapsed-desktop:in-data-flux-sidebar-active:absolute in-data-flux-sidebar-collapsed-desktop:in-data-flux-sidebar-active:opacity-0') }} aria-label="{{ $siteName }}" data-flux-sidebar-brand>
-        <div class="flex aspect-square size-8 shrink-0 items-center justify-center overflow-hidden rounded-md {{ $logoUrl ? 'bg-transparent' : 'bg-accent-content' }} text-accent-foreground">
-            @if ($logoUrl)
-                <img src="{{ $logoUrl }}" alt="{{ $siteName }}" class="size-8 rounded-md object-contain" />
+        <div class="flex aspect-square size-8 shrink-0 items-center justify-center overflow-hidden rounded-md bg-transparent text-accent-foreground">
+            @if ($logoDarkUrl !== $logoUrl)
+                <img src="{{ $logoUrl }}" alt="{{ $siteName }}" class="size-8 rounded-md object-contain dark:hidden" />
+                <img src="{{ $logoDarkUrl }}" alt="{{ $siteName }}" class="hidden size-8 rounded-md object-contain dark:block" />
             @else
-                <x-app-logo-icon class="size-5 fill-current text-white dark:text-black" />
+                <img src="{{ $logoUrl }}" alt="{{ $siteName }}" class="size-8 rounded-md object-contain" />
             @endif
         </div>
 
@@ -27,11 +29,12 @@
     </a>
 @else
     <flux:brand :name="$siteName" {{ $attributes }}>
-        <x-slot name="logo" class="flex aspect-square size-8 items-center justify-center rounded-md {{ $logoUrl ? 'bg-transparent' : 'bg-accent-content' }} text-accent-foreground">
-            @if ($logoUrl)
-                <img src="{{ $logoUrl }}" alt="{{ $siteName }}" class="size-8 rounded-md object-contain" />
+        <x-slot name="logo" class="flex aspect-square size-8 items-center justify-center rounded-md bg-transparent text-accent-foreground">
+            @if ($logoDarkUrl !== $logoUrl)
+                <img src="{{ $logoUrl }}" alt="{{ $siteName }}" class="size-8 rounded-md object-contain dark:hidden" />
+                <img src="{{ $logoDarkUrl }}" alt="{{ $siteName }}" class="hidden size-8 rounded-md object-contain dark:block" />
             @else
-                <x-app-logo-icon class="size-5 fill-current text-white dark:text-black" />
+                <img src="{{ $logoUrl }}" alt="{{ $siteName }}" class="size-8 rounded-md object-contain" />
             @endif
         </x-slot>
     </flux:brand>

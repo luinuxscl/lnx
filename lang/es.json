@@ -362,7 +362,6 @@
     "Leave blank to keep the current password.": "Deje en blanco para mantener la contraseña actual.",
     "Let's get started": "Empecemos",
     "Light": "Claro",
-    "Like Innovación": "Like Innovación",
     "Limits come from the environment and config/lnx_ai.php. A request must satisfy both the per-user and per-application limit before the provider is called.": "Los límites provienen del entorno y de config/lnx_ai.php. Una petición debe cumplir tanto el límite por usuario como el de la aplicación antes de llamar al proveedor.",
     "Line items": "Líneas de detalle",
     "Loading": "Cargando",

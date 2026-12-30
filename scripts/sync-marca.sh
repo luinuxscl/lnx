@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Trae la marca LIKE desde su repositorio de marca (privado) al kit:
 #   - el tema `like` de resources/css/app.css (bloque entre marca:like:inicio y marca:like:fin),
-#   - los favicons de public/ y el logo de public/branding/lnx-logo.png.
+#   - los favicons de public/,
+#   - los logos de public/branding/: lnx-logo.png y lnx-logo-dark.svg (burbuja para
+#     fondo claro y oscuro) y likeplatform.svg y likeplatform-dark.svg (portada).
 # Solo lo necesita quien mantiene la marca. El kit funciona sin él.
 #
 # Uso: scripts/sync-marca.sh <ruta-al-repo-de-marca>
@@ -46,4 +48,7 @@ PY
 
 cp "$origen/logos/favicon/favicon.ico" "$origen/logos/favicon/favicon.png" "$origen/logos/favicon/apple-touch-icon.png" "$raiz/public/"
 cp "$origen/logos/favicon/isotipo-512.png" "$raiz/public/branding/lnx-logo.png"
+cp "$origen/logos/svg/like-nueva-isotipo-fondo-oscuro.svg" "$raiz/public/branding/lnx-logo-dark.svg"
+cp "$origen/logos/svg/likeplatform-nueva.svg" "$raiz/public/branding/likeplatform.svg"
+cp "$origen/logos/svg/likeplatform-nueva-fondo-oscuro.svg" "$raiz/public/branding/likeplatform-dark.svg"
 echo "Marca LIKE sincronizada ($commit). Revisa el diff antes de hacer commit."

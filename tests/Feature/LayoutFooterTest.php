@@ -27,8 +27,8 @@ it('renders the brand without a version for a role-less user in production', fun
     $this->actingAs($user)
         ->get(route('dashboard'))
         ->assertSee('Codeado con')
-        ->assertSee('Like Innovación')
-        ->assertSee('https://like.cl')
+        ->assertSee('href="https://like.cl"', false)
+        ->assertSee('>LIKE</a>', false)
         ->assertDontSee('v0.1.0');
 });
 

@@ -146,6 +146,8 @@
                                     {{ __('Remove') }}
                                 </flux:button>
                             </div>
+                        @else
+                            <img src="{{ $settings->logoDarkUrl() }}" alt="{{ __('Dark mode logo preview') }}" class="h-10 w-auto rounded bg-zinc-800 p-1" />
                         @endif
                     </div>
 
