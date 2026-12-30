@@ -6,6 +6,10 @@ El kit sigue [SemVer](https://semver.org/lang/es/) y cada release se publica con
 
 ## [Sin publicar]
 
+## [3.1.0] - 2026-12-30
+
+Los proyectos derivados tienen los pasos en [`docs/UPGRADE.md`](docs/UPGRADE.md), y una aplicación con marca propia no debe adoptar el logo ni el tema LIKE.
+
 ### Añadido
 - **Tema de acento `like`** (índigo en claro, lima en oscuro), disponible en Configuración general ([#145](https://github.com/luinuxscl/lnx/pull/145)).
 - **`scripts/sync-marca.sh`:** trae el tema `like`, los favicons y el logo desde el repositorio de marca, que es privado; el kit se instala y compila sin él ([#145](https://github.com/luinuxscl/lnx/pull/145), [#146](https://github.com/luinuxscl/lnx/pull/146)). Ahora copia también `lnx-logo-dark.svg`, `likeplatform.svg` y `likeplatform-dark.svg`.

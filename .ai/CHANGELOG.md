@@ -2,6 +2,11 @@
 
 Todas las modificaciones notables al kit para agentes se documentarán en este archivo.
 
+## [1.26.1] - 2026-12-30
+
+### Corregido
+- La referencia de estilo de la skill `create-ui-component` (`style-foundations.md`) nombra Geist y Geist Mono en lugar de Instrument Sans.
+
 ## [1.26.0] - 2026-12-13
 
 ### Cambiado
