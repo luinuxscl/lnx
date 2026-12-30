@@ -62,7 +62,7 @@
 <script>
     (() => {
         const applyFluxTheme = () => {
-            const theme = window.localStorage.getItem('flux.theme') ?? 'orange';
+            const theme = window.localStorage.getItem('flux.theme') ?? 'like';
 
             document.documentElement.classList.remove(...Array.from(document.documentElement.classList).filter((name) => name.startsWith('theme-')));
 
