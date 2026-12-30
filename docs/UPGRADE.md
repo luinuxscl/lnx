@@ -29,6 +29,11 @@ estilos propios.
    propia, omite la rama del logo LikePlatform y el cambio de nombre del pie.
 5. `resources/views/livewire/settings/general.blade.php`: porta la vista previa
    del logo oscuro.
+6. Desde 3.1.2: porta `Setting::defaultAssetUrl()` y úsalo en lugar de `asset()`
+   para los archivos por defecto, en el modelo y en las vistas
+   `partials/head.blade.php`, `errors/maintenance.blade.php`,
+   `components/app-logo.blade.php`, `components/app-logo-icon.blade.php` y
+   `welcome.blade.php`. Así el navegador no conserva la marca anterior.
 
 ### Solo para apps que llevan la marca LIKE
 
