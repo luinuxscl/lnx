@@ -2,6 +2,12 @@
 
 use App\Models\Setting;
 use App\Models\User;
+use Illuminate\Support\Facades\File;
+
+function versionedBrandingAsset(string $path): string
+{
+    return asset($path).'?v='.substr(hash_file('xxh128', public_path($path)), 0, 8);
+}
 
 it('exposes the kit defaults when no settings row exists', function () {
     $settings = Setting::current();
@@ -26,7 +32,7 @@ it('renders the kit identity on the dashboard by default', function () {
         ->assertSee('LNX')
         ->assertSee('Base de desarrollo Laravel')
         ->assertSee('Hecho por LIKE')
-        ->assertSee(asset(Setting::DEFAULT_FAVICON), false);
+        ->assertSee(versionedBrandingAsset(Setting::DEFAULT_FAVICON), false);
 });
 
 it('lets configured settings override the kit defaults', function () {
@@ -56,8 +62,8 @@ it('serves the new settings after a write that follows an earlier read', functio
 it('uses the dark logo of the kit when no logo is uploaded', function () {
     $settings = Setting::current();
 
-    expect($settings->logoUrl())->toBe(asset(Setting::DEFAULT_LOGO))
-        ->and($settings->logoDarkUrl())->toBe(asset(Setting::DEFAULT_LOGO_DARK));
+    expect($settings->logoUrl())->toBe(versionedBrandingAsset(Setting::DEFAULT_LOGO))
+        ->and($settings->logoDarkUrl())->toBe(versionedBrandingAsset(Setting::DEFAULT_LOGO_DARK));
 
     expect(public_path(Setting::DEFAULT_LOGO_DARK))->toBeFile();
 });
@@ -77,6 +83,56 @@ it('shows both default logo variants on the login page', function () {
         ->assertOk()
         ->assertSee('lnx-logo.png', false)
         ->assertSee('lnx-logo-dark.svg', false);
+});
+
+it('versions every default asset URL with a hash of the file content', function () {
+    $settings = Setting::current();
+
+    $urls = [
+        Setting::DEFAULT_LOGO => $settings->logoUrl(),
+        Setting::DEFAULT_LOGO_DARK => $settings->logoDarkUrl(),
+        Setting::DEFAULT_FAVICON => $settings->faviconUrl(),
+        Setting::DEFAULT_APPLE_TOUCH_ICON => $settings->appleTouchIconUrl(),
+    ];
+
+    foreach ($urls as $path => $url) {
+        expect($url)->toMatch('/\?v=[0-9a-f]{8}$/')
+            ->toBe(versionedBrandingAsset($path));
+    }
+});
+
+it('changes the version with the content and leaves a missing file unversioned', function () {
+    $directory = sys_get_temp_dir().'/branding-'.uniqid();
+    File::makeDirectory($directory);
+    $this->app->usePublicPath($directory);
+
+    try {
+        File::put($directory.'/icon.png', 'first');
+        $first = Setting::defaultAssetUrl('icon.png');
+
+        File::put($directory.'/icon.png', 'second');
+        $second = Setting::defaultAssetUrl('icon.png');
+
+        expect($first)->toBe(asset('icon.png').'?v='.substr(hash('xxh128', 'first'), 0, 8))
+            ->and($second)->toBe(asset('icon.png').'?v='.substr(hash('xxh128', 'second'), 0, 8))
+            ->and(Setting::defaultAssetUrl('missing.png'))->toBe(asset('missing.png'));
+    } finally {
+        File::deleteDirectory($directory);
+    }
+});
+
+it('links the versioned apple touch icon on the login page', function () {
+    $this->get(route('login'))
+        ->assertOk()
+        ->assertSee(versionedBrandingAsset(Setting::DEFAULT_APPLE_TOUCH_ICON), false);
+});
+
+it('does not add a version to an uploaded logo', function () {
+    $settings = Setting::factory()->create(['logo_path' => 'branding/acme.png']);
+
+    expect($settings->logoUrl())->toContain('branding/acme.png')
+        ->not->toContain('?v=')
+        ->and($settings->logoDarkUrl())->not->toContain('?v=');
 });
 
 it('reuses an uploaded light logo in dark mode', function (string $route) {
@@ -101,8 +157,8 @@ it('shows the LikePlatform logo on the home page of the kit', function () {
     $this->get(route('home'))
         ->assertOk()
         ->assertSee('alt="LikePlatform"', false)
-        ->assertSee(asset(Setting::LIKEPLATFORM_LOGO), false)
-        ->assertSee(asset(Setting::LIKEPLATFORM_LOGO_DARK), false);
+        ->assertSee(versionedBrandingAsset(Setting::LIKEPLATFORM_LOGO), false)
+        ->assertSee(versionedBrandingAsset(Setting::LIKEPLATFORM_LOGO_DARK), false);
 
     expect(public_path(Setting::LIKEPLATFORM_LOGO))->toBeFile()
         ->and(public_path(Setting::LIKEPLATFORM_LOGO_DARK))->toBeFile();
@@ -114,8 +170,8 @@ it('shows the default bubble on the home page of an app with another name', func
     $this->get(route('home'))
         ->assertOk()
         ->assertDontSee('LikePlatform')
-        ->assertSee(asset(Setting::DEFAULT_LOGO), false)
-        ->assertSee(asset(Setting::DEFAULT_LOGO_DARK), false);
+        ->assertSee(versionedBrandingAsset(Setting::DEFAULT_LOGO), false)
+        ->assertSee(versionedBrandingAsset(Setting::DEFAULT_LOGO_DARK), false);
 });
 
 it('shows the uploaded logo instead of LikePlatform on the home page', function (string $column) {

@@ -6,6 +6,11 @@ El kit sigue [SemVer](https://semver.org/lang/es/) y cada release se publica con
 
 ## [Sin publicar]
 
+## [3.1.2] - 2026-12-30
+
+### Corregido
+- **Íconos y logos por defecto desactualizados en el navegador:** se sirven con caché de un año e `immutable` y su URL no cambiaba al reemplazar el archivo, así que seguía apareciendo la marca anterior. `Setting::defaultAssetUrl()` agrega ahora `?v=` con un hash del contenido del archivo; los archivos subidos no cambian porque ya tienen nombre único. Las apps derivadas deben portar el método y las vistas que lo usan.
+
 ## [3.1.1] - 2026-12-30
 
 ### Corregido
