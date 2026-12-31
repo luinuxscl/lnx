@@ -14,7 +14,8 @@
 #   2. Inicializa git con la rama main y crea develop (git flow).
 #   3. Sustituye identidad: APP_NAME, APP_URL, mail from, composer name,
 #      README, enlaces de repositorio (sidebar, reglas, tests).
-#   4. Deja la app lista en local (composer, npm, key, migrate --seed, build).
+#   4. Reemplaza el ESTADO.md del kit por uno minimo para la app.
+#   5. Deja la app lista en local (composer, npm, key, migrate --seed, build).
 #
 set -euo pipefail
 
@@ -110,6 +111,20 @@ echo "==> Workflow de publicacion en .github/workflows/publish.yml"
 # rojo). La plantilla tampoco se queda: ya se aplico arriba.
 rm -rf docker/base .github/workflows/base-image.yml templates
 rmdir docker 2>/dev/null || true
+
+# ESTADO.md: el del kit describe al kit. La app parte con lo minimo; grupo y que
+# se ajustan a mano (formato en el README de luinuxscl/panorama).
+cat > ESTADO.md <<EOF
+---
+nombre: ${APP_NAME}
+grupo: like
+que: App nueva sobre el kit lnx
+etapa: construccion
+actualizado: $(date +%F)
+por: new-project.sh
+---
+EOF
+echo "==> ESTADO.md minimo creado (ajusta grupo y que)"
 
 git add -A
 git commit -q -m "chore: proyecto inicial ${NAME} a partir del kit lnx"

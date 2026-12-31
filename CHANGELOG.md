@@ -7,6 +7,7 @@ El kit sigue [SemVer](https://semver.org/lang/es/) y cada release se publica con
 ## [Sin publicar]
 
 ### Corregido
+- `scripts/new-project.sh` ya no copia el `ESTADO.md` del kit: deja uno mínimo para la app nueva.
 - La documentación y las skills del kit ya no citan rutas personales: usan enlaces relativos, `<ruta-lnx>` o `LNX_UI_PATH`. El kit agéntico pasa a 1.26.2.
 
 ## [3.1.2] - 2026-12-30
