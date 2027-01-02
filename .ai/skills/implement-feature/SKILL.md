@@ -54,9 +54,9 @@ Este procedimiento guía la implementación de un feature o historia de usuario 
 ### Paso 3: Pruebas de comportamiento y regresión
 1. Crear o actualizar las pruebas en Pest (`php artisan make:test --pest {NombreTest}`).
 2. Reutilizar las factories de modelos existentes.
-3. Ejecutar la suite de pruebas del componente afectado o la suite compacta:
+3. Ejecutar las pruebas del componente afectado (`php artisan test --compact <archivo>`) y, antes de entregar, la suite completa:
    ```bash
-   php artisan test --compact
+   php artisan test --compact --parallel --processes=4
    ```
 
 ### Paso 4: Documentación obligatoria

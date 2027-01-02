@@ -21,6 +21,13 @@ El número visible lo refresca `php artisan app:version` (enganchado a `post-aut
 ## Documentación siempre actualizada y prioritaria
 La documentación es prioritaria y obligatoria. Antes de dar por terminado un feature o corrección, verificar y actualizar la documentación afectada (README.md, guías en .ai/rules, o docs relevantes). Toda funcionalidad nueva o cambio de comportamiento debe reflejarse en la documentación en el mismo PR o commit, nunca después. Cuando se trabaja en áreas no documentadas del repositorio, proponer crear su documentación.
 
+## Ejecución de pruebas
+- **Mientras se trabaja:** ejecutar solo lo afectado, sin paralelo: `php artisan test --compact <archivo>` o `--filter=<nombre>`.
+- **Suite completa, antes de entregar:** `php artisan test --compact --parallel --processes=4`. Sin `--processes`, Pest abre un proceso por núcleo físico y tarda más. `composer test` ejecuta lo mismo con Pint y PHPStan, igual que el CI.
+- No lanzar dos suites completas a la vez en el mismo equipo, y guardar la salida completa: si algo falla, hace falta saber qué prueba fue.
+- Si una preparación costosa se repite en muchas pruebas, reutilizar su resultado dentro del proceso antes que recortar pruebas.
+- Un `use` de una clase global en un archivo de pruebas sin namespace (`use InvalidArgumentException;`) impide arrancar en paralelo.
+
 ## Cierre de issues de GitHub
 Al finalizar un feature o corrección asociado a uno o más issues, revisar sus criterios de aceptación contra la implementación integrada. Cerrar en GitHub cada issue que esté completamente resuelto y dejar abiertos los que tengan trabajo pendiente; no asumir que un merge los cerró automáticamente. Antes de terminar el trabajo, comprobar que los issues resueltos figuren como `CLOSED`.
 

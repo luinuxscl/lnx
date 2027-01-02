@@ -44,7 +44,7 @@ Correr la secuencia de comandos de verificación del proyecto en orden:
 
 1. **Suite de pruebas de comportamiento**:
    ```bash
-   php artisan test --compact
+   php artisan test --compact --parallel --processes=4
    ```
 2. **Formateador de código PHP**:
    ```bash

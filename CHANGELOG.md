@@ -7,7 +7,7 @@ El kit sigue [SemVer](https://semver.org/lang/es/) y cada release se publica con
 ## [Sin publicar]
 
 ### Cambiado
-- `composer test` ejecuta la suite de Pest en paralelo con 4 procesos, también en el CI.
+- `composer test` ejecuta la suite de Pest en paralelo con 4 procesos, también en el CI. Las reglas y skills del kit indican cómo ejecutar las pruebas; el kit agéntico pasa a 1.27.0.
 
 ### Corregido
 - `scripts/new-project.sh` ya no copia el `ESTADO.md` del kit: deja uno mínimo para la app nueva.
