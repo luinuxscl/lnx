@@ -241,7 +241,7 @@ Route::livewire('reports', ReportsIndex::class)
 | `npm run dev`           | Dev server de Vite (hot reload)      |
 | `npm run build`         | Compila assets de producción         |
 | `php artisan serve`     | Servidor local (puerto 8000)         |
-| `php artisan test`      | Ejecuta la suite de Pest             |
+| `php artisan test --parallel` | Ejecuta la suite de Pest en varios procesos |
 | `php artisan navigation:sync` | Reconcilia el sidebar con las rutas etiquetadas |
 | `php artisan help:sync` | Materializa el centro de ayuda declarado por los paquetes sin pisar los cambios de root |
 | `php artisan sam:prune-conversations` | Purga el historial de Sam según `SAM_RETENTION_DAYS` |
