@@ -101,7 +101,7 @@ El consumidor asigna tamaño y color; el componente no fija dimensiones ni añad
 
 - El logo se ve en claro y oscuro y no desborda en móvil.
 - `aria-hidden` en logos decorativos; texto alternativo o adyacente cuando aporte significado.
-- Ejecuta `php artisan test --compact` si tocaste Blade con lógica y `python3 scripts/check-agent-context.py` si cambió la estructura del kit.
+- Ejecuta `php artisan test --compact --parallel --processes=4` si tocaste Blade con lógica y `python3 scripts/check-agent-context.py` si cambió la estructura del kit.
 - Deja la fuente (`url` y `brandUrl`) anotada en el PR.
 
 ## Referencia rápida de la API

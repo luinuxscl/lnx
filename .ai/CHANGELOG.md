@@ -2,6 +2,14 @@
 
 Todas las modificaciones notables al kit para agentes se documentarán en este archivo.
 
+## [1.27.0] - 2027-01-01
+
+### Añadido
+- Regla «Ejecución de pruebas» en `general.md`: solo lo afectado mientras se trabaja y la suite completa en paralelo antes de entregar.
+
+### Cambiado
+- `verify-delivery`, `implement-feature` y `brand-logos` ejecutan la suite con `--parallel --processes=4`.
+
 ## [1.26.2] - 2026-12-30
 
 ### Corregido
